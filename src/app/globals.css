@@ -10,8 +10,18 @@
 
   /* Semantic Theme Surfaces & Text */
   --color-bg-app: var(--bg-app);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
@@ -20,6 +30,7 @@
   /* Brand Action Colors */
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
 
   /* Semantic Status Colors */
@@ -61,15 +72,18 @@
   --brand-dark-navy: #101828;
 
   /* LIGHT THEME TOKENS */
-  --bg-app: #F5F7FB;
+  --bg-app: #F7F8FC;
   --surface: #FFFFFF;
-  --surface-secondary: #F8FAFC;
+  --surface-secondary: #F1F2FA;
+  --surface-elevated: #FFFFFF;
   --text-primary: #101828;
   --text-secondary: #475467;
   --text-muted: #667085;
-  --border: #E4E7EC;
+  --border: #E6E8F0;
+  --input: #FFFFFF;
   --primary: #635BFF;
   --primary-hover: #4F46E5;
+  --primary-foreground: #FFFFFF;
   --primary-soft: #EDEBFF;
 
   /* LIGHT SEMANTIC TOKENS */
@@ -79,13 +93,13 @@
   --info: #3882F6;
 
   /* HeroUI & Component System Mapping - Light */
-  --background: #F5F7FB;
+  --background: #F7F8FC;
   --foreground: #101828;
   --card: #FFFFFF;
   --card-foreground: #101828;
   --popover: #FFFFFF;
   --popover-foreground: #101828;
-  --muted: #F8FAFC;
+  --muted: #F1F2FA;
   --muted-foreground: #667085;
   --accent: #EDEBFF;
   --accent-foreground: #635BFF;
@@ -98,18 +112,21 @@
   --brand-primary: #8B83FF;
   --brand-primary-dark: #635BFF;
   --brand-primary-light: #A5A0FF;
-  --brand-dark-navy: #101828;
+  --brand-dark-navy: #0B1020;
 
   /* DARK THEME TOKENS */
-  --bg-app: #0B0F1A;
-  --surface: #111827;
-  --surface-secondary: #1F2937;
+  --bg-app: #0B1020;
+  --surface: #111A2E;
+  --surface-secondary: #151E33;
+  --surface-elevated: #17233A;
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --border: #334155;
+  --text-muted: #A3ADC2;
+  --border: #26334D;
+  --input: #111A2E;
   --primary: #8B83FF;
   --primary-hover: #A5A0FF;
+  --primary-foreground: #FFFFFF;
   --primary-soft: #252044;
 
   /* DARK SEMANTIC TOKENS */
@@ -119,18 +136,25 @@
   --info: #60A5FA;
 
   /* HeroUI & Component System Mapping - Dark */
-  --background: #0B0F1A;
+  --background: #0B1020;
   --foreground: #F8FAFC;
-  --card: #111827;
+  --card: #111A2E;
   --card-foreground: #F8FAFC;
-  --popover: #111827;
+  --popover: #17233A;
   --popover-foreground: #F8FAFC;
-  --muted: #1F2937;
-  --muted-foreground: #94A3B8;
+  --muted: #151E33;
+  --muted-foreground: #A3ADC2;
   --accent: #252044;
   --accent-foreground: #8B83FF;
   --destructive: #F87171;
   --destructive-foreground: #FFFFFF;
+}
+
+/* Smooth theme transition on root surfaces */
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
 }
 
 /* Ensure no focus ring or double-border artifacts on tabs */
@@ -144,4 +168,32 @@
   --tw-ring-width: 0px !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+/* Mobile menu slide-down animation */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 200ms ease-out forwards;
+}
+
+/* Clear primary focus border across all text inputs & HeroUI Input fields */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):focus-visible,
+input[data-focused="true"],
+input[data-focus-visible="true"],
+textarea:focus,
+select:focus {
+  border-color: var(--primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent) !important;
 }

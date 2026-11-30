@@ -4,423 +4,506 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
-  Chip,
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
-  CardContent,
+  Chip,
 } from "@heroui/react";
+import {
+  ArrowRight,
+  ArrowDownUp,
+  ArrowLeftRight,
+  BarChart3,
+  CheckCircle2,
+  CreditCard,
+  KeyRound,
+  Landmark,
+  LayoutDashboard,
+  Lock,
+  ReceiptText,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Wallet,
+  Activity,
+} from "lucide-react";
+
+const BANKING_FEATURES = [
+  {
+    title: "Secure Digital Accounts",
+    description:
+      "Manage Savings, Current, and Business accounts with configurable daily transfer limits, minimum balance rules, and account status controls.",
+    icon: Wallet,
+  },
+  {
+    title: "Instant Fund Transfers",
+    description:
+      "Send funds between PayVibe accounts with PIN verification, real-time balance updates, and Bangladesh local daily limit protection.",
+    icon: ArrowLeftRight,
+  },
+  {
+    title: "Deposit & Withdrawal Requests",
+    description:
+      "Submit deposit and withdrawal requests directly from your customer dashboard with transparent staff review and status tracking.",
+    icon: ArrowDownUp,
+  },
+  {
+    title: "Personal Loan Management",
+    description:
+      "Apply for Personal, Home, Auto, Education, or Business loans, review repayment schedules, and pay monthly installments online.",
+    icon: Landmark,
+  },
+  {
+    title: "Transaction History",
+    description:
+      "Search and filter your complete transaction ledger by type, status, and date range with downloadable transaction receipts.",
+    icon: ReceiptText,
+  },
+  {
+    title: "Financial Overview",
+    description:
+      "Monitor your total balance, active accounts, recent activity, and loan repayment progress from one unified dashboard.",
+    icon: LayoutDashboard,
+  },
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: "01",
+    title: "Create Your Account",
+    description:
+      "Complete KYC verification and open a Savings, Current, or Business account tailored to your financial goals.",
+    icon: UserCheck,
+  },
+  {
+    step: "02",
+    title: "Manage Your Money",
+    description:
+      "Transfer funds with PIN confirmation, submit deposit or withdrawal requests, and manage loan applications.",
+    icon: Send,
+  },
+  {
+    step: "03",
+    title: "Track Your Financial Activity",
+    description:
+      "Review real-time account balances, monthly repayment windows, and a complete audit trail of completed transactions.",
+    icon: BarChart3,
+  },
+];
+
+const SECURITY_CAPABILITIES = [
+  {
+    title: "Secure Authentication",
+    description:
+      "Credential-based sign-in with hashed passwords and dedicated transaction PIN verification for outgoing fund transfers.",
+    icon: KeyRound,
+  },
+  {
+    title: "Role-Based Access Control",
+    description:
+      "Strict separation across Customer, Bank Staff, and Admin portals enforced at both routing middleware and API endpoints.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Protected Financial Workflows",
+    description:
+      "Atomic multi-document database transactions and balance checks prevent double-spending and duplicate loan repayments.",
+    icon: Lock,
+  },
+  {
+    title: "Transaction Monitoring",
+    description:
+      "Staff and Admin oversight with transaction flagging, KYC verification gates, and configurable daily transfer limits.",
+    icon: Activity,
+  },
+];
 
 export default function Home() {
   const router = useRouter();
 
-  const features = [
-    {
-      title: "Instant Global Transfers",
-      description:
-        "Send and receive money seamlessly across accounts with zero delay, real-time receipts, and low exchange rates.",
-      icon: (
-        <svg
-          className="w-6 h-6 text-primary"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M13 10V3L4 14h7v7l9-11h-7z"
-          />
-        </svg>
-      ),
-    },
-    {
-      title: "Multi-Account Control",
-      description:
-        "Switch effortlessly between Savings, Current, and Business accounts with real-time balance tracking.",
-      icon: (
-        <svg
-          className="w-6 h-6 text-primary"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-          />
-        </svg>
-      ),
-    },
-    {
-      title: "Bank-Grade Encryption",
-      description:
-        "Protected by 256-bit encryption, strict biometric authentication, and automated fraud prevention systems.",
-      icon: (
-        <svg
-          className="w-6 h-6 text-primary"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-          />
-        </svg>
-      ),
-    },
-    {
-      title: "Flexible Loan Management",
-      description:
-        "Transparent low-interest personal & business loans with fast eligibility checks and flexible repayment schedules.",
-      icon: (
-        <svg
-          className="w-6 h-6 text-primary"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      ),
-    },
-  ];
-
-  const accountTiers = [
-    {
-      type: "Savings Account",
-      badge: "4.8% APY",
-      color: "accent" as const,
-      highlight: "High-yield savings with automatic round-ups and monthly compounding growth.",
-      features: ["No minimum deposit", "Automated daily interest", "Withdraw anytime without penalty"],
-    },
-    {
-      type: "Current Account",
-      badge: "Most Popular",
-      color: "accent" as const,
-      highlight: "Everyday banking designed for zero transaction fees and unlimited debit spending.",
-      features: ["Virtual & physical debit card", "Instant push payment alerts", "Free ATM withdrawals nationwide"],
-    },
-    {
-      type: "Business Account",
-      badge: "Enterprise Ready",
-      color: "warning" as const,
-      highlight: "Empower your business with multi-seat access, bulk payroll, and custom limits.",
-      features: ["Daily limits up to $500,000", "Detailed exportable tax reports", "Dedicated account manager"],
-    },
-  ];
+  const handleExploreFeatures = () => {
+    const el = document.getElementById("features");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
+    <main className="flex flex-col min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] overflow-x-hidden">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-32">
-        {/* Glow Gradients */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-28 right-10 w-[300px] h-[300px] bg-accent/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-24 lg:pb-32">
+        {/* Soft brand purple ambient accents matching Login page */}
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-[var(--brand-primary)]/5 via-transparent to-[var(--brand-primary-light)]/10 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -top-24 left-1/4 w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full bg-[var(--brand-primary)]/10 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute bottom-0 right-1/6 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[var(--brand-primary-light)]/10 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Left Content */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2">
-                <Chip size="sm" variant="soft" color="accent" className="font-medium">
-                  ✦ Next-Gen Digital Banking
-                </Chip>
-                <span className="text-xs text-muted-foreground hidden sm:inline">
-                  Zero monthly maintenance fees
+            <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+              <div className="inline-flex items-center justify-center lg:justify-start">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-semibold uppercase tracking-wider border border-[var(--brand-primary-light)]/30">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  SMART BANKING, SIMPLIFIED
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.15]">
-                Smarter, Faster & <br />
-                <span className="text-primary bg-clip-text">
-                  Secure Banking
-                </span>{" "}
-                for You.
+              <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-[var(--text-primary)] leading-[1.12]">
+                Your Money.{" "}
+                <span className="text-[var(--primary)]">Your Control.</span>{" "}
+                <br className="hidden sm:inline" />
+                Your Future.
               </h1>
 
-              <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Take control of your money with PayVibe. Real-time transfers,
-                instant debit controls, automated savings, and bank-grade
-                encryption in one modern portal.
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Experience smarter digital banking with secure transactions,
+                flexible accounts, and convenient financial management.
               </p>
 
-              {/* Actions */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
                 <Button
                   variant="primary"
                   size="lg"
-                  className="w-full sm:w-auto font-semibold px-8 shadow-md"
                   onPress={() => router.push("/login")}
+                  className="w-full sm:w-auto h-12 px-7 rounded-xl font-semibold text-base bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-md hover:shadow-lg transition-all cursor-pointer"
                 >
-                  Get Started Free
+                  <span className="flex items-center justify-center gap-2">
+                    Get Started
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </Button>
+
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto font-medium px-6"
-                  onPress={() => router.push("/dashboard/customer")}
+                  onPress={handleExploreFeatures}
+                  className="w-full sm:w-auto h-12 px-7 rounded-xl font-semibold text-base border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary-light)] hover:bg-[var(--surface-secondary)] transition-all cursor-pointer"
                 >
-                  View Live Demo
+                  Explore Features
                 </Button>
               </div>
 
-              {/* Stats Bar */}
-              <div className="grid grid-cols-3 gap-4 pt-8 border-t border-border/80 max-w-lg mx-auto lg:mx-0">
+              {/* Capability Summary Strip */}
+              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--border)] max-w-lg mx-auto lg:mx-0">
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                    $150M+
+                  <p className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    3 Account Tiers
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Monthly Volume
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Savings, Current &amp; Business
                   </p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                    99.99%
+                  <p className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    PIN Protected
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Uptime SLA
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Verified fund transfers
                   </p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                    Instant
+                  <p className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    Full Audit Log
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    ACH & Wire Speed
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Real-time ledger records
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Right Card / Visual Preview */}
-            <div className="lg:col-span-5 relative">
-              {/* Virtual Card Graphic */}
-              <div className="relative mx-auto max-w-md">
-                {/* Premium Banking Debit Card */}
-                <div className="rounded-3xl p-6 bg-gradient-to-br from-primary via-primary/90 to-primary/70 text-primary-foreground shadow-2xl relative overflow-hidden space-y-8 border border-primary/20">
-                  <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-xl" />
-
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs uppercase tracking-widest font-semibold opacity-80">
-                        PayVibe Platinum
-                      </p>
-                      <p className="text-xl font-bold mt-0.5">Digital Debit</p>
+            {/* Right Side: Premium Fintech Banking Preview */}
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto max-w-lg">
+                {/* Main Banking Dashboard Preview Card */}
+                <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 shadow-xl space-y-5">
+                  {/* Top Bar */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
+                        <CreditCard className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-[var(--text-muted)]">
+                          Primary Digital Account
+                        </p>
+                        <p className="text-sm font-bold text-[var(--text-primary)]">
+                          Savings Account • PV-•••• 8821
+                        </p>
+                      </div>
                     </div>
-                    <Chip size="sm" variant="soft" color="accent" className="bg-white/20 text-white font-bold">
+                    <Chip
+                      size="sm"
+                      variant="soft"
+                      className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold text-xs px-2.5"
+                    >
                       Active
                     </Chip>
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-xs opacity-75">Available Balance</p>
-                    <p className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                      $125,480.00
+                  {/* Brand Purple Account Card */}
+                  <div className="rounded-2xl p-6 bg-gradient-to-br from-[#635BFF] via-[#554DF0] to-[#4F46E5] text-white shadow-lg relative overflow-hidden">
+                    <div
+                      className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <div className="relative z-10 space-y-5">
+                      <div className="flex items-center justify-between text-xs font-medium text-white/80">
+                        <span className="uppercase tracking-wider">
+                          Available Balance
+                        </span>
+                        <span>BDT</span>
+                      </div>
+                      <p className="text-3xl sm:text-4xl font-bold tracking-tight">
+                        ৳48,500.00
+                      </p>
+                      <div className="flex items-center justify-between pt-2 border-t border-white/15 text-xs text-white/85">
+                        <span>Daily Limit: ৳50,000</span>
+                        <span className="font-semibold">PIN Enabled</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Recent Ledger Activity Preview */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        Recent Activity
+                      </span>
+                      <span className="text-[var(--text-muted)]">
+                        Live Ledger
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                            Fund Transfer
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            Completed • PIN Verified
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] shrink-0">
+                        ৳5,000.00
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                            Deposit Approved
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            Completed • Balance Updated
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                        +৳12,000.00
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. BANKING FEATURES SECTION */}
+      <section
+        id="features"
+        className="py-16 sm:py-24 bg-[var(--surface)] border-y border-[var(--border)] scroll-mt-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-semibold uppercase tracking-wider">
+              Banking Features
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+              Everything You Need in One Portal
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+              Built for everyday digital banking, transparent approvals, and
+              accurate financial record-keeping.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {BANKING_FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <Card
+                  key={feature.title}
+                  className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-app)]/60 hover:bg-[var(--surface)] hover:border-[var(--brand-primary-light)] hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+                >
+                  <CardHeader className="p-0 pb-4 flex items-center justify-start">
+                    <div className="h-11 w-11 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                  </CardHeader>
+                  <CardTitle className="text-lg font-semibold text-[var(--text-primary)]">
+                    {feature.title}
+                  </CardTitle>
+                  <CardDescription className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+                    {feature.description}
+                  </CardDescription>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. HOW IT WORKS SECTION */}
+      <section id="how-it-works" className="py-16 sm:py-24 scroll-mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] text-xs font-semibold uppercase tracking-wider">
+              How It Works
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+              Simple Steps to Smarter Banking
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+              Get started quickly and manage your accounts, transfers, and loans
+              with confidence.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {HOW_IT_WORKS_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 shadow-xs hover:border-[var(--brand-primary-light)] hover:shadow-md transition-all"
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="h-12 w-12 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="text-2xl font-bold text-[var(--primary)]/30 font-mono">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. SECURITY & TRUST SECTION */}
+      <section
+        id="security"
+        className="py-16 sm:py-24 bg-[var(--surface)] border-y border-[var(--border)] scroll-mt-16"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+              Security &amp; Trust
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+              Built Around Accountable Financial Controls
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+              Every action in PayVibe is gated by role-based permissions,
+              server-side validation, and atomic ledger recording.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {SECURITY_CAPABILITIES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-4 p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-app)]/60 hover:bg-[var(--surface)] hover:border-[var(--brand-primary-light)] transition-all"
+                >
+                  <div className="h-11 w-11 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center shrink-0">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {item.description}
                     </p>
                   </div>
-
-                  <div className="flex items-center justify-between text-xs tracking-wider opacity-90 pt-2 font-mono">
-                    <span>•••• •••• •••• 8821</span>
-                    <span>EXP 08/29</span>
-                  </div>
                 </div>
-
-                {/* Floating Activity Snippet */}
-                <div className="absolute -bottom-8 -left-4 sm:-left-6 right-4 sm:right-6 bg-background/95 backdrop-blur-md rounded-2xl border border-border p-4 shadow-xl flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 font-bold">
-                      ↓
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-foreground">
-                        Salary Direct Deposit
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Today • Completed
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                    +$8,450.00
-                  </span>
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 2. CORE FEATURES SECTION */}
-      <section className="py-20 bg-default-100/40 dark:bg-default-50/5 border-y border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <Chip size="sm" variant="soft" color="accent">
-              Core Capabilities
-            </Chip>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Engineered for Modern Financial Freedom
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Every tool and service you need to manage your personal or
-              business cashflow with complete transparency.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((item, idx) => (
-              <Card
-                key={idx}
-                className="p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-md border border-border bg-background"
-              >
-                <CardHeader className="p-0 pb-3 flex items-start gap-3">
-                  <div className="p-3 rounded-2xl bg-primary/10 text-primary">
-                    {item.icon}
-                  </div>
-                </CardHeader>
-                <CardTitle className="text-base font-semibold text-foreground">
-                  {item.title}
-                </CardTitle>
-                <CardDescription className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed">
-                  {item.description}
-                </CardDescription>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. ACCOUNT TIERS SECTION */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <Chip size="sm" variant="soft" color="accent">
-              Account Types
-            </Chip>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Pick the Perfect Account Tier
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Tailored bank accounts built to match your lifestyle and commercial ambitions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {accountTiers.map((tier, idx) => (
-              <Card
-                key={idx}
-                className={`p-6 border relative transition-all ${
-                  tier.badge === "Most Popular"
-                    ? "border-primary ring-1 ring-primary shadow-lg bg-background"
-                    : "border-border bg-background hover:border-primary/50"
-                }`}
-              >
-                <CardHeader className="p-0 pb-4 flex items-center justify-between">
-                  <span className="text-lg font-bold text-foreground">
-                    {tier.type}
-                  </span>
-                  <Chip size="sm" variant="soft" color={tier.color}>
-                    {tier.badge}
-                  </Chip>
-                </CardHeader>
-
-                <CardContent className="p-0 space-y-6">
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {tier.highlight}
-                  </p>
-
-                  <ul className="space-y-2.5 text-xs text-foreground">
-                    {tier.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="flex items-center gap-2">
-                        <svg
-                          className="w-4 h-4 text-primary shrink-0"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Button
-                    variant={tier.badge === "Most Popular" ? "primary" : "outline"}
-                    fullWidth
-                    onPress={() => router.push("/login")}
-                    className="font-medium mt-4"
-                  >
-                    Select {tier.type.split(" ")[0]}
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. SECURITY & TRUST REASSURANCE */}
-      <section className="py-16 bg-default-100/50 dark:bg-default-50/5 border-t border-border">
+      {/* 5. FINAL CALL-TO-ACTION SECTION */}
+      <section className="py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-border bg-background p-8 sm:p-12 shadow-sm flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-2">
-                <svg
-                  className="w-5 h-5 text-emerald-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Bank-Grade Security Guaranteed
-                </span>
-              </div>
-              <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                Your Deposits and Identity are Always Protected
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                With real-time anomaly detection, zero-liability protection on card
-                fraud, and continuous compliance monitoring, your funds remain secure 24/7.
-              </p>
-            </div>
+          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#635BFF] via-[#564EEB] to-[#4F46E5] p-8 sm:p-12 lg:p-16 text-white shadow-xl">
+            <div
+              className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"
+              aria-hidden="true"
+            />
 
-            <Button
-              variant="primary"
-              size="lg"
-              className="font-semibold px-8 whitespace-nowrap shadow-md"
-              onPress={() => router.push("/login")}
-            >
-              Open Your Account
-            </Button>
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
+              <div className="space-y-3 max-w-xl">
+                <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
+                  Ready to Take Control of Your Money?
+                </h2>
+                <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                  Start managing your financial activities with PayVibe.
+                </p>
+              </div>
+
+              <Button
+                size="lg"
+                onPress={() => router.push("/login")}
+                className="h-12 px-8 rounded-xl bg-white text-[#4F46E5] hover:bg-white/95 font-semibold text-base shadow-lg hover:shadow-xl transition-all shrink-0 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  Create Your Account
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

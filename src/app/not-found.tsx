@@ -115,7 +115,7 @@ export default function NotFound() {
           </div>
 
           {/* Quick Navigation Links */}
-          <div className="rounded-xl border border-border bg-default-100/50 dark:bg-default-50/5 p-4 text-left">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4 text-left">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-2">
               Quick Navigation
             </span>
