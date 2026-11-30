@@ -1,20 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import {
-  Card,
-  Spinner,
-  Alert,
-  AlertIndicator,
-  AlertContent,
-  AlertTitle,
-  AlertDescription,
-  toast,
-} from "@heroui/react";
-import CustomerLoansHeader from "@/components/loan/CustomerLoansHeader";
-import LoansTable from "@/components/loan/LoansTable";
-import ApplyLoanModal from "@/components/loan/ApplyLoanModal";
-import LoanScheduleModal from "@/components/loan/LoanScheduleModal";
+import { toast } from "@heroui/react";
+import { AlertCircle, RotateCcw } from "lucide-react";
+import CustomerLoanHeader from "@/components/customer-loan/CustomerLoanHeader";
+import CustomerLoanStats from "@/components/customer-loan/CustomerLoanStats";
+import CustomerLoanRepaymentBanner from "@/components/customer-loan/CustomerLoanRepaymentBanner";
+import CustomerLoanList from "@/components/customer-loan/CustomerLoanList";
+import CustomerLoanDetailsModal from "@/components/customer-loan/CustomerLoanDetailsModal";
+import CustomerApplyLoanModal from "@/components/customer-loan/CustomerApplyLoanModal";
+import CustomerLoanSkeleton from "@/components/customer-loan/CustomerLoanSkeleton";
 import {
   useGetLoansQuery,
   useRepayLoanMutation,
@@ -33,7 +28,7 @@ function getRepaymentWindowInfo(now: Date = new Date()) {
   if (isOpen) {
     return {
       isOpen: true,
-      message: `Installment payment window is open (${REPAYMENT_START_DAY}st – ${REPAYMENT_END_DAY}th of every month).`,
+      message: `Installment payment window is currently OPEN (${REPAYMENT_START_DAY}st – ${REPAYMENT_END_DAY}th of every month). Monthly installments will deduct directly from your linked depository balance.`,
     };
   }
 
@@ -50,28 +45,37 @@ function getRepaymentWindowInfo(now: Date = new Date()) {
 
   return {
     isOpen: false,
-    message: `Loan installments can only be paid between the ${REPAYMENT_START_DAY}st and ${REPAYMENT_END_DAY}th of each month. Next repayment window opens on ${nextDateStr}.`,
+    message: `Loan installments can only be settled between the ${REPAYMENT_START_DAY}st and ${REPAYMENT_END_DAY}th of each month. Next scheduled repayment window opens on ${nextDateStr}.`,
   };
 }
 
 export default function CustomerLoansPage() {
   const [isApplyOpen, setIsApplyOpen] = useState(false);
-  const [selectedScheduleLoan, setSelectedScheduleLoan] =
-    useState<ILoan | null>(null);
+  const [selectedScheduleLoan, setSelectedScheduleLoan] = useState<ILoan | null>(null);
 
   const repaymentWindow = useMemo(() => getRepaymentWindowInfo(), []);
 
-  const { data, isLoading, isError, refetch } = useGetLoansQuery();
+  // 1. Fetch Loans
+  const { data: loansData, isLoading: loansLoading, isError: loansError, refetch: refetchLoans } =
+    useGetLoansQuery();
+
+  // 2. Fetch Transactions (for repayment ledger integration)
   const { data: transactionsData } = useGetTransactionsQuery({
-    page: 1,
     limit: 100,
   });
+
+  // 3. Repay Mutation
   const [repayLoan, { isLoading: isRepaying }] = useRepayLoanMutation();
 
-  const loans = useMemo<ILoan[]>(() => data?.data ?? [], [data]);
+  const loans = useMemo<ILoan[]>(() => loansData?.data ?? [], [loansData]);
   const transactions = useMemo<ITransaction[]>(
-    () => transactionsData?.data ?? [],
+    () => (transactionsData?.data as ITransaction[] | undefined) ?? [],
     [transactionsData],
+  );
+
+  const activeLoansCount = useMemo(
+    () => loans.filter((l) => l.status === "Active" || l.status === "Approved").length,
+    [loans],
   );
 
   const handleRepayInstallment = async (loan: ILoan) => {
@@ -87,67 +91,101 @@ export default function CustomerLoansPage() {
         id: loan.id,
         amount: loan.monthlyInstallment,
       }).unwrap();
-      toast.success(res.message || "Installment paid successfully.");
-      await refetch();
+      toast.success(res.message || "Monthly installment paid successfully.");
+      await refetchLoans();
     } catch (err: unknown) {
       const message =
         (err as { data?: { message?: string } })?.data?.message ||
-        "Failed to repay installment.";
+        "Failed to process loan installment payment. Please check your account balance.";
       toast.danger(message);
     }
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-      <CustomerLoansHeader onOpenApplyModal={() => setIsApplyOpen(true)} />
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* 1. Header & Actions */}
+      <CustomerLoanHeader
+        totalLoans={loans.length}
+        activeLoansCount={activeLoansCount}
+        onOpenApplyModal={() => setIsApplyOpen(true)}
+      />
 
-      {!repaymentWindow.isOpen && (
-        <Alert status="warning">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertTitle>Installment Payment Window Closed</AlertTitle>
-            <AlertDescription>{repaymentWindow.message}</AlertDescription>
-          </AlertContent>
-        </Alert>
-      )}
+      {/* 2. Repayment Window Status Alert Banner */}
+      <CustomerLoanRepaymentBanner
+        isOpen={repaymentWindow.isOpen}
+        message={repaymentWindow.message}
+      />
 
-      {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">
-          <Spinner size="md" color="accent" />
-          <span className="text-sm text-muted-foreground">
-            Loading your loans...
-          </span>
-        </Card>
-      ) : isError ? (
-        <Alert status="danger">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertTitle>Failed to load loans</AlertTitle>
-            <AlertDescription>
-              Please check your session and try again.
-            </AlertDescription>
-          </AlertContent>
-        </Alert>
+      {/* 3. Loading, Error, or Main Content */}
+      {loansLoading ? (
+        <CustomerLoanSkeleton />
+      ) : loansError ? (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-8 text-center space-y-3">
+          <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              Unable to Retrieve Loan Facilities
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+              We experienced an error connecting to the credit assessment engine. Please retry or contact customer support.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetchLoans()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Retry Query</span>
+          </button>
+        </div>
       ) : (
-        <LoansTable
-          loans={loans}
-          canRepayLoan
-          isRepaymentWindowOpen={repaymentWindow.isOpen}
-          isProcessing={isRepaying}
-          onViewSchedule={(loan) => setSelectedScheduleLoan(loan)}
-          onRepayLoan={handleRepayInstallment}
-        />
+        <div className="space-y-6">
+          {/* Summary Metric Cards */}
+          <CustomerLoanStats loans={loans} />
+
+          {/* Loan Facilities List & Schedule */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  Financing Facilities &amp; Applications
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Track real-time underwriting status, outstanding balances, and monthly installment obligations.
+                </p>
+              </div>
+              <span className="text-xs text-[var(--text-muted)]">
+                {loans.length} {loans.length === 1 ? "Record" : "Records"} Listed
+              </span>
+            </div>
+
+            <CustomerLoanList
+              loans={loans}
+              isRepaymentWindowOpen={repaymentWindow.isOpen}
+              isProcessingRepay={isRepaying}
+              onViewSchedule={(loan) => setSelectedScheduleLoan(loan)}
+              onRepayLoan={handleRepayInstallment}
+              onOpenApplyModal={() => setIsApplyOpen(true)}
+            />
+          </div>
+        </div>
       )}
 
-      <ApplyLoanModal
+      {/* Online Loan Application Modal */}
+      <CustomerApplyLoanModal
         isOpen={isApplyOpen}
         onClose={() => setIsApplyOpen(false)}
         onSuccess={() => {
-          refetch();
+          refetchLoans();
+          toast.success("Loan application submitted successfully for review.");
         }}
       />
 
-      <LoanScheduleModal
+      {/* Loan Schedule & Amortization Modal */}
+      <CustomerLoanDetailsModal
         isOpen={Boolean(selectedScheduleLoan)}
         loan={selectedScheduleLoan}
         transactions={transactions}
