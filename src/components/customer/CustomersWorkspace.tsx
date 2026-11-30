@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import CustomerHeader from "@/components/customer/CustomerHeader";
 import CustomerStatsGrid from "@/components/customer/CustomerStatsGrid";
@@ -11,6 +12,7 @@ import CustomersTable, {
 import RegisterCustomerModal from "@/components/customer/RegisterCustomerModal";
 import CreateAccountModal from "@/components/account/CreateAccountModal";
 import FreezeAccountModal from "@/components/account/FreezeAccountModal";
+import StaffCustomerDetailsModal from "@/components/staff/StaffCustomerDetailsModal";
 import {
   useGetCustomersQuery,
   useUpdateCustomerKycMutation,
@@ -33,12 +35,16 @@ import {
 } from "@heroui/react";
 
 export default function CustomersWorkspace() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [kycFilter, setKycFilter] = useState("ALL");
   const [accountFilter, setAccountFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+
+  const [detailsCustomer, setDetailsCustomer] =
+    useState<ICustomerWithAccount | null>(null);
 
   const [selectedCustomer, setSelectedCustomer] =
     useState<ICustomerWithAccount | null>(null);
@@ -340,10 +346,26 @@ export default function CustomersWorkspace() {
           onFreezeAccount={handleFreezeAccount}
           onApproveKyc={handleApproveKyc}
           onUpdateCustomerStatus={handleUpdateCustomerStatus}
+          onViewDetails={
+            rawRole?.toLowerCase() === "bank-staff"
+              ? (customer) => setDetailsCustomer(customer)
+              : undefined
+          }
+          headerVariant={
+            rawRole?.toLowerCase() === "bank-staff" ? "primary" : "default"
+          }
         />
       )}
 
       {/* Modal Actions */}
+      <StaffCustomerDetailsModal
+        customer={detailsCustomer}
+        onClose={() => setDetailsCustomer(null)}
+        onOpenAccount={handleQuickCreateAccount}
+        onViewAccount={(accountId) =>
+          router.push(`/dashboard/staff/accounts/${encodeURIComponent(accountId)}`)
+        }
+      />
       <RegisterCustomerModal
         isOpen={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}

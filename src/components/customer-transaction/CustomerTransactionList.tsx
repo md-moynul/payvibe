@@ -197,13 +197,13 @@ export default function CustomerTransactionList({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--surface-secondary)]/40 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <th className="px-5 py-3.5 whitespace-nowrap">Transaction ID / Type</th>
-                <th className="px-5 py-3.5 whitespace-nowrap">Counterparty Routing</th>
-                <th className="px-5 py-3.5 whitespace-nowrap">Date &amp; Time</th>
-                <th className="px-5 py-3.5 whitespace-nowrap">Status</th>
-                <th className="px-5 py-3.5 whitespace-nowrap text-right">Amount</th>
-                <th className="px-5 py-3.5 text-right whitespace-nowrap">Receipt</th>
+              <tr className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
+                <th className="px-5 py-3.5 text-white whitespace-nowrap">Transaction ID / Type</th>
+                <th className="px-5 py-3.5 text-white whitespace-nowrap">Counterparty Routing</th>
+                <th className="px-5 py-3.5 text-white whitespace-nowrap">Date &amp; Time</th>
+                <th className="px-5 py-3.5 text-white whitespace-nowrap">Status</th>
+                <th className="px-5 py-3.5 text-white whitespace-nowrap text-right">Amount</th>
+                <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Receipt</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]/60">

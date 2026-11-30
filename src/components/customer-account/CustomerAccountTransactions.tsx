@@ -195,12 +195,12 @@ export default function CustomerAccountTransactions({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <th className="pb-2.5 pt-1 pl-2">Type / Reference</th>
-                <th className="pb-2.5 pt-1">Counterparty</th>
-                <th className="pb-2.5 pt-1">Date</th>
-                <th className="pb-2.5 pt-1">Status</th>
-                <th className="pb-2.5 pt-1 text-right pr-2">Amount</th>
+              <tr className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-2.5 px-3 text-white rounded-l-lg">Type / Reference</th>
+                <th className="py-2.5 px-3 text-white">Counterparty</th>
+                <th className="py-2.5 px-3 text-white">Date</th>
+                <th className="py-2.5 px-3 text-white">Status</th>
+                <th className="py-2.5 px-3 text-right text-white rounded-r-lg">Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]/60">

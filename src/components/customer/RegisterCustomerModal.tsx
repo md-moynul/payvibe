@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Button, Spinner, toast } from "@heroui/react";
-import { X, UserPlus } from "lucide-react";
+import { X, UserPlus, Eye, EyeOff } from "lucide-react";
 import type { IDummyCustomer } from "./CustomerStatsGrid";
 import {
   useRegisterCustomerMutation,
@@ -78,7 +78,7 @@ export default function RegisterCustomerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl space-y-5">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-foreground">
@@ -151,52 +151,64 @@ export default function RegisterCustomerModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-foreground">
-                  Temporary Password
-                </label>
+              <label className="mb-1 block text-xs font-medium text-foreground">
+                Temporary Password
+              </label>
+              <div className="relative w-full">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full rounded-xl border border-border bg-background px-3 pr-10 py-2 text-sm outline-none focus:border-primary"
+                />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-[11px] font-medium text-primary hover:underline"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 6 characters"
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-foreground">
-                  Transaction PIN
-                </label>
+              <label className="mb-1 block text-xs font-medium text-foreground">
+                Transaction PIN
+              </label>
+              <div className="relative w-full">
+                <input
+                  type={showPin ? "text" : "password"}
+                  required
+                  minLength={4}
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="4-6 digits"
+                  className="w-full rounded-xl border border-border bg-background px-3 pr-10 py-2 text-sm outline-none focus:border-primary"
+                />
                 <button
                   type="button"
                   onClick={() => setShowPin((prev) => !prev)}
-                  className="text-[11px] font-medium text-primary hover:underline"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors cursor-pointer"
+                  aria-label={showPin ? "Hide PIN" : "Show PIN"}
+                  aria-pressed={showPin}
                 >
-                  {showPin ? "Hide" : "Show"}
+                  {showPin ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
-              <input
-                type={showPin ? "text" : "password"}
-                required
-                minLength={4}
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="4-6 digits"
-                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
             </div>
           </div>
 

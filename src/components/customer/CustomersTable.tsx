@@ -47,6 +47,8 @@ interface ICustomersTableProps {
     customer: ICustomerWithAccount,
     status: TCustomerStatus,
   ) => void;
+  onViewDetails?: (customer: ICustomerWithAccount) => void;
+  headerVariant?: "default" | "primary";
 }
 
 export default function CustomersTable({
@@ -60,6 +62,8 @@ export default function CustomersTable({
   onFreezeAccount,
   onApproveKyc,
   onUpdateCustomerStatus,
+  onViewDetails,
+  headerVariant = "default",
 }: ICustomersTableProps) {
   const router = useRouter();
 
@@ -77,22 +81,34 @@ export default function CustomersTable({
   }
 
   const handleViewDetails = (customer: ICustomerWithAccount) => {
+    if (onViewDetails) {
+      onViewDetails(customer);
+      return;
+    }
     const targetRouteId = customer.accountId || customer.id;
     router.push(`/dashboard/admin/accounts/${targetRouteId}`);
   };
 
+  const isPrimaryHeader = headerVariant === "primary";
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <th className="px-5 py-3.5">Customer</th>
-              <th className="px-5 py-3.5">Contact</th>
-              <th className="px-5 py-3.5">Verification</th>
-              <th className="px-5 py-3.5">Total Balance</th>
-              <th className="px-5 py-3.5">Status</th>
-              <th className="px-5 py-3.5 text-right">Action</th>
+            <tr
+              className={
+                isPrimaryHeader
+                  ? "bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider"
+                  : "border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              }
+            >
+              <th className="px-5 py-3.5 whitespace-nowrap">Customer</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Contact</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Verification</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Total Balance</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Status</th>
+              <th className="px-5 py-3.5 text-right whitespace-nowrap">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

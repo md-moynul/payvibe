@@ -262,13 +262,13 @@ export default function CustomerLoanList({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--surface-secondary)]/40 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <th className="px-5 py-3.5">Loan Facility</th>
-                <th className="px-5 py-3.5">Principal &amp; Rate</th>
-                <th className="px-5 py-3.5">Total &amp; Remaining</th>
-                <th className="px-5 py-3.5">Monthly EMI</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+              <tr className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
+                <th className="px-5 py-3.5 text-white">Loan Facility</th>
+                <th className="px-5 py-3.5 text-white">Principal &amp; Rate</th>
+                <th className="px-5 py-3.5 text-white">Total &amp; Remaining</th>
+                <th className="px-5 py-3.5 text-white">Monthly EMI</th>
+                <th className="px-5 py-3.5 text-white">Status</th>
+                <th className="px-5 py-3.5 text-right text-white">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]/60">
