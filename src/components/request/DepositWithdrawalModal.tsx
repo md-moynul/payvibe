@@ -90,7 +90,7 @@ function DepositWithdrawalModalDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <Card className="w-full max-w-md rounded-2xl border border-border bg-background shadow-2xl">
+      <Card className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
         <CardHeader className="flex flex-row items-center justify-between p-6 pb-3">
           <CardTitle className="text-lg font-bold text-foreground">
             Request {type}

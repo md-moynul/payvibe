@@ -25,6 +25,7 @@ interface IAccountsTableProps {
   onViewDetails: (account: IAccount) => void;
   onEditLimits?: (account: IAccount) => void;
   onToggleFreeze?: (account: IAccount) => void;
+  headerVariant?: "default" | "primary";
 }
 
 function getAccountTypeBadge(type: TAccountType) {
@@ -60,6 +61,7 @@ export default function AccountsTable({
   onViewDetails,
   onEditLimits,
   onToggleFreeze,
+  headerVariant = "default",
 }: IAccountsTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -86,12 +88,20 @@ export default function AccountsTable({
     );
   }
 
+  const isPrimaryHeader = headerVariant === "primary";
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <tr
+              className={
+                isPrimaryHeader
+                  ? "bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider"
+                  : "border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              }
+            >
               <th className="px-5 py-3.5 whitespace-nowrap">Account</th>
               <th className="px-5 py-3.5 whitespace-nowrap">Account Holder</th>
               <th className="px-5 py-3.5 whitespace-nowrap">Type</th>
@@ -188,7 +198,7 @@ export default function AccountsTable({
 
                   {/* Balance */}
                   <td className="px-5 py-4 whitespace-nowrap">
-                    <span className="font-bold text-foreground">
+                    <span className="font-bold text-foreground tabular-nums">
                       ৳{Number(account.balance ?? 0).toLocaleString("en-BD")}
                     </span>
                     <span className="ml-1 text-[10px] text-muted-foreground font-medium uppercase">

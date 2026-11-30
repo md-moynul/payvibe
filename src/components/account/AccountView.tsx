@@ -418,6 +418,7 @@ export default function AccountView() {
         onViewDetails={handleViewDetails}
         onEditLimits={(acc) => setEditingLimitAccount(acc)}
         onToggleFreeze={handleToggleFreeze}
+        headerVariant={rawRole === "bank-staff" ? "primary" : "default"}
       />
 
       {/* 5. Create Account Modal */}

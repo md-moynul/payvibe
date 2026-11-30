@@ -336,13 +336,13 @@ export default function AdminAccountDetailsPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <th className="px-5 py-3">Type</th>
-                <th className="px-5 py-3">Reference</th>
-                <th className="px-5 py-3">Note</th>
-                <th className="px-5 py-3">Date</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Amount</th>
+              <tr className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
+                <th className="px-5 py-3.5 text-white">Type</th>
+                <th className="px-5 py-3.5 text-white">Reference</th>
+                <th className="px-5 py-3.5 text-white">Note</th>
+                <th className="px-5 py-3.5 text-white">Date</th>
+                <th className="px-5 py-3.5 text-white">Status</th>
+                <th className="px-5 py-3.5 text-right text-white">Amount</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

@@ -18,6 +18,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Info,
+  Eye,
 } from "lucide-react";
 import type { IDepositWithdrawalRequest } from "@/types/request.type";
 
@@ -26,8 +27,10 @@ interface IRequestsTableProps {
   showCustomer?: boolean;
   canDecide?: boolean;
   isProcessing?: boolean;
+  onViewDetails?: (reqItem: IDepositWithdrawalRequest) => void;
   onApprove?: (reqItem: IDepositWithdrawalRequest) => void;
   onReject?: (reqItem: IDepositWithdrawalRequest) => void;
+  headerVariant?: "default" | "primary";
 }
 
 function getStatusColor(status: string) {
@@ -46,8 +49,10 @@ export default function RequestsTable({
   showCustomer = false,
   canDecide = false,
   isProcessing = false,
+  onViewDetails,
   onApprove,
   onReject,
+  headerVariant = "default",
 }: IRequestsTableProps) {
   if (requests.length === 0) {
     return (
@@ -65,12 +70,20 @@ export default function RequestsTable({
     );
   }
 
+  const isPrimaryHeader = headerVariant === "primary";
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <tr
+              className={
+                isPrimaryHeader
+                  ? "bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider"
+                  : "border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              }
+            >
               {showCustomer && (
                 <th className="px-5 py-3.5 whitespace-nowrap">Customer</th>
               )}
@@ -79,7 +92,7 @@ export default function RequestsTable({
               <th className="px-5 py-3.5 whitespace-nowrap">Amount</th>
               <th className="px-5 py-3.5 whitespace-nowrap">Date</th>
               <th className="px-5 py-3.5 whitespace-nowrap">Status</th>
-              {canDecide && (
+              {(canDecide || onViewDetails) && (
                 <th className="px-5 py-3.5 text-right whitespace-nowrap">
                   Action
                 </th>
@@ -203,30 +216,46 @@ export default function RequestsTable({
                     </div>
                   </td>
 
-                  {canDecide && (
+                  {(canDecide || onViewDetails) && (
                     <td className="px-5 py-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          isDisabled={isProcessing || !isPending}
-                          onPress={() => onApprove?.(item)}
-                          className="gap-1.5 font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Approve</span>
-                        </Button>
+                        {onViewDetails && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onPress={() => onViewDetails(item)}
+                            className="gap-1.5 font-medium"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Details</span>
+                          </Button>
+                        )}
 
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          isDisabled={isProcessing || !isPending}
-                          onPress={() => onReject?.(item)}
-                          className="gap-1.5 font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400"
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          <span>Reject</span>
-                        </Button>
+                        {canDecide && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isDisabled={isProcessing || !isPending}
+                              onPress={() => onApprove?.(item)}
+                              className="gap-1.5 font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              <span>Approve</span>
+                            </Button>
+
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isDisabled={isProcessing || !isPending}
+                              onPress={() => onReject?.(item)}
+                              className="gap-1.5 font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              <span>Reject</span>
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </td>
                   )}

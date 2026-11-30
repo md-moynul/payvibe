@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Card,
+  Button,
   Spinner,
   Alert,
   AlertIndicator,
@@ -11,33 +12,52 @@ import {
   AlertDescription,
   toast,
 } from "@heroui/react";
+import {
+  ArrowUpDown,
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 import RequestHeader from "@/components/request/RequestHeader";
-import RequestStatsGrid from "@/components/request/RequestStatsGrid";
 import RequestFilters from "@/components/request/RequestFilters";
 import RequestsTable from "@/components/request/RequestsTable";
 import RejectRequestModal from "@/components/request/RejectRequestModal";
+import RequestDetailsModal from "@/components/staff/RequestDetailsModal";
 import {
   useGetRequestsQuery,
   useDecideRequestMutation,
 } from "@/redux/features/request/request.api";
 import type { IDepositWithdrawalRequest } from "@/types/request.type";
 
+const ITEMS_PER_PAGE = 10;
+
 export default function StaffRequestsPage() {
   const [requestToReject, setRequestToReject] =
+    useState<IDepositWithdrawalRequest | null>(null);
+  const [selectedRequest, setSelectedRequest] =
     useState<IDepositWithdrawalRequest | null>(null);
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
 
   const { data, isLoading, isError, refetch } = useGetRequestsQuery();
   const [decideRequest, { isLoading: isDeciding }] = useDecideRequestMutation();
 
   const requests = useMemo(() => data?.data ?? [], [data]);
 
-  // Overall counts for summary cards
   const pendingCount = useMemo(
     () => requests.filter((r) => r.status === "Pending").length,
+    [requests],
+  );
+  const approvedCount = useMemo(
+    () => requests.filter((r) => r.status === "Approved").length,
+    [requests],
+  );
+  const rejectedCount = useMemo(
+    () => requests.filter((r) => r.status === "Rejected").length,
     [requests],
   );
   const depositCount = useMemo(
@@ -49,7 +69,6 @@ export default function StaffRequestsPage() {
     [requests],
   );
 
-  // Filtered requests list for table
   const filteredRequests = useMemo(() => {
     return requests.filter((r) => {
       if (typeFilter !== "ALL" && r.type !== typeFilter) return false;
@@ -65,6 +84,16 @@ export default function StaffRequestsPage() {
     });
   }, [requests, typeFilter, statusFilter, search]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRequests.length / ITEMS_PER_PAGE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const paginatedRequests = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredRequests.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredRequests, safePage]);
+
   const hasActiveFilters =
     Boolean(search) || typeFilter !== "ALL" || statusFilter !== "ALL";
 
@@ -72,6 +101,7 @@ export default function StaffRequestsPage() {
     setSearch("");
     setTypeFilter("ALL");
     setStatusFilter("ALL");
+    setPage(1);
   };
 
   const handleApprove = async (item: IDepositWithdrawalRequest) => {
@@ -118,29 +148,128 @@ export default function StaffRequestsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      {/* Reusable Header */}
-      <RequestHeader
-        title="Deposit & Withdrawal Requests"
-        subtitle="Review customer deposit and withdrawal requests, verify account details, and approve or reject."
-        portalBadge="Staff Portal"
-        pendingCount={pendingCount}
-      />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex-1">
+          <RequestHeader
+            title="Deposit & Withdrawal Requests"
+            subtitle="Review customer funding requests, inspect account details, and approve or reject."
+            portalBadge="Staff Portal"
+            pendingCount={pendingCount}
+          />
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onPress={() => refetch()}
+          isDisabled={isLoading}
+          className="gap-2 rounded-xl border-[var(--border)] font-semibold h-10 px-4 shrink-0 cursor-pointer"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          <span>Refresh</span>
+        </Button>
+      </div>
 
-      {/* Reusable 3-Card Summary Grid */}
-      <RequestStatsGrid
-        pendingCount={pendingCount}
-        depositCount={depositCount}
-        withdrawalCount={withdrawalCount}
-      />
+      {/* Operational Summary Grid (Pending, Approved, Rejected, Deposit/Withdrawal Split) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Clock className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Pending Verification
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 tabular-nums truncate">
+                {pendingCount}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Awaiting staff review
+              </span>
+            </div>
+          </div>
+        </Card>
 
-      {/* Reusable Search & Filter Controls */}
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Approved Requests
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums truncate">
+                {approvedCount}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Credited or debited
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <XCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Rejected Requests
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums truncate">
+                {rejectedCount}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Declined with reason
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+              <ArrowUpDown className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Requests Split
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
+                {depositCount + withdrawalCount}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{depositCount} dep</span>
+                {" • "}
+                <span className="font-semibold text-blue-600 dark:text-blue-400">{withdrawalCount} wdr</span>
+              </span>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Search & Filter Controls */}
       <RequestFilters
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
         typeFilter={typeFilter}
-        onTypeChange={setTypeFilter}
+        onTypeChange={(val) => {
+          setTypeFilter(val);
+          setPage(1);
+        }}
         statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
+        onStatusChange={(val) => {
+          setStatusFilter(val);
+          setPage(1);
+        }}
         onReset={handleResetFilters}
         hasActiveFilters={hasActiveFilters}
         filteredCount={filteredRequests.length}
@@ -148,32 +277,76 @@ export default function StaffRequestsPage() {
 
       {/* Requests Table */}
       {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-sm">
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center shadow-xs">
           <Spinner size="md" color="accent" />
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-[var(--text-muted)]">
             Loading requests...
           </span>
         </Card>
       ) : isError ? (
-        <Alert status="danger">
+        <Alert status="danger" className="rounded-2xl">
           <AlertIndicator />
           <AlertContent>
             <AlertTitle>Failed to load requests</AlertTitle>
             <AlertDescription>
-              Please verify your Bank Staff session permissions.
+              Please verify your Bank Staff session permissions and try again.
             </AlertDescription>
           </AlertContent>
         </Alert>
       ) : (
-        <RequestsTable
-          requests={filteredRequests}
-          showCustomer
-          canDecide
-          isProcessing={isDeciding}
-          onApprove={handleApprove}
-          onReject={(item) => setRequestToReject(item)}
-        />
+        <div className="space-y-4">
+          <RequestsTable
+            requests={paginatedRequests}
+            showCustomer
+            canDecide
+            isProcessing={isDeciding}
+            onViewDetails={(item) => setSelectedRequest(item)}
+            onApprove={handleApprove}
+            onReject={(item) => setRequestToReject(item)}
+            headerVariant="primary"
+          />
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs">
+              <span className="text-[var(--text-muted)]">
+                Page <strong className="text-[var(--text-primary)]">{safePage}</strong> of{" "}
+                <strong className="text-[var(--text-primary)]">{totalPages}</strong> (
+                {filteredRequests.length} requests)
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  isDisabled={safePage <= 1}
+                  onPress={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg font-medium"
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  isDisabled={safePage >= totalPages}
+                  onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="rounded-lg font-medium"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
+
+      {/* Details Modal */}
+      <RequestDetailsModal
+        requestItem={selectedRequest}
+        isProcessing={isDeciding}
+        onClose={() => setSelectedRequest(null)}
+        onApprove={handleApprove}
+        onReject={(item) => setRequestToReject(item)}
+      />
 
       {/* Reject Modal */}
       <RejectRequestModal
