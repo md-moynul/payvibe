@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
+import { Card, Button } from "@heroui/react";
 import {
-  Card,
-  Button,
-  InputGroup,
-  InputGroupPrefix,
-  InputGroupInput,
-  InputGroupSuffix,
-} from "@heroui/react";
-import { Search, RotateCcw, X, ChevronDown, ArrowUpDown } from "lucide-react";
+  Search,
+  RotateCcw,
+  X,
+  ChevronDown,
+  ArrowUpDown,
+  Filter,
+} from "lucide-react";
 
 const SORT_OPTIONS = [
   { label: "Newest Joined", value: "newest" },
@@ -56,40 +56,43 @@ export default function StaffFilters({
   onRoleChange,
   onReset,
   hasActiveFilters,
+  filteredCount,
 }: IStaffFiltersProps) {
   return (
     <Card className="rounded-2xl border border-border bg-card p-2.5 sm:p-3 shadow-sm">
       <div className="flex flex-wrap items-center gap-2.5">
-        {/* Search Input (Flex-1 fills remaining space) */}
-        <div className="relative min-w-[220px] flex-1">
-          <InputGroup className="w-full">
-            <InputGroupPrefix>
-              <Search className="h-4 w-4 text-muted-foreground" />
-            </InputGroupPrefix>
-            <InputGroupInput
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search staff by name, work email, or phone..."
-              className="h-10 text-xs font-medium"
-            />
-            {search && (
-              <InputGroupSuffix>
-                <button
-                  type="button"
-                  onClick={() => onSearchChange("")}
-                  className="rounded p-0.5 text-muted-foreground hover:text-foreground transition"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </InputGroupSuffix>
-            )}
-          </InputGroup>
+        {/* Filter Icon Anchor with Active Indicator */}
+        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+          <Filter className="h-4 w-4" aria-hidden="true" />
+          {hasActiveFilters && (
+            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-card animate-pulse" />
+          )}
+        </div>
+
+        {/* Search by Staff Name / Email / Phone */}
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search staff by name, work email, or phone..."
+            className="h-10 w-full rounded-xl border border-border/80 bg-background pl-9 pr-8 text-xs font-medium text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Sort Selector */}
-        <div className="relative min-w-[150px] flex-1 sm:flex-initial sm:w-48">
+        <div className="relative min-w-[140px] flex-1 sm:flex-initial sm:w-44">
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
@@ -107,7 +110,7 @@ export default function StaffFilters({
         </div>
 
         {/* Status Filter */}
-        <div className="relative min-w-[140px] flex-1 sm:flex-initial sm:w-40">
+        <div className="relative min-w-[130px] flex-1 sm:flex-initial sm:w-36">
           <select
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
@@ -147,13 +150,13 @@ export default function StaffFilters({
           variant="outline"
           onPress={onReset}
           isDisabled={!hasActiveFilters}
-          className="h-10 shrink-0 gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground ml-auto sm:ml-0"
+          className="h-10 shrink-0 gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Reset</span>
+          <span>Reset</span>
           {hasActiveFilters && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1 text-[10px] font-bold text-primary">
-              Active
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[10px] font-bold text-primary">
+              {typeof filteredCount === "number" ? filteredCount : "Active"}
             </span>
           )}
         </Button>

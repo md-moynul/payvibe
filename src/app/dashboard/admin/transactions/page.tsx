@@ -169,52 +169,61 @@ export default function AdminTransactionsPage() {
         </div>
       </div>
 
-      {/* Quick Summary Cards */}
+      {/* Quick Summary Cards (Consistent with Customers / Fintech standard) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-center justify-between p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
                 Matched Transactions
-              </p>
-              <p className="mt-1.5 text-2xl font-bold text-foreground">
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-foreground truncate tabular-nums">
                 {totalRecords}
-              </p>
-            </div>
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
-              <ArrowLeftRight className="h-5 w-5" />
+              </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Filtered ledger results
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-center justify-between p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
                 Pending Approval
-              </p>
-              <p className="mt-1.5 text-2xl font-bold text-amber-600 dark:text-amber-400">
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 truncate tabular-nums">
                 {pendingCount}
-              </p>
-            </div>
-            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-600 dark:text-amber-400">
-              <CheckCircle2 className="h-5 w-5" />
+              </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Awaiting Admin action
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-center justify-between p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Flagged For Review
-              </p>
-              <p className="mt-1.5 text-2xl font-bold text-rose-600 dark:text-rose-400">
-                {flaggedCount}
-              </p>
+        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="rounded-xl bg-rose-500/10 p-2.5 text-rose-600 dark:text-rose-400">
-              <ShieldAlert className="h-5 w-5" />
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
+                Flagged For Review
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 truncate tabular-nums">
+                {flaggedCount}
+              </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Marked for compliance review
+              </span>
             </div>
           </CardContent>
         </Card>
