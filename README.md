@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>A modern, enterprise-grade, role-based digital banking platform built with Next.js 16 (App Router), TypeScript, HeroUI, Redux Toolkit, Auth.js (NextAuth v5), and MongoDB.</strong>
+  <strong>A modern, enterprise-grade, role-based digital banking platform built with Next.js 16 (App Router), React 19, TypeScript, HeroUI, Tailwind CSS, Redux Toolkit (RTK Query), Auth.js (NextAuth v5), Recharts, and MongoDB.</strong>
 </p>
 
 <p align="center">
@@ -28,6 +28,7 @@
   - [👑 Administrator Portal](#-administrator-portal)
   - [🏦 Bank Staff Operations Portal](#-bank-staff-operations-portal)
   - [👤 Customer Banking Portal](#-customer-banking-portal)
+- [Design System & Theme Tokens](#-design-system--theme-tokens)
 - [Security & Access Control Architecture](#-security--access-control-architecture)
   - [Next.js 16 Proxy Route Protection](#nextjs-16-proxy-route-protection)
   - [Role Normalization & Defense-in-Depth](#role-normalization--defense-in-depth)
@@ -41,36 +42,47 @@
   - [Installation](#installation)
   - [Environment Configuration](#environment-configuration)
   - [Running the App](#running-the-app)
+- [Testing & Quality Assurance Suites](#-testing--quality-assurance-suites)
 - [Available Scripts](#-available-scripts)
 - [API Endpoints Overview](#-api-endpoints-overview)
 - [License](#-license)
-
 
 ---
 
 ## 🌟 Overview
 
-**PayVibe** is a high-performance, full-stack digital banking application engineered to handle day-to-day banking workflows, liquidity oversight, fund transfers, transaction ledgers, loan origination, and customer verification. 
+**PayVibe** is a high-performance, full-stack digital banking and financial ledger application engineered to handle day-to-day banking workflows, real-time liquidity oversight, fund transfers, transaction accounting, loan origination and risk appraisal, customer verification, and compliance management.
 
-It provides strict separation of duties between **Bank Administrators**, **Staff Officers**, and **Banking Customers** through hardware-isolated middleware route guards, cryptographically secure PIN authentication, and rigorous ownership validation on all financial mutations.
+It enforces strict separation of duties between **Bank Administrators**, **Staff Officers**, and **Banking Customers** through hardware-isolated middleware proxy guards, cryptographically secure PIN authentication, and rigorous ownership validation on all financial mutations.
 
 ---
 
 ## 🎯 Key Features by Role
 
 ### 👑 Administrator Portal (`/dashboard/admin`)
-- **Executive Analytics Dashboard:** Real-time visibility into overall bank liquidity, customer metrics, transaction velocity, and active loan volumes with interactive Recharts data visualizations.
-- **Customer Directory & KYC Management:** Review and approve customer KYC documents, manage account verification statuses (`Active`, `Inactive`, `Flagged`), and inspect individual customer portfolios.
-- **Bank Accounts Management:** Unified, sortable table view of all accounts (`Savings`, `Current`, `Business`). Set daily limits, single transaction maximums, and execute instantaneous **Freeze / Unfreeze** actions.
-- **Bank Staff Administration:** Provision new staff credentials, assign operational permissions, and audit staff activities.
-- **Loan Appraisal & Disbursement:** Review loan risk profiles, inspect customer repayment track records, and approve or reject loan applications with automatic balance disbursement.
-- **Deposit & Withdrawal Processing:** Final authorization of high-value cash deposits and withdrawal requests.
+- **Executive Analytics Overview:** Real-time visibility into overall bank liquidity (`৳`), customer metrics, transaction velocity, active loan portfolios, and security governance with 8 left-aligned horizontal KPI cards.
+- **Financial & Activity Recharts:**
+  - *Cash Flow Movements:* Inflow (Deposits) vs Outflow (Withdrawals) with 7d, 15d, and 30d rolling windows.
+  - *Transaction Volume:* Settled transaction volume bar chart with custom gradients.
+  - *Loan Portfolio Distribution:* Visual stage breakdown (`Approved`, `Under Review`, `Rejected`, `Completed`).
+  - *Monthly Banking Performance:* Multi-line frequency tracking of daily transactions and loan filings.
+  - *Account Portfolio Distribution:* Interactive donut chart representing Savings, Current, and Business tiers.
+  - *Meaningful Empty States:* Branded zero-state fallbacks for periods without ledger activity.
+- **Customer Directory & KYC Management (`/dashboard/admin/customers`):** Review and approve customer KYC submissions, manage account verification statuses (`Active`, `Inactive`, `Flagged`), and inspect individual customer portfolios.
+- **Bank Accounts Management (`/dashboard/admin/accounts`):** Sortable ledger view of all accounts (`Savings`, `Current`, `Business`). Set daily limits, single transaction maximums, and execute instantaneous **Freeze / Unfreeze** actions.
+- **Bank Staff Administration (`/dashboard/admin/staff`):** Provision new staff credentials, assign operational permissions, and audit staff activities.
+- **Loan Appraisal & Disbursement (`/dashboard/admin/loans`):** Review loan risk profiles, evaluate customer repayment track records, and execute final loan approvals with automatic balance disbursement.
+- **Deposit & Withdrawal Processing (`/dashboard/admin/requests`):** Final review and authorization of customer funding requests.
 
 ### 🏦 Bank Staff Operations Portal (`/dashboard/staff`)
-- **Customer Desk Operations:** Search and view customer information, assist in account setups, and review KYC verification queues.
-- **Transaction Auditing:** Live ledger auditing, flagging suspicious transaction activity, and providing receipt inspection.
-- **Deposit & Withdrawal Desk:** Review customer deposit slips and withdrawal tickets with instant approval/rejection workflows and rejection reason notes.
-- **Loan Risk Appraisal (`/dashboard/loans/[loanId]/applicant`):** Deep inspection of applicant employment, income stability, existing account standing, and previous loan repayment timeliness (`Timely Paid`, `Late / Missed Installment`).
+- **Staff Operations Dashboard (`/dashboard/staff`):** Overview of pending deposit/withdrawal requests, processed requests, loan review queues, and monitored transactions in unified horizontal KPI cards.
+- **Consistent Data Table Design:** Every data table features the signature PayVibe **Primary Purple (`#635BFF`) header** with bold white typography, subtle borders, soft row hover effects, and numeric alignment.
+- **Customer Management Desk (`/dashboard/staff/customers`):** Search by customer name, email, phone, or ID with an anchor **Filter Icon Badge**, instant search clearing, and detailed profile inspection modal.
+- **Bank Accounts Desk (`/dashboard/staff/accounts`):** View account balances, monitor limits, inspect account profiles (`/dashboard/staff/accounts/[id]`), and freeze/unfreeze accounts for compliance.
+- **Transaction Auditing (`/dashboard/staff/transactions`):** Live ledger auditing, flagging suspicious transaction activity for Admin review, and inspecting printable digital transaction receipts.
+- **Funding Requests Desk (`/dashboard/staff/requests`):** Review customer deposit slips and withdrawal tickets with instant approval/rejection workflows and rejection reason notes.
+- **Loan Assistance & Review (`/dashboard/staff/loans`):** Add internal verification notes and forward eligible applications to Admin for final decision.
+- **Deep Applicant Risk Appraisal (`/dashboard/loans/[loanId]/applicant`):** Review applicant employment, income stability, existing account standing, and previous loan repayment timeliness (`Timely Paid`, `Late / Missed Installment`).
 
 ### 👤 Customer Banking Portal (`/dashboard/customer`)
 - **Personalized Financial Dashboard:** Dynamic cards displaying available balance, cumulative deposits, cumulative withdrawals, and active loan balances.
@@ -79,6 +91,24 @@ It provides strict separation of duties between **Bank Administrators**, **Staff
 - **Live Transaction Ledger (`/dashboard/customer/transactions`):** Full transaction history with instant filtering by Transaction ID, transaction type (`Transfer`, `Deposit`, `Withdrawal`, `Loan Disbursement`, `Loan Repayment`), date range, and downloadable/printable receipts.
 - **Deposit & Withdrawal Requests (`/dashboard/customer/deposits-withdrawals`):** Submit digital deposit slips and withdrawal requests with real-time status updates (`Pending`, `Approved`, `Rejected`).
 - **Loans & Credit Facility (`/dashboard/customer/loans`):** Apply for personal and business loans with transparent interest calculation, track approved loans, and repay monthly installments directly from active bank accounts.
+
+---
+
+## 🎨 Design System & Theme Tokens
+
+PayVibe features a standardized, premium fintech design system supporting seamless **Light** and **Dark** themes:
+
+| Element / Token | Light Theme | Dark Theme |
+| :--- | :--- | :--- |
+| **Page Background** | `#F7F8FC` (Cool Gray / Lavender) | `#0B1020` (Deep Space Navy) |
+| **Card / Surface** | `#FFFFFF` (Pure White) | `#111A2E` (Navy Surface) |
+| **Elevated Surface** | `#F1F2FA` | `#17233A` |
+| **Borders** | `#E6E8F0` / `rgba(230, 232, 240, 0.8)` | `#1E293B` / `#26334D` |
+| **Primary Brand** | `#635BFF` (Stripe/Fintech Purple) | `#635BFF` |
+| **Primary Hover** | `#4F46E5` | `#5046E5` |
+| **Table Headers** | `#635BFF` (with `#FFFFFF` text) | `#635BFF` (with `#FFFFFF` text) |
+| **Primary Text** | `#101828` (Charcoal Black) | `#F8FAFC` (Off White) |
+| **Secondary Text** | `#667085` (Slate Gray) | `#94A3B8` (Muted Slate) |
 
 ---
 
@@ -107,9 +137,9 @@ PayVibe adheres to a zero-trust, multi-layered security model:
 ```
 
 ### Next.js 16 Proxy Route Protection
-Route protection is implemented in `src/proxy.ts` (Next.js 16's official replacement for deprecated `middleware.ts`), running on Node.js runtime before routes are rendered:
+Route protection is implemented in `src/proxy.ts` (Next.js 16's official convention replacing legacy `middleware.ts`), running on Node.js runtime before routes are rendered:
 - Automatically validates JWT sessions via Auth.js v5.
-- Intercepts unauthorized cross-role route visits (e.g. customer attempting `/dashboard/admin/*`) and immediately redirects.
+- Intercepts unauthorized cross-role route visits (e.g. customer attempting `/dashboard/admin/*` or `/dashboard/staff/*`) and immediately redirects.
 - Seamlessly redirects generic `/dashboard` access to each role's dedicated home.
 
 ### Role Normalization & Defense-in-Depth
@@ -138,7 +168,7 @@ Roles are normalized case-insensitively using `normalizeUserRole()`:
 | `/dashboard/loans/*` (Credit Review) | ✅ Full Access | ✅ Full Access | ⛔ 403 Redirect | 🔒 `/login` |
 | `/unauthorized` | ✅ Allowed | ✅ Allowed | ✅ Allowed | ✅ Allowed |
 | `/dashboard` (Root) | 🔀 `/dashboard/admin` | 🔀 `/dashboard/staff` | 🔀 `/dashboard/customer` | 🔒 `/login` |
-| Approve / Reject Loans | ✅ Yes | ❌ No | ❌ No | ❌ No |
+| Approve / Reject Loans | ✅ Yes | ❌ No (Forward Only)| ❌ No | ❌ No |
 | KYC Document Verification | ✅ Yes | 👁️ View Only | ❌ No | ❌ No |
 | Freeze / Unfreeze Accounts | ✅ Yes | ✅ Yes | ❌ No | ❌ No |
 | Fund Transfers with PIN | ❌ N/A | ❌ N/A | ✅ Own Account | ❌ No |
@@ -157,7 +187,7 @@ Roles are normalized case-insensitively using `normalizeUserRole()`:
 - **[HeroUI](https://heroui.com/)** (`@heroui/react`, `@heroui/styles`) — Modern, accessible, banking-ready React component system.
 - **[Tailwind CSS v4](https://tailwindcss.com/)** — Utility-first styling with modern token support.
 - **[Lucide React](https://lucide.dev/)** — Consistent icon ecosystem.
-- **[Recharts](https://recharts.org/)** — Financial charts and volume metric visualizations.
+- **[Recharts](https://recharts.org/)** — Financial charts, velocity metrics, and donut distribution.
 
 ### State Management & Data Fetching
 - **[Redux Toolkit](https://redux-toolkit.js.org/)** — Centralized client-side state management.
@@ -166,7 +196,7 @@ Roles are normalized case-insensitively using `normalizeUserRole()`:
 ### Authentication & Database
 - **[Auth.js (NextAuth v5 Beta)](https://authjs.dev/)** — Session management with JWT strategy and credentials provider.
 - **[Bcrypt.js](https://github.com/dcodeIO/bcrypt.js)** — Strong cryptographic hashing for user passwords and transaction PINs.
-- **[MongoDB Node Driver](https://www.mongodb.com/)** — High-throughput document database connectivity.
+- **[MongoDB Node Driver](https://www.mongodb.com/)** — High-throughput document database connectivity with aggregation pipelines.
 
 ---
 
@@ -174,10 +204,18 @@ Roles are normalized case-insensitively using `normalizeUserRole()`:
 
 ```text
 payvibe/
+├── scripts/                                 # Automated Database & Test Suites
+│   ├── test-regression-security.mjs         # Live RBAC & Authorization suite (33 assertions)
+│   ├── test-financial-workflows.mjs         # Financial mutations & balance audit (9 assertions)
+│   ├── ensure-indexes.mjs                   # MongoDB performance index configuration
+│   ├── reconcile-balances.mjs               # Core ledger balance integrity checks
+│   ├── inspect-db.mjs                       # Database diagnostics script
+│   └── seed.demo.mjs                        # Demo data seeder
 ├── src/
 │   ├── app/                                 # Next.js App Router
 │   │   ├── api/                             # REST API Route Handlers
 │   │   │   ├── accounts/                    # Bank accounts API (CRUD, freeze, limits)
+│   │   │   ├── admin/                       # Admin executive aggregations & analytics
 │   │   │   ├── auth/                        # NextAuth handlers & customer registration
 │   │   │   ├── customers/                   # Customer directory & KYC review
 │   │   │   ├── loans/                       # Loan applications, appraisal & repayment
@@ -185,7 +223,7 @@ payvibe/
 │   │   │   ├── staff/                       # Staff provisioning & administration
 │   │   │   └── transactions/                # Ledger, receipt & transfer processing
 │   │   ├── dashboard/                       # Protected Multi-Role Dashboards
-│   │   │   ├── admin/                       # Administrator views & management
+│   │   │   ├── admin/                       # Administrator views & analytics
 │   │   │   ├── staff/                       # Bank staff desk operations
 │   │   │   ├── customer/                    # Customer banking, accounts & transfers
 │   │   │   ├── loans/                       # Internal applicant risk evaluation
@@ -194,14 +232,18 @@ payvibe/
 │   │   ├── login/                           # Authentication sign-in portal
 │   │   ├── unauthorized/                    # Dedicated 403 Forbidden page
 │   │   ├── layout.tsx                       # Root layout & providers
-│   │   └── not-found.tsx                    # Custom 404 Error page
+│   │   ├── not-found.tsx                    # Custom 404 Error page
+│   │   └── globals.css                      # Global theme variables & tokens
 │   ├── components/                          # Modular Reusable React Components
-│   │   ├── account/                         # AccountsTable, ActionButtons, Modal
-│   │   ├── customer/                        # CustomerTable, KYC review modals
-│   │   ├── dashboard/                       # StatsCards, Charts, Overview widgets
+│   │   ├── account/                         # AccountsTable, CreateAccountModal, FreezeModal
+│   │   ├── admin/                           # AdminStatsGrid, Charts, Recent Tables, QuickHub
+│   │   ├── brand/                           # PayVibeLogo component
+│   │   ├── customer/                        # CustomerTable, CustomerFilters, KYC review modals
 │   │   ├── loan/                            # LoanCards, ApplicationForms, Appraisal
-│   │   ├── shared/                          # DashboardSidebar, Navbar, Receipts
-│   │   └── transaction/                     # TransactionTable, TransferModal
+│   │   ├── request/                         # RequestsTable, RequestFilters, Decision modals
+│   │   ├── shared/                          # DashboardSidebar, Navbar, Footer, Receipts
+│   │   ├── staff/                           # StaffOverviewStatsGrid, StaffTable, Form modals
+│   │   └── transaction/                     # TransactionTable, TransactionFilters, TransferModal
 │   ├── lib/                                 # Core Server & Utility Libraries
 │   │   ├── auth.ts                          # NextAuth configuration & callbacks
 │   │   ├── checkRole.ts                     # Server-side API role & ownership guards
@@ -214,19 +256,8 @@ payvibe/
 │   │   ├── store.ts                         # Store configuration
 │   │   ├── rootReducer.ts                   # Combined feature reducers
 │   │   ├── baseApi.ts                       # RTK Query base API definition
-│   │   └── features/                        # Feature slices & endpoints
-│   │       ├── account/                     # Account endpoints & state
-│   │       ├── auth/                        # Session state & selectors
-│   │       ├── customer/                    # Customer management queries
-│   │       ├── loan/                        # Loan queries & mutations
-│   │       ├── request/                     # Deposit/withdraw request hooks
-│   │       └── transaction/                 # Transaction ledger queries
+│   │   └── features/                        # Feature slices & endpoints (account, admin, auth, customer, loan, request, transaction)
 │   └── types/                               # TypeScript Type Definitions
-│       ├── account.type.ts
-│       ├── auth.type.ts
-│       ├── customer.type.ts
-│       ├── loan.type.ts
-│       └── transaction.type.ts
 ├── public/                                  # Static assets & brand graphics
 ├── .env.example                             # Environment template
 ├── package.json                             # Dependencies & scripts
@@ -289,6 +320,30 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to experie
 
 ---
 
+## 🧪 Testing & Quality Assurance Suites
+
+PayVibe includes dedicated end-to-end security, RBAC, and financial mutation verification suites:
+
+### 1. Security & RBAC Regression Suite
+```bash
+node scripts/test-regression-security.mjs
+```
+- Validates **33 assertions** covering unauthenticated protection (`401`), customer cross-role prevention (`403`), staff permission boundaries, and admin-only endpoints.
+
+### 2. Financial Workflow & Calculation Suite
+```bash
+node scripts/test-financial-workflows.mjs
+```
+- Validates **9 core assertions** verifying accurate BDT currency arithmetic, balance debits, transfer atomicity, and loan interest computations.
+
+### 3. Static Type & Lint Verification
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+---
+
 ## 🛠️ Available Scripts
 
 | Script | Command | Purpose |
@@ -306,6 +361,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to experie
 | Method | Endpoint | Description | Protected Roles |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Register a new customer account | Public |
+| `GET` | `/api/admin/analytics` | Executive platform metrics, rolling cash flow & queues | Admin Only |
 | `GET` | `/api/accounts` | Retrieve bank accounts (owned or all) | Authenticated |
 | `GET` | `/api/accounts/[id]` | Inspect specific account details | Authenticated + Ownership |
 | `PATCH` | `/api/accounts/[id]` | Freeze / Unfreeze / Update daily limits | Admin / Bank Staff |
