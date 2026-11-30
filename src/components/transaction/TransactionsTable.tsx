@@ -35,6 +35,7 @@ interface ITransactionsTableProps {
   onViewReceipt?: (txn: ITransaction) => void;
   onFlagTransaction?: (txn: ITransaction) => void;
   onApproveTransaction?: (txn: ITransaction) => void;
+  headerVariant?: "default" | "primary";
 }
 
 function getStatusChipColor(
@@ -107,6 +108,7 @@ export default function TransactionsTable({
   onViewReceipt,
   onFlagTransaction,
   onApproveTransaction,
+  headerVariant = "default",
 }: ITransactionsTableProps) {
   const hasActions =
     Boolean(onViewReceipt) || canFlagTransaction || canApproveTransaction;
@@ -127,13 +129,21 @@ export default function TransactionsTable({
     );
   }
 
+  const isPrimaryHeader = headerVariant === "primary";
+
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr
+                className={
+                  isPrimaryHeader
+                    ? "bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider"
+                    : "border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                }
+              >
                 <th className="px-5 py-3.5 whitespace-nowrap">Txn ID</th>
                 <th className="px-5 py-3.5 whitespace-nowrap">Type</th>
                 <th className="px-5 py-3.5 whitespace-nowrap">From / To</th>

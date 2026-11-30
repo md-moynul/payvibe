@@ -22,7 +22,7 @@ import {
   Chip,
   toast,
 } from "@heroui/react";
-import { X, Send, Wallet, CreditCard } from "lucide-react";
+import { X, Send, Wallet, CreditCard, Eye, EyeOff } from "lucide-react";
 import { useTransferFundsMutation } from "@/redux/features/transaction/transaction.api";
 import type { IAccount } from "@/types/account.type";
 
@@ -45,6 +45,7 @@ export default function TransferFundsModal({
   const [recipientAccountNumber, setRecipientAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
   const [description, setDescription] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -108,7 +109,7 @@ export default function TransferFundsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <Card className="w-full max-w-md rounded-2xl border border-border bg-background shadow-2xl">
+      <Card className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
         {/* Header */}
         <CardHeader className="flex flex-row items-start justify-between p-6 pb-2">
           <div className="space-y-1">
@@ -255,17 +256,32 @@ export default function TransferFundsModal({
               <Label className="text-xs font-semibold text-foreground">
                 Transaction Security PIN
               </Label>
-              <Input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                required
-                disabled={isLoading}
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter 4-6 digit PIN"
-                className="w-full tracking-widest font-mono"
-              />
+              <div className="relative w-full">
+                <Input
+                  type={showPin ? "text" : "password"}
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  disabled={isLoading}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="Enter 4-6 digit PIN"
+                  className="w-full pr-10 tracking-widest font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors cursor-pointer"
+                  aria-label={showPin ? "Hide PIN" : "Show PIN"}
+                  aria-pressed={showPin}
+                >
+                  {showPin ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Reference / Note with HeroUI Input */}

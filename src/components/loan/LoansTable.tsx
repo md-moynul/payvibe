@@ -34,6 +34,7 @@ interface ILoansTableProps {
   onApproveLoan?: (loan: ILoan) => void;
   onRejectLoan?: (loan: ILoan) => void;
   onRepayLoan?: (loan: ILoan) => void;
+  headerVariant?: "default" | "primary";
 }
 
 function getLoanStatusColor(status: TLoanStatus) {
@@ -65,6 +66,7 @@ export default function LoansTable({
   onApproveLoan,
   onRejectLoan,
   onRepayLoan,
+  headerVariant = "default",
 }: ILoansTableProps) {
   const hasAnyAction =
     Boolean(onViewUserInfo) ||
@@ -91,20 +93,28 @@ export default function LoansTable({
     );
   }
 
+  const isPrimaryHeader = headerVariant === "primary";
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {showCustomerInfo && <th className="px-5 py-3.5">Applicant</th>}
-              <th className="px-5 py-3.5">Loan Type</th>
-              <th className="px-5 py-3.5">Amount</th>
-              <th className="px-5 py-3.5">Duration</th>
-              <th className="px-5 py-3.5">Remaining</th>
-              <th className="px-5 py-3.5">Status</th>
+            <tr
+              className={
+                isPrimaryHeader
+                  ? "bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider"
+                  : "border-b border-border bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+              }
+            >
+              {showCustomerInfo && <th className="px-5 py-3.5 whitespace-nowrap">Applicant</th>}
+              <th className="px-5 py-3.5 whitespace-nowrap">Loan Type</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Amount</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Duration</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Remaining</th>
+              <th className="px-5 py-3.5 whitespace-nowrap">Status</th>
               {hasAnyAction && (
-                <th className="px-5 py-3.5 text-right">Action</th>
+                <th className="px-5 py-3.5 text-right whitespace-nowrap">Action</th>
               )}
             </tr>
           </thead>

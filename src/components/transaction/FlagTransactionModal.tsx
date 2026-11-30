@@ -67,7 +67,7 @@ function FlagTransactionModalInner({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <Card className="w-full max-w-md rounded-2xl border border-border bg-background shadow-2xl">
+      <Card className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
         <CardHeader className="flex flex-row items-start justify-between border-b border-border/60 p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">

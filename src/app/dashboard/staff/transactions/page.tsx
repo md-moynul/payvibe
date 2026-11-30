@@ -2,15 +2,23 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Card,
-  Spinner,
   Alert,
-  AlertIndicator,
   AlertContent,
-  AlertTitle,
   AlertDescription,
+  AlertIndicator,
+  AlertTitle,
+  Button,
+  Card,
+  Chip,
+  Spinner,
   toast,
 } from "@heroui/react";
+import {
+  ArrowLeftRight,
+  Flag,
+  Layers,
+  RefreshCw,
+} from "lucide-react";
 import TransactionFilters from "@/components/transaction/TransactionFilters";
 import TransactionsTable from "@/components/transaction/TransactionsTable";
 import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
@@ -53,6 +61,13 @@ export default function StaffTransactionsPage() {
     [data],
   );
   const totalPages = data?.pagination?.totalPages ?? 1;
+  const totalCount = data?.pagination?.total ?? transactions.length;
+  const flaggedOnPage = useMemo(
+    () =>
+      transactions.filter((t) => Boolean(t.flagged || t.status === "Flagged"))
+        .length,
+    [transactions],
+  );
 
   const handleResetFilters = () => {
     setSearch("");
@@ -90,14 +105,101 @@ export default function StaffTransactionsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Transaction Monitoring &amp; Review
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Search by Transaction ID, filter by type or date, inspect receipts,
-          and flag suspicious activity.
-        </p>
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Chip
+              size="sm"
+              variant="soft"
+              color="accent"
+              className="font-semibold bg-[var(--primary-soft)] text-[var(--primary)]"
+            >
+              Staff Portal
+            </Chip>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Transaction Monitoring &amp; Review
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Search by Transaction ID, filter by type or date, inspect receipts,
+            and flag suspicious activity for Admin review.
+          </p>
+        </div>
+
+        <Button
+          size="sm"
+          variant="outline"
+          onPress={() => refetch()}
+          isDisabled={isLoading}
+          className="gap-2 rounded-xl border-[var(--border)] font-semibold h-10 px-4 shrink-0 cursor-pointer"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          <span>Refresh</span>
+        </Button>
+      </div>
+
+      {/* Monitoring Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Matching Transactions
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
+                {totalCount}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Filtered ledger results
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <Flag className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Flagged (Current Page)
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums truncate">
+                {flaggedOnPage}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Marked for Admin review
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <div className="flex flex-row items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Layers className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+                Current Page
+              </span>
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
+                {page} / {totalPages}
+              </span>
+              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+                Paginated audit view
+              </span>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <TransactionFilters
@@ -131,19 +233,19 @@ export default function StaffTransactionsPage() {
       />
 
       {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
           <Spinner size="md" color="accent" />
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-[var(--text-muted)]">
             Loading transactions...
           </span>
         </Card>
       ) : isError ? (
-        <Alert status="danger">
+        <Alert status="danger" className="rounded-2xl">
           <AlertIndicator />
           <AlertContent>
             <AlertTitle>Failed to load transactions</AlertTitle>
             <AlertDescription>
-              Please verify your Bank Staff session permissions.
+              Please verify your Bank Staff session permissions and try again.
             </AlertDescription>
           </AlertContent>
         </Alert>
@@ -157,6 +259,7 @@ export default function StaffTransactionsPage() {
           onPageChange={(nextPage) => setPage(nextPage)}
           onViewReceipt={(txn) => setSelectedReceipt(txn)}
           onFlagTransaction={(txn) => setTransactionToFlag(txn)}
+          headerVariant="primary"
         />
       )}
 

@@ -61,7 +61,7 @@ export default function TransactionFilters({
     <Card className="rounded-2xl border border-border/70 bg-card p-3 shadow-xs transition-all duration-200">
       <div className="flex flex-wrap items-center gap-2.5">
         {/* Filter Icon Anchor with Active Indicator */}
-        <div className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+        <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
           <Filter className="h-4 w-4" />
           {hasActiveFilters && (
             <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-card animate-pulse" />
