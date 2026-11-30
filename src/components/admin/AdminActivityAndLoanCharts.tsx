@@ -15,7 +15,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { FileText, Activity } from "lucide-react";
+import { FileText, Activity, Inbox } from "lucide-react";
 import type { ITransaction } from "@/types/transaction.type";
 import type { ILoan } from "@/types/loan.type";
 import ChartTimeframeToggle, { type TTimeframe } from "@/components/admin/ChartTimeframeToggle";
@@ -99,8 +99,8 @@ function ActivityTooltip({ active, payload, label }: ICustomTooltipProps) {
                 />
                 {item.name}
               </span>
-              <span className="font-bold text-foreground">
-                {Number(item.value ?? 0).toLocaleString()}
+              <span className="font-bold text-foreground tabular-nums">
+                {Number(item.value ?? 0).toLocaleString("en-BD")}
               </span>
             </div>
           ))}
@@ -191,10 +191,15 @@ export default function AdminActivityAndLoanCharts({
     return Array.from(map.values());
   }, [transactions, loans, velocityTimeframe]);
 
+  const hasActivityData = useMemo(
+    () => dailyActivity.some((d) => d.transactions > 0 || d.loans > 0),
+    [dailyActivity],
+  );
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {/* 1. Loan Approval Pipeline */}
-      <Card className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:shadow-md">
+      {/* 1. Loan Portfolio Distribution */}
+      <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -203,11 +208,11 @@ export default function AdminActivityAndLoanCharts({
                   <FileText className="h-4 w-4" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">
-                  Loan Portfolio &amp; Pipeline
+                  Loan Portfolio Distribution
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Breakdown of credit applications by lifecycle stage
+                Credit applications breakdown by lifecycle stage
               </p>
             </div>
 
@@ -222,15 +227,25 @@ export default function AdminActivityAndLoanCharts({
           </div>
 
           {isLoading ? (
-            <div className="flex h-64 items-center justify-center">
+            <div className="flex h-72 items-center justify-center">
               <Spinner size="md" color="accent" />
             </div>
-          ) : loans.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
-              No loan applications recorded yet.
+          ) : totalLoans === 0 ? (
+            <div className="flex h-72 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border/80 bg-muted/10 p-6 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <Inbox className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-foreground">
+                  No Loan Applications Recorded
+                </span>
+                <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
+                  No customer loan applications have been submitted yet. New loan requests will be cataloged here automatically.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={loanStats}
@@ -252,8 +267,8 @@ export default function AdminActivityAndLoanCharts({
         </CardContent>
       </Card>
 
-      {/* 2. Banking Activity Velocity */}
-      <Card className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:shadow-md">
+      {/* 2. Monthly Loan Performance & Banking Activity */}
+      <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -262,11 +277,11 @@ export default function AdminActivityAndLoanCharts({
                   <Activity className="h-4 w-4" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">
-                  Banking Activity Velocity
+                  Monthly Banking Performance
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Daily frequency of transactions &amp; loans over the last {velocityTimeframe} days
+                Frequency of transactions &amp; loans over the last {velocityTimeframe} days
               </p>
             </div>
 
@@ -279,15 +294,25 @@ export default function AdminActivityAndLoanCharts({
           </div>
 
           {isLoading ? (
-            <div className="flex h-64 items-center justify-center">
+            <div className="flex h-72 items-center justify-center">
               <Spinner size="md" color="accent" />
             </div>
-          ) : dailyActivity.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
-              No banking activity data available yet.
+          ) : !hasActivityData ? (
+            <div className="flex h-72 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border/80 bg-muted/10 p-6 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <Inbox className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-foreground">
+                  No Banking Activity Logged
+                </span>
+                <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
+                  No transactions or loan filings occurred in the last {velocityTimeframe} days. New platform activity will graph dynamically.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={dailyActivity}

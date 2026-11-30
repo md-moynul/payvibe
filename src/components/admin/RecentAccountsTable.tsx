@@ -13,7 +13,7 @@ import {
   Chip,
   Spinner,
 } from "@heroui/react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Snowflake, CheckCircle2 } from "lucide-react";
 import type { IAccount } from "@/types/account.type";
 
 interface IRecentAccountsTableProps {
@@ -29,6 +29,21 @@ export default function RecentAccountsTable({
 }: IRecentAccountsTableProps) {
   const router = useRouter();
 
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "—";
+    try {
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return "—";
+    }
+  };
+
   return (
     <Card className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 p-5">
@@ -42,17 +57,17 @@ export default function RecentAccountsTable({
         </div>
         <Link
           href="/dashboard/admin/accounts"
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline group"
         >
           <span>View all accounts</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </CardHeader>
 
       <CardContent className="p-0">
         {isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground flex flex-col items-center justify-center gap-2">
-            <Spinner size="md" />
+            <Spinner size="md" color="accent" />
             <span>Loading bank accounts...</span>
           </div>
         ) : accounts.length === 0 ? (
@@ -61,14 +76,15 @@ export default function RecentAccountsTable({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/40 text-xs font-semibold text-muted-foreground">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
                 <tr>
-                  <th className="px-5 py-3">Account</th>
-                  <th className="px-5 py-3">Type</th>
-                  <th className="px-5 py-3">Balance</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Account</th>
+                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Type</th>
+                  <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Balance</th>
+                  <th className="px-5 py-3.5 text-center text-white whitespace-nowrap">Status</th>
+                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Date</th>
+                  <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -77,38 +93,41 @@ export default function RecentAccountsTable({
                     key={acc.id}
                     className="transition-colors hover:bg-muted/30"
                   >
-                    <td className="px-5 py-3.5">
-                      <div className="font-semibold text-foreground">
+                    <td className="px-5 py-3.5 align-middle">
+                      <div className="font-semibold text-foreground font-mono text-xs sm:text-sm">
                         {acc.accountNumber}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {acc.ownerName || "Customer Account"}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-3.5 align-middle">
                       <Chip
                         size="sm"
                         variant="soft"
                         color="default"
-                        className="font-medium text-xs"
+                        className="font-medium text-[11px]"
                       >
                         {acc.accountType}
                       </Chip>
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-foreground">
+                    <td className="px-5 py-3.5 align-middle text-right font-bold text-foreground tabular-nums">
                       ৳{(Number(acc.balance) || 0).toLocaleString("en-BD")}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-3.5 align-middle text-center">
                       <Chip
                         size="sm"
                         variant="soft"
                         color={acc.status === "Active" ? "success" : "danger"}
-                        className="font-medium"
+                        className="font-semibold text-[11px]"
                       >
                         {acc.status}
                       </Chip>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-5 py-3.5 align-middle text-xs text-muted-foreground whitespace-nowrap">
+                      {formatDate(acc.createdAt)}
+                    </td>
+                    <td className="px-5 py-3.5 align-middle text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
                           size="sm"
@@ -116,7 +135,7 @@ export default function RecentAccountsTable({
                           onPress={() =>
                             router.push(`/dashboard/admin/accounts/${acc.id}`)
                           }
-                          className="h-8 text-xs font-medium"
+                          className="h-8 text-xs font-medium cursor-pointer"
                         >
                           <span>Details</span>
                           <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
@@ -125,13 +144,23 @@ export default function RecentAccountsTable({
                           size="sm"
                           variant="ghost"
                           onPress={() => onToggleFreeze(acc)}
-                          className={`h-8 text-xs font-medium ${
+                          className={`h-8 text-xs font-semibold cursor-pointer ${
                             acc.status === "Frozen"
-                              ? "text-emerald-600 hover:text-emerald-700"
-                              : "text-amber-600 hover:text-amber-700"
+                              ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10"
+                              : "text-amber-600 hover:text-amber-700 hover:bg-amber-500/10"
                           }`}
                         >
-                          {acc.status === "Frozen" ? "Unfreeze" : "Freeze"}
+                          {acc.status === "Frozen" ? (
+                            <span className="flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Unfreeze
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1">
+                              <Snowflake className="h-3 w-3" />
+                              Freeze
+                            </span>
+                          )}
                         </Button>
                       </div>
                     </td>

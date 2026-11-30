@@ -14,7 +14,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { TrendingUp, ArrowDownLeft, ArrowUpRight, BarChart3 } from "lucide-react";
+import { TrendingUp, ArrowDownLeft, ArrowUpRight, BarChart3, Inbox } from "lucide-react";
 import type { ITransaction } from "@/types/transaction.type";
 import ChartTimeframeToggle, { type TTimeframe } from "@/components/admin/ChartTimeframeToggle";
 
@@ -139,7 +139,7 @@ function ModernTooltip({ active, payload, label }: ICustomTooltipProps) {
                 />
                 {item.name}
               </span>
-              <span className="font-bold text-foreground">
+              <span className="font-bold text-foreground tabular-nums">
                 ৳{Number(item.value ?? 0).toLocaleString("en-BD")}
               </span>
             </div>
@@ -159,7 +159,7 @@ export default function AdminTransactionCharts({
   const [flowTimeframe, setFlowTimeframe] = useState<TTimeframe>(7);
   const [volumeTimeframe, setVolumeTimeframe] = useState<TTimeframe>(7);
 
-  // 1. Independent data for Cash Flow Momentum
+  // 1. Independent data for Cash Flow Movements
   const flowChartData = useMemo<IPeriodMetric[]>(
     () => computeRollingData(transactions, flowTimeframe),
     [transactions, flowTimeframe],
@@ -176,6 +176,7 @@ export default function AdminTransactionCharts({
   );
 
   const netCashFlow = totalDeposits - totalWithdrawals;
+  const hasCashFlowData = totalDeposits > 0 || totalWithdrawals > 0;
 
   // 2. Independent data for Transaction Volume
   const volumeChartData = useMemo<IPeriodMetric[]>(
@@ -188,10 +189,12 @@ export default function AdminTransactionCharts({
     [volumeChartData],
   );
 
+  const hasVolumeData = totalVolume > 0;
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {/* 1. Cash Flow Momentum (Deposits vs Withdrawals) */}
-      <Card className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:shadow-md">
+      {/* 1. Cash Flow Movements (Deposits vs Withdrawals) */}
+      <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -200,15 +203,15 @@ export default function AdminTransactionCharts({
                   <TrendingUp className="h-4 w-4" />
                 </div>
                 <h3 className="text-base font-bold text-foreground">
-                  Cash Flow Momentum
+                  Cash Flow Movements
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Daily inflow vs outflow in ৳
+                Daily inflow vs outflow in BDT (৳)
               </p>
             </div>
 
-            {/* Independent Timeframe Toggle for Cash Flow Momentum */}
+            {/* Independent Timeframe Toggle for Cash Flow Movements */}
             <ChartTimeframeToggle
               value={flowTimeframe}
               onChange={setFlowTimeframe}
@@ -242,15 +245,25 @@ export default function AdminTransactionCharts({
           </div>
 
           {isLoading ? (
-            <div className="flex h-64 items-center justify-center">
+            <div className="flex h-72 items-center justify-center">
               <Spinner size="md" color="accent" />
             </div>
-          ) : flowChartData.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
-              No deposit or withdrawal records available yet.
+          ) : !hasCashFlowData ? (
+            <div className="flex h-72 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border/80 bg-muted/10 p-6 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <Inbox className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-foreground">
+                  No Cash Flow Activity Yet
+                </span>
+                <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
+                  No customer deposits or withdrawals were completed in the last {flowTimeframe} days. New cash movements will reflect here automatically.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={flowChartData}
@@ -311,7 +324,7 @@ export default function AdminTransactionCharts({
       </Card>
 
       {/* 2. Daily Transaction Volume */}
-      <Card className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:shadow-md">
+      <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -347,15 +360,25 @@ export default function AdminTransactionCharts({
           </div>
 
           {isLoading ? (
-            <div className="flex h-64 items-center justify-center">
+            <div className="flex h-72 items-center justify-center">
               <Spinner size="md" color="accent" />
             </div>
-          ) : volumeChartData.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
-              No transaction data available yet.
+          ) : !hasVolumeData ? (
+            <div className="flex h-72 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border/80 bg-muted/10 p-6 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <Inbox className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="block text-xs font-semibold text-foreground">
+                  No Transaction Volume Yet
+                </span>
+                <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
+                  No settled transactions were recorded in the last {volumeTimeframe} days. Verified transfers, deposits and debits will appear here in real time.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={volumeChartData}

@@ -208,6 +208,7 @@ export default function AdminDashboardPage() {
       {/* 1. Header with Actions */}
       <AdminHeader
         userName={user?.name}
+        userEmail={user?.email}
         isLoading={isLoading}
         onRefresh={handleRefresh}
         onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
