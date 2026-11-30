@@ -2,16 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Card,
-  Spinner,
-  Alert,
-  AlertIndicator,
-  AlertContent,
-  AlertTitle,
-  AlertDescription,
-  toast,
-} from "@heroui/react";
+import { toast } from "@heroui/react";
+import { ShieldAlert } from "lucide-react";
 import TransferHeader from "@/components/transfer/TransferHeader";
 import TransferForm from "@/components/transfer/TransferForm";
 import TransferAccountSummary from "@/components/transfer/TransferAccountSummary";
@@ -93,7 +85,7 @@ export default function CustomerTransfersPage() {
     }
 
     if (!/^\d{4,6}$/.test(pin.trim())) {
-      setErrorMessage("Please enter your 4–6 digit transaction PIN.");
+      setErrorMessage("Please enter your 4–6 digit security transaction PIN.");
       return;
     }
 
@@ -115,38 +107,44 @@ export default function CustomerTransfersPage() {
     } catch (err: unknown) {
       const message =
         (err as { data?: { message?: string } })?.data?.message ||
-        "Failed to transfer funds.";
+        "Failed to transfer funds. Please check your details and try again.";
       setErrorMessage(message);
     }
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-      {/* Page Header */}
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* 1. Header with Breadcrumbs & Back Navigation */}
       <TransferHeader
         onBack={() => router.push("/dashboard/customer/transactions")}
       />
 
+      {/* 2. Loading Skeleton State */}
       {accountsLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-sm">
-          <Spinner size="md" color="accent" />
-          <span className="text-sm text-muted-foreground">
-            Loading your bank account...
-          </span>
-        </Card>
-      ) : accounts.length === 0 ? (
-        <Alert status="warning">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertTitle>No bank account found</AlertTitle>
-            <AlertDescription>
-              An active bank account is required before initiating a transfer.
-            </AlertDescription>
-          </AlertContent>
-        </Alert>
-      ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          {/* Main Transfer Form Component */}
+          <div className="h-96 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse lg:col-span-2" />
+          <div className="space-y-6">
+            <div className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
+            <div className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
+          </div>
+        </div>
+      ) : accounts.length === 0 ? (
+        /* Empty Account Warning */
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--warning)]/30 bg-[var(--surface)] p-8 text-center space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--warning)]/10 text-[var(--warning)]">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            No Active Bank Account Found
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] max-w-md">
+            An active depository checking or savings account is required before initiating money transfers. Please contact bank administration to activate an account.
+          </p>
+        </div>
+      ) : (
+        /* 3. Main Two-Column Transfer Layout */
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+          {/* Left Column (2 Cols): Transfer Form with Review Step */}
           <TransferForm
             accounts={accounts}
             selectedAccount={selectedAccount}
@@ -165,19 +163,19 @@ export default function CustomerTransfersPage() {
             onCancel={() => router.push("/dashboard/customer/transactions")}
           />
 
-          {/* Right Column: Account Balance & Security Component */}
+          {/* Right Column (1 Col): Account Summary, Daily Limits, & Security Safeguards */}
           <TransferAccountSummary selectedAccount={selectedAccount} />
         </div>
       )}
 
-      {/* Recent Transfers History Component */}
+      {/* 4. Recent Outgoing Transfers Ledger */}
       <RecentTransfersCard
         transfers={recentTransfers}
         onViewReceipt={(txn) => setSelectedReceipt(txn)}
         onViewAll={() => router.push("/dashboard/customer/transactions")}
       />
 
-      {/* Digital Receipt Modal */}
+      {/* 5. Digital Receipt Modal */}
       <TransactionReceiptModal
         transaction={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}

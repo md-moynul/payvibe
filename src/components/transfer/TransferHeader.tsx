@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Button } from "@heroui/react";
-import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Send, ShieldCheck, ChevronRight } from "lucide-react";
 
 interface ITransferHeaderProps {
   onBack: () => void;
@@ -10,24 +10,49 @@ interface ITransferHeaderProps {
 
 export default function TransferHeader({ onBack }: ITransferHeaderProps) {
   return (
-    <div className="flex items-center gap-3">
-      <Button
-        isIconOnly
-        size="sm"
-        variant="outline"
-        aria-label="Back to transactions"
-        onPress={onBack}
-      >
-        <ArrowLeft className="h-4 w-4" />
-      </Button>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Fund Transfer
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Transfer money to another PayVibe account holder with instant PIN
-          verification.
-        </p>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-[var(--border)]">
+      <div className="flex items-start sm:items-center gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40 mt-0.5 sm:mt-0"
+          aria-label="Back to transactions"
+          title="Back to transactions"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+            <Link
+              href="/dashboard/customer"
+              className="hover:text-[var(--primary)] transition-colors"
+            >
+              Dashboard
+            </Link>
+            <ChevronRight className="h-3 w-3 text-[var(--text-muted)]/60" />
+            <span>Payments & Transfers</span>
+            <ChevronRight className="h-3 w-3 text-[var(--text-muted)]/60" />
+            <span className="text-[var(--text-primary)]">Send Money</span>
+          </div>
+
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+            <span>Fund Transfer</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-2.5 py-0.5 text-[11px] font-semibold">
+              <Send className="h-3 w-3" />
+              Instant
+            </span>
+          </h1>
+
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            Transfer money to another PayVibe account holder with instant settlement and bank-grade encryption.
+          </p>
+        </div>
+      </div>
+
+      <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] text-xs text-[var(--text-muted)]">
+        <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+        <span className="font-medium text-[var(--text-secondary)]">256-Bit SSL Protected</span>
       </div>
     </div>
   );
