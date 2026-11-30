@@ -1,39 +1,52 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Button,
-  Card,
-  Spinner,
-  Alert,
-  AlertIndicator,
-  AlertContent,
-  AlertTitle,
-  AlertDescription,
-} from "@heroui/react";
-import { Send, ArrowLeftRight, History } from "lucide-react";
-import CustomerAccountSwitcher from "@/components/account/CustomerAccountSwitcher";
-import CustomerAccountOverviewCards from "@/components/account/CustomerAccountOverviewCards";
-import CustomerAccountDetailsCard from "@/components/account/CustomerAccountDetailsCard";
+import { AlertCircle, RotateCcw, Landmark, ShieldCheck } from "lucide-react";
+import CustomerAccountHeader from "@/components/customer-account/CustomerAccountHeader";
+import CustomerAccountSummaryCards from "@/components/customer-account/CustomerAccountSummaryCards";
+import CustomerAccountCard from "@/components/customer-account/CustomerAccountCard";
+import CustomerAccountLimitsBreakdown from "@/components/customer-account/CustomerAccountLimitsBreakdown";
+import CustomerAccountTransactions from "@/components/customer-account/CustomerAccountTransactions";
+import CustomerAccountSkeleton from "@/components/customer-account/CustomerAccountSkeleton";
+import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
 import { useGetAccountsQuery } from "@/redux/features/account/account.api";
+import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
 import type { IAccount } from "@/types/account.type";
+import type { ITransaction } from "@/types/transaction.type";
 
 export default function CustomerAccountPage() {
-  const router = useRouter();
-  const { data, isLoading, isError, refetch } = useGetAccountsQuery();
+  const {
+    data: accountsData,
+    isLoading: accountsLoading,
+    isError: accountsError,
+    refetch: refetchAccounts,
+  } = useGetAccountsQuery();
 
-  const accounts = useMemo<IAccount[]>(
-    () => (data?.data as IAccount[] | undefined) ?? [],
-    [data],
-  );
+  const {
+    data: transactionsData,
+    isLoading: transactionsLoading,
+  } = useGetTransactionsQuery({ limit: 50 });
 
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
+  const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(null);
 
-  const activeAccount = useMemo(
-    () => accounts.find((acc) => acc.id === selectedAccountId) ?? accounts[0],
-    [accounts, selectedAccountId],
+  const accounts = useMemo<IAccount[]>(
+    () => (accountsData?.data as IAccount[] | undefined) ?? [],
+    [accountsData],
   );
+
+  const transactions = useMemo<ITransaction[]>(
+    () => (transactionsData?.data as ITransaction[] | undefined) ?? [],
+    [transactionsData],
+  );
+
+  const activeAccount = useMemo(() => {
+    if (selectedAccountId) {
+      const found = accounts.find((acc) => acc.id === selectedAccountId);
+      if (found) return found;
+    }
+    return accounts[0] ?? null;
+  }, [accounts, selectedAccountId]);
 
   const totalBalance = useMemo(
     () => accounts.reduce((sum, acc) => sum + Number(acc.balance ?? 0), 0),
@@ -41,101 +54,114 @@ export default function CustomerAccountPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            My Bank Account
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            View your account number, type, balance, status, and transaction
-            limits.
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* 1. Header & Quick Actions */}
+      <CustomerAccountHeader
+        totalAccounts={accounts.length}
+        hasActiveAccount={Boolean(activeAccount)}
+      />
 
-        {activeAccount && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onPress={() => router.push("/dashboard/customer/transactions")}
-              className="gap-1.5 font-medium"
-            >
-              <History className="h-4 w-4" />
-              <span>Transactions</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              onPress={() =>
-                router.push("/dashboard/customer/deposits-withdrawals")
-              }
-              className="gap-1.5 font-medium"
-            >
-              <ArrowLeftRight className="h-4 w-4" />
-              <span>Deposit / Withdraw</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="primary"
-              onPress={() => router.push("/dashboard/customer/transfers")}
-              className="gap-1.5 font-medium"
-            >
-              <Send className="h-4 w-4" />
-              <span>Transfer Funds</span>
-            </Button>
+      {/* 2. Loading State */}
+      {accountsLoading ? (
+        <CustomerAccountSkeleton />
+      ) : accountsError ? (
+        /* Error Alert */
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6 text-center space-y-3">
+          <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+            <AlertCircle className="h-6 w-6" />
           </div>
-        )}
-      </div>
-
-      {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">
-          <Spinner size="md" color="accent" />
-          <span className="text-sm text-muted-foreground">
-            Loading your bank account details...
-          </span>
-        </Card>
-      ) : isError ? (
-        <Alert status="danger">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertTitle>Failed to load bank account</AlertTitle>
-            <AlertDescription className="flex items-center justify-between gap-3">
-              <span>Unable to fetch your account information right now.</span>
-              <Button size="sm" variant="outline" onPress={() => refetch()}>
-                Retry
-              </Button>
-            </AlertDescription>
-          </AlertContent>
-        </Alert>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-[var(--text-primary)]">
+              Failed to Load Bank Accounts
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+              Unable to retrieve your bank account portfolio. Please verify your connection or retry.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetchAccounts()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
       ) : accounts.length === 0 || !activeAccount ? (
-        <Card className="rounded-2xl border border-dashed border-border bg-card p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-foreground">
-            No bank account linked yet
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Once your KYC is verified, Bank Staff or Admin can open your bank
-            account.
-          </p>
-        </Card>
+        /* Empty State */
+        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center space-y-4">
+          <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+            <Landmark className="h-7 w-7" />
+          </div>
+          <div className="space-y-1.5 max-w-md mx-auto">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              No Bank Account Linked Yet
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              Once your account verification and KYC review are complete, PayVibe banking administrators will activate your checking and savings depository accounts.
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)] pt-2">
+            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span>FDIC-Insured &amp; Regulatory Compliant</span>
+          </div>
+        </div>
       ) : (
+        /* Loaded Content */
         <div className="space-y-6">
-          <CustomerAccountSwitcher
+          {/* Summary Metric Cards */}
+          <CustomerAccountSummaryCards
             accounts={accounts}
-            selectedAccountId={activeAccount.id}
-            onSelectAccount={setSelectedAccountId}
-          />
-
-          <CustomerAccountOverviewCards
-            account={activeAccount}
+            activeAccount={activeAccount}
             totalBalance={totalBalance}
           />
 
-          <CustomerAccountDetailsCard account={activeAccount} />
+          {/* Account Portfolio Cards Grid (Checking, Savings, Business) */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  Account Portfolio
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Select an account card to inspect live specifications, rules, and transaction history.
+                </p>
+              </div>
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                {accounts.length} {accounts.length === 1 ? "Card" : "Cards"} Available
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {accounts.map((acc) => (
+                <CustomerAccountCard
+                  key={acc.id}
+                  account={acc}
+                  isSelected={acc.id === activeAccount.id}
+                  onSelect={setSelectedAccountId}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Account Details & Limits Breakdown */}
+          <CustomerAccountLimitsBreakdown account={activeAccount} />
+
+          {/* Account-Specific Recent Transactions */}
+          <CustomerAccountTransactions
+            account={activeAccount}
+            transactions={transactions}
+            isLoading={transactionsLoading}
+            onViewReceipt={setSelectedReceipt}
+          />
         </div>
       )}
+
+      {/* Transaction Receipt Modal */}
+      <TransactionReceiptModal
+        transaction={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+      />
     </div>
   );
 }
