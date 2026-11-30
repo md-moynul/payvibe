@@ -196,17 +196,17 @@ export default function AdminTransactionCharts({
       {/* 1. Cash Flow Movements (Deposits vs Withdrawals) */}
       <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-600 dark:text-emerald-400 shrink-0">
                   <TrendingUp className="h-4 w-4" />
                 </div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 className="text-base font-bold text-foreground truncate">
                   Cash Flow Movements
                 </h3>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 Daily inflow vs outflow in BDT (৳)
               </p>
             </div>
@@ -326,17 +326,17 @@ export default function AdminTransactionCharts({
       {/* 2. Daily Transaction Volume */}
       <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-blue-500/10 p-1.5 text-blue-600 dark:text-blue-400">
+                <div className="rounded-lg bg-blue-500/10 p-1.5 text-blue-600 dark:text-blue-400 shrink-0">
                   <BarChart3 className="h-4 w-4" />
                 </div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 className="text-base font-bold text-foreground truncate">
                   Transaction Volume
                 </h3>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 Settled ledger volume over the last {volumeTimeframe} days
               </p>
             </div>

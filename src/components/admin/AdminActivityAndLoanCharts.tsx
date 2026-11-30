@@ -116,7 +116,28 @@ export default function AdminActivityAndLoanCharts({
   loans,
   isLoading = false,
 }: IAdminActivityAndLoanChartsProps) {
+  const [loanTimeframe, setLoanTimeframe] = useState<TTimeframe>(30);
   const [velocityTimeframe, setVelocityTimeframe] = useState<TTimeframe>(7);
+
+  // Filter loans by timeframe
+  const filteredLoans = useMemo(() => {
+    let refDate = new Date();
+    for (const loan of loans) {
+      if (loan.createdAt) {
+        const d = new Date(loan.createdAt);
+        if (!Number.isNaN(d.getTime()) && d > refDate) refDate = d;
+      }
+    }
+    const cutoff = new Date(refDate.getTime() - loanTimeframe * 24 * 60 * 60 * 1000);
+    const inWindow = loans.filter((l) => {
+      if (!l.createdAt) return true;
+      const d = new Date(l.createdAt);
+      if (Number.isNaN(d.getTime())) return true;
+      return d >= cutoff;
+    });
+    // Fall back to all loans if none in window so the portfolio always displays available state
+    return inWindow.length > 0 ? inWindow : loans;
+  }, [loans, loanTimeframe]);
 
   const loanStats = useMemo<ILoanStatItem[]>(() => {
     let approvedOrActive = 0;
@@ -124,7 +145,7 @@ export default function AdminActivityAndLoanCharts({
     let rejected = 0;
     let completed = 0;
 
-    for (const loan of loans) {
+    for (const loan of filteredLoans) {
       if (loan.status === "Approved" || loan.status === "Active") {
         approvedOrActive += 1;
       } else if (loan.status === "Pending" || loan.status === "Under Review") {
@@ -142,16 +163,17 @@ export default function AdminActivityAndLoanCharts({
       { stage: "Rejected", count: rejected, color: "#ef4444" },
       { stage: "Completed", count: completed, color: "#3b82f6" },
     ];
-  }, [loans]);
+  }, [filteredLoans]);
 
   const totalLoans = loans.length;
+  const filteredTotalLoans = filteredLoans.length;
   const approvedLoans = useMemo(
     () =>
-      loans.filter((l) => l.status === "Approved" || l.status === "Active").length,
-    [loans],
+      filteredLoans.filter((l) => l.status === "Approved" || l.status === "Active").length,
+    [filteredLoans],
   );
   const approvalRate =
-    totalLoans > 0 ? Math.round((approvedLoans / totalLoans) * 100) : 0;
+    filteredTotalLoans > 0 ? Math.round((approvedLoans / filteredTotalLoans) * 100) : 0;
 
   const dailyActivity = useMemo<IDailyActivityItem[]>(() => {
     let refDate = new Date();
@@ -201,10 +223,10 @@ export default function AdminActivityAndLoanCharts({
       {/* 1. Loan Portfolio Distribution */}
       <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-indigo-500/10 p-1.5 text-indigo-600 dark:text-indigo-400">
+                <div className="rounded-lg bg-indigo-500/10 p-1.5 text-indigo-600 dark:text-indigo-400 shrink-0">
                   <FileText className="h-4 w-4" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">
@@ -216,14 +238,27 @@ export default function AdminActivityAndLoanCharts({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-                {totalLoans} Total Loans
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                {approvalRate}% Approved
-              </span>
+            {/* Reusable Timeframe Toggle Tab */}
+            <div className="shrink-0">
+              <ChartTimeframeToggle
+                value={loanTimeframe}
+                onChange={setLoanTimeframe}
+                size="sm"
+              />
             </div>
+          </div>
+
+          {/* Clean Metrics Summary Bar */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+              {totalLoans} Total Loans
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              {approvalRate}% Approved
+            </span>
+            <span className="ml-auto text-[11px] text-muted-foreground font-medium">
+              Last {loanTimeframe} Days
+            </span>
           </div>
 
           {isLoading ? (
@@ -252,9 +287,13 @@ export default function AdminActivityAndLoanCharts({
                   margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                  <XAxis dataKey="stage" tick={{ fontSize: 11 }} />
+                  <XAxis
+                    dataKey="stage"
+                    tick={{ fontSize: 11 }}
+                    interval={0}
+                  />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                  <Tooltip content={<ActivityTooltip />} />
+                  <Tooltip content={<ActivityTooltip />} cursor={{ fill: "currentColor", opacity: 0.05 }} />
                   <Bar dataKey="count" name="Applications" radius={[8, 8, 0, 0]}>
                     {loanStats.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
@@ -270,10 +309,10 @@ export default function AdminActivityAndLoanCharts({
       {/* 2. Monthly Loan Performance & Banking Activity */}
       <Card className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs transition-all duration-200 hover:shadow-md">
         <CardContent className="space-y-4 p-0">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-600 dark:text-emerald-400 shrink-0">
                   <Activity className="h-4 w-4" />
                 </div>
                 <h2 className="text-base font-bold text-foreground">
@@ -285,12 +324,14 @@ export default function AdminActivityAndLoanCharts({
               </p>
             </div>
 
-            {/* Reusable Timeframe Toggle */}
-            <ChartTimeframeToggle
-              value={velocityTimeframe}
-              onChange={setVelocityTimeframe}
-              size="sm"
-            />
+            {/* Reusable Timeframe Toggle Tab */}
+            <div className="shrink-0">
+              <ChartTimeframeToggle
+                value={velocityTimeframe}
+                onChange={setVelocityTimeframe}
+                size="sm"
+              />
+            </div>
           </div>
 
           {isLoading ? (

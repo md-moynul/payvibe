@@ -19,7 +19,7 @@ import type { IAccount } from "@/types/account.type";
 interface IRecentAccountsTableProps {
   accounts: IAccount[];
   isLoading?: boolean;
-  onToggleFreeze: (account: IAccount) => void;
+  onToggleFreeze?: (account: IAccount) => void;
 }
 
 export default function RecentAccountsTable({
@@ -37,7 +37,6 @@ export default function RecentAccountsTable({
       return d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
-        year: "numeric",
       });
     } catch {
       return "—";
@@ -79,12 +78,11 @@ export default function RecentAccountsTable({
             <table className="w-full text-left text-sm border-collapse">
               <thead className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
                 <tr>
-                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Account</th>
-                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Type</th>
-                  <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Balance</th>
-                  <th className="px-5 py-3.5 text-center text-white whitespace-nowrap">Status</th>
-                  <th className="px-5 py-3.5 text-white whitespace-nowrap">Date</th>
-                  <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Actions</th>
+                  <th className="px-3.5 py-3 text-white whitespace-nowrap">Account</th>
+                  <th className="px-2.5 py-3 text-center text-white whitespace-nowrap">Type</th>
+                  <th className="px-2.5 py-3 text-right text-white whitespace-nowrap">Balance</th>
+                  <th className="px-2.5 py-3 text-center text-white whitespace-nowrap">Status</th>
+                  <th className="px-3.5 py-3 text-right text-white whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -93,75 +91,80 @@ export default function RecentAccountsTable({
                     key={acc.id}
                     className="transition-colors hover:bg-muted/30"
                   >
-                    <td className="px-5 py-3.5 align-middle">
+                    <td className="px-3.5 py-2.5 align-middle">
                       <div className="font-semibold text-foreground font-mono text-xs sm:text-sm">
                         {acc.accountNumber}
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {acc.ownerName || "Customer Account"}
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                        <span className="truncate max-w-[110px] sm:max-w-[140px]">
+                          {acc.ownerName || "Customer"}
+                        </span>
+                        <span>•</span>
+                        <span className="whitespace-nowrap">
+                          {formatDate(acc.createdAt)}
+                        </span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 align-middle">
+                    <td className="px-2.5 py-2.5 align-middle text-center">
                       <Chip
                         size="sm"
                         variant="soft"
                         color="default"
-                        className="font-medium text-[11px]"
+                        className="font-medium text-[11px] h-6 px-1.5"
                       >
                         {acc.accountType}
                       </Chip>
                     </td>
-                    <td className="px-5 py-3.5 align-middle text-right font-bold text-foreground tabular-nums">
+                    <td className="px-2.5 py-2.5 align-middle text-right font-bold text-foreground tabular-nums whitespace-nowrap text-xs sm:text-sm">
                       ৳{(Number(acc.balance) || 0).toLocaleString("en-BD")}
                     </td>
-                    <td className="px-5 py-3.5 align-middle text-center">
+                    <td className="px-2.5 py-2.5 align-middle text-center">
                       <Chip
                         size="sm"
                         variant="soft"
                         color={acc.status === "Active" ? "success" : "danger"}
-                        className="font-semibold text-[11px]"
+                        className="font-semibold text-[11px] h-6 px-1.5"
                       >
                         {acc.status}
                       </Chip>
                     </td>
-                    <td className="px-5 py-3.5 align-middle text-xs text-muted-foreground whitespace-nowrap">
-                      {formatDate(acc.createdAt)}
-                    </td>
-                    <td className="px-5 py-3.5 align-middle text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-3.5 py-2.5 align-middle text-right">
+                      <div className="flex items-center justify-end gap-1">
                         <Button
                           size="sm"
                           variant="ghost"
                           onPress={() =>
                             router.push(`/dashboard/admin/accounts/${acc.id}`)
                           }
-                          className="h-8 text-xs font-medium cursor-pointer"
+                          className="h-7 px-2 text-[11px] font-medium text-primary hover:bg-primary/10 cursor-pointer min-w-0"
                         >
                           <span>Details</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
+                          <ArrowUpRight className="h-3 w-3 ml-0.5" />
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onPress={() => onToggleFreeze(acc)}
-                          className={`h-8 text-xs font-semibold cursor-pointer ${
-                            acc.status === "Frozen"
-                              ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10"
-                              : "text-amber-600 hover:text-amber-700 hover:bg-amber-500/10"
-                          }`}
-                        >
-                          {acc.status === "Frozen" ? (
-                            <span className="flex items-center gap-1">
-                              <CheckCircle2 className="h-3 w-3" />
-                              Unfreeze
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1">
-                              <Snowflake className="h-3 w-3" />
-                              Freeze
-                            </span>
-                          )}
-                        </Button>
+                        {onToggleFreeze && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onPress={() => onToggleFreeze(acc)}
+                            className={`h-7 px-2 text-[11px] font-semibold cursor-pointer min-w-0 ${
+                              acc.status === "Frozen"
+                                ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10"
+                                : "text-amber-600 hover:text-amber-700 hover:bg-amber-500/10"
+                            }`}
+                          >
+                            {acc.status === "Frozen" ? (
+                              <span className="flex items-center gap-1">
+                                <CheckCircle2 className="h-3 w-3" />
+                                <span>Unfreeze</span>
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1">
+                                <Snowflake className="h-3 w-3" />
+                                <span>Freeze</span>
+                              </span>
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
