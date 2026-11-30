@@ -86,13 +86,13 @@ export default function StaffTable({
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm border-collapse">
-          <thead className="bg-muted/40 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border">
+          <thead className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
             <tr>
-              <th className="px-5 py-3.5">Staff Member</th>
-              <th className="px-5 py-3.5">Contact Details</th>
-              <th className="px-5 py-3.5">Access Role</th>
-              <th className="px-5 py-3.5">Account Status</th>
-              <th className="px-5 py-3.5 text-right">Actions</th>
+              <th className="px-5 py-3.5 text-white">Staff Member</th>
+              <th className="px-5 py-3.5 text-white">Contact Details</th>
+              <th className="px-5 py-3.5 text-white">Access Role</th>
+              <th className="px-5 py-3.5 text-white">Account Status</th>
+              <th className="px-5 py-3.5 text-right text-white">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

@@ -10,7 +10,7 @@ import {
   AlertTitle,
   toast,
 } from "@heroui/react";
-import { X, UserPlus, Save } from "lucide-react";
+import { X, UserPlus, Save, Eye, EyeOff } from "lucide-react";
 import type { IStaff, TStaffStatus } from "@/types/staff.type";
 import {
   useCreateStaffMutation,
@@ -59,6 +59,7 @@ function StaffFormInner({
   const [email, setEmail] = useState(editingStaff?.email ?? "");
   const [phone, setPhone] = useState(editingStaff?.phone ?? "");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<TStaffStatus>(
     editingStaff?.status ?? "Active",
   );
@@ -120,7 +121,7 @@ function StaffFormInner({
   };
 
   return (
-    <div className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-background p-6 shadow-2xl">
+    <div className="w-full max-w-md space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-foreground">
@@ -203,15 +204,30 @@ function StaffFormInner({
             <label className="mb-1 block text-xs font-medium text-foreground">
               Initial Password
             </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-            />
+            <div className="relative w-full">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                className="w-full rounded-xl border border-border bg-background px-3 pr-10 py-2 text-sm outline-none focus:border-primary"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-muted-foreground hover:text-foreground rounded-md p-1 transition-colors cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
         ) : (
           <div>
