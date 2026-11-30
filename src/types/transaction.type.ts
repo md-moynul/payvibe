@@ -15,7 +15,8 @@ export type TTransactionType =
   | "Transfer"
   | "Fund Transfer"
   | "Loan Disbursement"
-  | "Loan Repayment";
+  | "Loan Repayment"
+  | "Opening Balance";
 
 export type TTransactionStatus =
   | "Pending"

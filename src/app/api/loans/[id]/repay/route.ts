@@ -1,29 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
-import { connectToDatabase } from "@/lib/db";
+import client, { connectToDatabase } from "@/lib/db";
 
 const REPAYMENT_START_DAY = 1;
 const REPAYMENT_END_DAY = 10;
 
+function getBangladeshDateParts(now: Date = new Date()): {
+  year: number;
+  month: number;
+  day: number;
+  monthKey: string;
+} {
+  const dateString = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const [yearStr, monthStr, dayStr] = dateString.split("-");
+  return {
+    year: Number(yearStr),
+    month: Number(monthStr),
+    day: Number(dayStr),
+    monthKey: `${yearStr}-${monthStr}`,
+  };
+}
+
 function checkRepaymentWindow(now: Date = new Date()): {
   isOpen: boolean;
   message: string;
+  monthKey: string;
 } {
-  const dayOfMonth = now.getDate();
+  const {
+    year,
+    month,
+    day: dayOfMonth,
+    monthKey,
+  } = getBangladeshDateParts(now);
   if (dayOfMonth >= REPAYMENT_START_DAY && dayOfMonth <= REPAYMENT_END_DAY) {
     return {
       isOpen: true,
       message: "Repayment window is open.",
+      monthKey,
     };
   }
 
   const nextWindowDate =
     dayOfMonth < REPAYMENT_START_DAY
-      ? new Date(now.getFullYear(), now.getMonth(), REPAYMENT_START_DAY)
-      : new Date(now.getFullYear(), now.getMonth() + 1, REPAYMENT_START_DAY);
+      ? new Date(Date.UTC(year, month - 1, REPAYMENT_START_DAY))
+      : new Date(Date.UTC(year, month, REPAYMENT_START_DAY));
 
   const formattedNextDate = nextWindowDate.toLocaleDateString("en-BD", {
+    timeZone: "UTC",
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -32,6 +61,7 @@ function checkRepaymentWindow(now: Date = new Date()): {
   return {
     isOpen: false,
     message: `Loan installments can only be paid between the ${REPAYMENT_START_DAY}st and ${REPAYMENT_END_DAY}th of each month. Next repayment window opens on ${formattedNextDate}.`,
+    monthKey,
   };
 }
 
@@ -53,8 +83,36 @@ export async function POST(
       );
     }
 
-    // Enforce monthly installment payment window (1st - 10th of each month)
-    const now = new Date();
+    const body = await req.json().catch(() => ({}));
+
+    // Enforce monthly installment payment window (1st - 10th of each month in Asia/Dhaka)
+    // In production, always use the actual server date and ignore simulatedDate.
+    const isProduction = process.env.NODE_ENV === "production";
+    let now = new Date();
+
+    if (
+      !isProduction &&
+      body?.simulatedDate !== undefined &&
+      body?.simulatedDate !== null
+    ) {
+      const simInput =
+        typeof body.simulatedDate === "string"
+          ? body.simulatedDate.trim()
+          : body.simulatedDate;
+      const parsedDate =
+        typeof simInput === "string" || typeof simInput === "number"
+          ? new Date(simInput)
+          : new Date(NaN);
+
+      if (simInput === "" || Number.isNaN(parsedDate.getTime())) {
+        return NextResponse.json(
+          { success: false, message: "Invalid simulatedDate format." },
+          { status: 400 },
+        );
+      }
+      now = parsedDate;
+    }
+
     const repaymentWindow = checkRepaymentWindow(now);
     if (!repaymentWindow.isOpen) {
       return NextResponse.json(
@@ -71,7 +129,6 @@ export async function POST(
       );
     }
 
-    const body = await req.json().catch(() => ({}));
     const db = await connectToDatabase();
     const loansCollection = db.collection("loans");
 
@@ -188,95 +245,325 @@ export async function POST(
       );
     }
 
-    const currentAccountBalance = Number(customerAccount.balance ?? 0);
-    if (currentAccountBalance < payAmount) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Insufficient account balance (Available: ৳${currentAccountBalance.toLocaleString("en-BD")}).`,
-        },
-        { status: 400 },
-      );
+    const minBalance = Number(customerAccount.minBalance ?? 0);
+    const currentMonthKey = repaymentWindow.monthKey;
+    const repaymentPeriod = String(body?.installmentMonth ?? currentMonthKey).trim();
+    const idempotencyKey = String(body?.idempotencyKey ?? "").trim();
+
+    interface IRepaymentResponseData {
+      id: string;
+      status: string;
+      paidAmount: number;
+      remainingBalance: number;
+      transactionId: string;
     }
 
-    const nextAccountBalance = Number(
-      (currentAccountBalance - payAmount).toFixed(2),
-    );
-    const nextRemainingBalance = Number(
-      Math.max(0, currentRemaining - payAmount).toFixed(2),
-    );
-    const nextLoanStatus = nextRemainingBalance <= 0 ? "Completed" : "Active";
-    const nowIso = now.toISOString();
-    const transactionId = generateRepaymentTxnId();
+    // ACID Transaction for atomic debit, loan deduction, and ledger logging
+    const mongoSession = client.startSession();
+    try {
+      let repaymentResponseData: IRepaymentResponseData | null = null;
 
-    await db.collection("accounts").updateOne(
-      { _id: customerAccount._id },
-      {
-        $set: {
-          balance: nextAccountBalance,
-          updatedAt: nowIso,
-        },
-      },
-    );
+      await mongoSession.withTransaction(async () => {
+        // Step A: Persistent idempotency check (if client provided an idempotency key)
+        if (idempotencyKey) {
+          const existingTxn = await db.collection("transactions").findOne(
+            { idempotencyKey },
+            { session: mongoSession },
+          );
+          if (existingTxn) {
+            const freshLoan = await loansCollection.findOne(
+              { _id: new ObjectId(id) },
+              { session: mongoSession },
+            );
+            repaymentResponseData = {
+              id,
+              status: String(freshLoan?.status ?? "Active"),
+              paidAmount: Number(existingTxn.amount ?? payAmount),
+              remainingBalance: Number(freshLoan?.remainingBalance ?? 0),
+              transactionId: String(existingTxn.transactionId),
+            };
+            return;
+          }
+        }
 
-    if (loanCustomerId && ObjectId.isValid(loanCustomerId)) {
-      await db.collection("users").updateOne(
-        { _id: new ObjectId(loanCustomerId) },
-        {
-          $set: {
-            totalBalance: nextAccountBalance,
-            updatedAt: nowIso,
+        // Step B: Debounce check for duplicate requests within last 2 seconds
+        const debounceWindow = new Date(Date.now() - 2000).toISOString();
+        const recentDuplicate = await db.collection("transactions").findOne(
+          {
+            loanId: id,
+            type: "Loan Repayment",
+            amount: payAmount,
+            status: "Completed",
+            createdAt: { $gte: debounceWindow },
           },
-        },
-      );
-    }
+          { session: mongoSession },
+        );
+        if (recentDuplicate) {
+          throw new Error(
+            "DUPLICATE_SUBMISSION: A loan repayment was just processed. Please wait a moment.",
+          );
+        }
 
-    await db.collection("transactions").insertOne({
-      transactionId,
-      senderAccount: String(customerAccount.accountNumber ?? ""),
-      senderAccountId: customerAccount._id.toString(),
-      receiverAccount: "BANK-LOAN-COLLECTION",
-      customerId: loanCustomerId,
-      customerEmail: loanCustomerEmail,
-      loanId: id,
-      type: "Loan Repayment",
-      amount: payAmount,
-      fee: 0,
-      status: "Completed",
-      paymentStatus: "On Time",
-      description: `Loan installment repayment for ${String(loanDoc.loanType ?? "Loan")} (Loan ID: ${id})`,
-      createdAt: nowIso,
-    });
+        // Step C: Atomically deduct installment amount from account
+        // Enforces: balance >= payAmount + minBalance
+        const minRequired = Number((payAmount + minBalance).toFixed(2));
+        const nowIso = new Date().toISOString();
 
-    await loansCollection.updateOne(
-      { _id: new ObjectId(id) },
-      {
-        $set: {
-          remainingBalance: nextRemainingBalance,
-          status: nextLoanStatus,
-          lastRepaymentAt: nowIso,
-          updatedAt: nowIso,
-        },
-      },
-    );
+        const updateAccountResult = await db
+          .collection("accounts")
+          .findOneAndUpdate(
+            {
+              _id: customerAccount._id,
+              status: "Active",
+              balance: { $gte: minRequired },
+            },
+            {
+              $inc: { balance: -payAmount },
+              $set: { updatedAt: nowIso },
+            },
+            { session: mongoSession, returnDocument: "after" },
+          );
 
-    return NextResponse.json(
-      {
-        success: true,
-        message:
-          nextLoanStatus === "Completed"
-            ? `৳${payAmount.toLocaleString("en-BD")} paid. Loan is now fully Completed!`
-            : `Installment of ৳${payAmount.toLocaleString("en-BD")} paid successfully.`,
-        data: {
+        if (!updateAccountResult) {
+          const currentAcc = await db.collection("accounts").findOne(
+            { _id: customerAccount._id },
+            { session: mongoSession },
+          );
+          if (!currentAcc) {
+            throw new Error(
+              "ACCOUNT_NOT_FOUND: No bank account found to pay the loan installment.",
+            );
+          }
+          if (String(currentAcc.status ?? "Active") !== "Active") {
+            throw new Error(
+              "ACCOUNT_INACTIVE: Your bank account is not Active for repayment.",
+            );
+          }
+          const accBal = Number(currentAcc.balance ?? 0);
+          if (accBal < payAmount) {
+            throw new Error(
+              `INSUFFICIENT_BALANCE: Insufficient account balance (Available: ৳${accBal.toLocaleString("en-BD")}).`,
+            );
+          }
+          throw new Error(
+            `BREACH_MIN_BALANCE: Repayment would breach minimum required balance (৳${minBalance.toLocaleString("en-BD")}).`,
+          );
+        }
+
+        const nextAccountBalance = Number(
+          Number(updateAccountResult.balance).toFixed(2),
+        );
+
+        // Step D: Atomically update loan state & decrement remainingBalance
+        // Enforces: status is Active/Approved, remainingBalance >= payAmount, and monthly period not already paid
+        const isFullPay = payAmount >= currentRemaining - 0.001;
+        const nextLoanStatus = isFullPay ? "Completed" : "Active";
+
+        const updateLoanResult = await loansCollection.findOneAndUpdate(
+          {
+            _id: new ObjectId(id),
+            status: { $in: ["Active", "Approved"] },
+            remainingBalance: { $gte: payAmount },
+            lastRepaymentMonth: { $ne: repaymentPeriod },
+          },
+          isFullPay
+            ? {
+                $set: {
+                  remainingBalance: 0,
+                  status: "Completed",
+                  lastRepaymentMonth: repaymentPeriod,
+                  lastRepaymentAt: nowIso,
+                  updatedAt: nowIso,
+                },
+                $inc: {
+                  paidInstallments: 1,
+                },
+              }
+            : {
+                $inc: {
+                  remainingBalance: -payAmount,
+                  paidInstallments: 1,
+                },
+                $set: {
+                  status: "Active",
+                  lastRepaymentMonth: repaymentPeriod,
+                  lastRepaymentAt: nowIso,
+                  updatedAt: nowIso,
+                },
+              },
+          { session: mongoSession, returnDocument: "after" },
+        );
+
+        if (!updateLoanResult) {
+          const currentLoan = await loansCollection.findOne(
+            { _id: new ObjectId(id) },
+            { session: mongoSession },
+          );
+          if (!currentLoan) {
+            throw new Error("LOAN_NOT_FOUND: Loan not found.");
+          }
+          if (
+            String(currentLoan.status) === "Completed" ||
+            Number(currentLoan.remainingBalance ?? 0) <= 0
+          ) {
+            throw new Error(
+              "ALREADY_COMPLETED: This loan is already fully paid.",
+            );
+          }
+          if (
+            String(currentLoan.lastRepaymentMonth ?? "") === repaymentPeriod
+          ) {
+            throw new Error(
+              "ALREADY_PAID_PERIOD: The monthly installment for this period has already been paid.",
+            );
+          }
+          if (Number(currentLoan.remainingBalance ?? 0) < payAmount) {
+            throw new Error(
+              `EXCEEDS_REMAINING: Repayment amount exceeds remaining loan balance (Remaining: ৳${Number(currentLoan.remainingBalance).toLocaleString("en-BD")}).`,
+            );
+          }
+          throw new Error(
+            `LOAN_INACTIVE: Cannot repay a loan with status "${String(currentLoan.status)}". Only Active loans can be repaid.`,
+          );
+        }
+
+        const nextRemainingBalance = Number(
+          Number(updateLoanResult.remainingBalance).toFixed(2),
+        );
+
+        // Step E: Update user totalBalance
+        if (loanCustomerId && ObjectId.isValid(loanCustomerId)) {
+          await db.collection("users").updateOne(
+            { _id: new ObjectId(loanCustomerId) },
+            {
+              $set: {
+                totalBalance: nextAccountBalance,
+                updatedAt: nowIso,
+              },
+            },
+            { session: mongoSession },
+          );
+        }
+
+        // Step F: Insert transaction record
+        const transactionId = generateRepaymentTxnId();
+        await db.collection("transactions").insertOne(
+          {
+            transactionId,
+            ...(idempotencyKey ? { idempotencyKey } : {}),
+            senderAccount: String(customerAccount.accountNumber ?? ""),
+            senderAccountId: customerAccount._id.toString(),
+            receiverAccount: "BANK-LOAN-COLLECTION",
+            customerId: loanCustomerId,
+            customerEmail: loanCustomerEmail,
+            loanId: id,
+            type: "Loan Repayment",
+            amount: payAmount,
+            fee: 0,
+            status: "Completed",
+            paymentStatus: "On Time",
+            description: `Loan installment repayment for ${String(loanDoc.loanType ?? "Loan")} (Loan ID: ${id})`,
+            createdAt: nowIso,
+          },
+          { session: mongoSession },
+        );
+
+        repaymentResponseData = {
           id,
           status: nextLoanStatus,
           paidAmount: payAmount,
           remainingBalance: nextRemainingBalance,
           transactionId,
+        };
+      });
+
+      const finalData = repaymentResponseData as IRepaymentResponseData | null;
+      return NextResponse.json(
+        {
+          success: true,
+          message:
+            finalData?.status === "Completed"
+              ? `৳${payAmount.toLocaleString("en-BD")} paid. Loan is now fully Completed!`
+              : `Installment of ৳${payAmount.toLocaleString("en-BD")} paid successfully.`,
+          data: finalData,
         },
-      },
-      { status: 200 },
-    );
+        { status: 200 },
+      );
+    } catch (txError: unknown) {
+      const msg = (txError as Error)?.message || "";
+      if (msg.startsWith("INSUFFICIENT_BALANCE:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("INSUFFICIENT_BALANCE: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("BREACH_MIN_BALANCE:")) {
+        return NextResponse.json(
+          { success: false, message: msg.replace("BREACH_MIN_BALANCE: ", "") },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("DUPLICATE_SUBMISSION:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("DUPLICATE_SUBMISSION: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("ALREADY_PAID_PERIOD:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("ALREADY_PAID_PERIOD: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("ALREADY_COMPLETED:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("ALREADY_COMPLETED: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (
+        msg.startsWith("EXCEEDS_REMAINING:") ||
+        msg.startsWith("LOAN_INACTIVE:") ||
+        msg.startsWith("ACCOUNT_INACTIVE:")
+      ) {
+        return NextResponse.json(
+          { success: false, message: msg.split(": ")[1] },
+          { status: 400 },
+        );
+      }
+      if (
+        msg.startsWith("LOAN_NOT_FOUND:") ||
+        msg.startsWith("ACCOUNT_NOT_FOUND:")
+      ) {
+        return NextResponse.json(
+          { success: false, message: msg.split(": ")[1] },
+          { status: 404 },
+        );
+      }
+
+      console.error(
+        "POST /api/loans/[id]/repay transaction error:",
+        txError,
+      );
+      return NextResponse.json(
+        { success: false, message: "Failed to process loan repayment." },
+        { status: 500 },
+      );
+    } finally {
+      await mongoSession.endSession();
+    }
   } catch (error) {
     console.error("POST /api/loans/[id]/repay error:", error);
     return NextResponse.json(

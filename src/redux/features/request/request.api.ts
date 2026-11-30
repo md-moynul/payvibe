@@ -12,7 +12,7 @@ export const requestApi = baseApi.injectEndpoints({
       void
     >({
       query: () => "/requests",
-      providesTags: ["transactions"],
+      providesTags: ["requests", "Requests"],
     }),
     createRequest: builder.mutation<
       { success: boolean; message: string; data: IDepositWithdrawalRequest },
@@ -23,7 +23,7 @@ export const requestApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["transactions", "accounts"],
+      invalidatesTags: ["requests", "Requests"],
     }),
     decideRequest: builder.mutation<
       { success: boolean; message: string },
@@ -34,7 +34,10 @@ export const requestApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["transactions", "accounts"],
+      invalidatesTags: (_result, _error, arg) =>
+        arg?.status === "Approved"
+          ? ["requests", "Requests", "transactions", "accounts"]
+          : ["requests", "Requests"],
     }),
   }),
 });

@@ -2,11 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
-import { connectToDatabase } from "@/lib/db";
+import client, { connectToDatabase } from "@/lib/db";
 
 function generateTransferTxnId(): string {
   const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
   return `TXN-FT-${randomDigits}`;
+}
+
+function getBangladeshDailyWindow(now: Date = new Date()): {
+  startIso: string;
+  endIso: string;
+  dateString: string;
+} {
+  const dateString = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+  }).format(now);
+  const start = new Date(`${dateString}T00:00:00+06:00`);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return {
+    startIso: start.toISOString(),
+    endIso: end.toISOString(),
+    dateString,
+  };
 }
 
 export async function POST(req: NextRequest) {
@@ -48,6 +65,32 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 },
       );
+    }
+
+    // In production, always use the actual server date and ignore simulatedDate.
+    const isProduction = process.env.NODE_ENV === "production";
+    let resolvedSimulatedDate: Date | null = null;
+    if (
+      !isProduction &&
+      body?.simulatedDate !== undefined &&
+      body?.simulatedDate !== null
+    ) {
+      const simInput =
+        typeof body.simulatedDate === "string"
+          ? body.simulatedDate.trim()
+          : body.simulatedDate;
+      const parsedDate =
+        typeof simInput === "string" || typeof simInput === "number"
+          ? new Date(simInput)
+          : new Date(NaN);
+
+      if (simInput === "" || Number.isNaN(parsedDate.getTime())) {
+        return NextResponse.json(
+          { success: false, message: "Invalid simulatedDate format." },
+          { status: 400 },
+        );
+      }
+      resolvedSimulatedDate = parsedDate;
     }
 
     const db = await connectToDatabase();
@@ -159,8 +202,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Validate limits & balance
-    const senderBalance = Number(senderAccount.balance ?? 0);
+    // 4. Validate limits & parameters before starting transaction
     const minBalance = Number(senderAccount.minBalance ?? 0);
     const maxSingle = Number(senderAccount.maxSingleTransaction ?? 25000);
     const dailyLimit = Number(senderAccount.dailyLimit ?? 50000);
@@ -176,122 +218,279 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const todayStart = new Date();
-    todayStart.setUTCHours(0, 0, 0, 0);
+    // 5. ACID Transaction: Atomic debit, credit, user totalBalance, and transaction logging
+    const mongoSession = client.startSession();
+    try {
+      let transferResponseData: {
+        transactionId: string;
+        amount: number;
+        senderAccount: string;
+        receiverAccount: string;
+        newBalance: number;
+      } | null = null;
 
-    const todayOutgoingTxns = await db
-      .collection("transactions")
-      .find({
-        senderAccount: String(senderAccount.accountNumber),
-        type: { $in: ["Transfer", "Fund Transfer"] },
-        status: "Completed",
-        createdAt: { $gte: todayStart.toISOString() },
-      })
-      .toArray();
+      await mongoSession.withTransaction(async () => {
+        const txnNow = resolvedSimulatedDate ?? new Date();
+        const txnNowIso = txnNow.toISOString();
+        const { startIso, endIso } = getBangladeshDailyWindow(txnNow);
 
-    const spentToday = todayOutgoingTxns.reduce(
-      (sum, t) => sum + Number(t.amount ?? 0),
-      0,
-    );
+        // Step A: Re-verify daily transfer limit under transaction session using Asia/Dhaka window
+        const todayOutgoingTxns = await db
+          .collection("transactions")
+          .find(
+            {
+              senderAccount: String(senderAccount.accountNumber),
+              type: { $in: ["Transfer", "Fund Transfer"] },
+              status: "Completed",
+              createdAt: { $gte: startIso, $lt: endIso },
+            },
+            { session: mongoSession },
+          )
+          .toArray();
 
-    if (spentToday + transferAmount > dailyLimit) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Daily transfer limit exceeded (Used today: ৳${spentToday.toLocaleString("en-BD")}, Limit: ৳${dailyLimit.toLocaleString("en-BD")}).`,
-        },
-        { status: 400 },
-      );
-    }
+        const spentToday = todayOutgoingTxns.reduce(
+          (sum, t) => sum + Number(t.amount ?? 0),
+          0,
+        );
 
-    if (senderBalance < transferAmount) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Insufficient balance (Available: ৳${senderBalance.toLocaleString("en-BD")}).`,
-        },
-        { status: 400 },
-      );
-    }
+        if (spentToday + transferAmount > dailyLimit) {
+          throw new Error(
+            `DAILY_LIMIT_EXCEEDED: Daily transfer limit exceeded (Used today: ৳${spentToday.toLocaleString("en-BD")}, Limit: ৳${dailyLimit.toLocaleString("en-BD")}).`,
+          );
+        }
 
-    const nextSenderBalance = Number((senderBalance - transferAmount).toFixed(2));
-    if (nextSenderBalance < minBalance) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Transfer would breach minimum required balance (৳${minBalance.toLocaleString("en-BD")}).`,
-        },
-        { status: 400 },
-      );
-    }
+        // Step B: Duplicate submission debounce check (within last 2 seconds)
+        const debounceWindow = new Date(txnNow.getTime() - 2000).toISOString();
+        const recentDuplicate = await db.collection("transactions").findOne(
+          {
+            senderAccount: String(senderAccount.accountNumber),
+            receiverAccount: String(receiverAccount.accountNumber),
+            amount: transferAmount,
+            status: "Completed",
+            createdAt: { $gte: debounceWindow },
+          },
+          { session: mongoSession },
+        );
+        if (recentDuplicate) {
+          throw new Error(
+            "DUPLICATE_SUBMISSION: A matching transfer was just processed. Please wait a moment before trying again.",
+          );
+        }
 
-    const nextReceiverBalance = Number(
-      (Number(receiverAccount.balance ?? 0) + transferAmount).toFixed(2),
-    );
-    const nowIso = new Date().toISOString();
-    const transactionId = generateTransferTxnId();
+        // Step C: Atomic conditional sender balance deduction
+        // Enforces balance >= transferAmount + minBalance
+        const minRequired = Number((transferAmount + minBalance).toFixed(2));
 
-    // 5. Update both accounts and record transaction
-    await db.collection("accounts").updateOne(
-      { _id: senderAccount._id },
-      { $set: { balance: nextSenderBalance, updatedAt: nowIso } },
-    );
+        const updateSenderResult = await db
+          .collection("accounts")
+          .findOneAndUpdate(
+            {
+              _id: senderAccount._id,
+              status: "Active",
+              balance: { $gte: minRequired },
+            },
+            {
+              $inc: { balance: -transferAmount },
+              $set: { updatedAt: txnNowIso },
+            },
+            { session: mongoSession, returnDocument: "after" },
+          );
 
-    await db.collection("accounts").updateOne(
-      { _id: receiverAccount._id },
-      { $set: { balance: nextReceiverBalance, updatedAt: nowIso } },
-    );
+        if (!updateSenderResult) {
+          // Identify precise failure reason to maintain existing API error contracts
+          const currentSender = await db.collection("accounts").findOne(
+            { _id: senderAccount._id },
+            { session: mongoSession },
+          );
 
-    const senderOwnerId = String(
-      senderAccount.ownerId ?? senderAccount.customerId ?? userId,
-    );
-    if (senderOwnerId && ObjectId.isValid(senderOwnerId)) {
-      await db.collection("users").updateOne(
-        { _id: new ObjectId(senderOwnerId) },
-        { $set: { totalBalance: nextSenderBalance, updatedAt: nowIso } },
-      );
-    }
+          if (!currentSender) {
+            throw new Error("SENDER_NOT_FOUND: Sender bank account not found.");
+          }
 
-    const receiverOwnerId = String(
-      receiverAccount.ownerId ?? receiverAccount.customerId ?? "",
-    );
-    if (receiverOwnerId && ObjectId.isValid(receiverOwnerId)) {
-      await db.collection("users").updateOne(
-        { _id: new ObjectId(receiverOwnerId) },
-        { $set: { totalBalance: nextReceiverBalance, updatedAt: nowIso } },
-      );
-    }
+          if (String(currentSender.status ?? "Active") !== "Active") {
+            throw new Error(
+              `SENDER_INACTIVE: Cannot transfer from a ${String(currentSender.status)} account.`,
+            );
+          }
 
-    await db.collection("transactions").insertOne({
-      transactionId,
-      senderAccount: String(senderAccount.accountNumber),
-      receiverAccount: String(receiverAccount.accountNumber),
-      customerId: senderOwnerId,
-      customerEmail: userEmail,
-      type: "Transfer",
-      amount: transferAmount,
-      fee: 0,
-      status: "Completed",
-      description:
-        description ||
-        `Fund transfer to ${String(receiverAccount.accountNumber)}`,
-      createdAt: nowIso,
-    });
+          const currBal = Number(currentSender.balance ?? 0);
+          if (currBal < transferAmount) {
+            throw new Error(
+              `INSUFFICIENT_BALANCE: Insufficient balance (Available: ৳${currBal.toLocaleString("en-BD")}).`,
+            );
+          }
 
-    return NextResponse.json(
-      {
-        success: true,
-        message: `৳${transferAmount.toLocaleString("en-BD")} transferred to ${String(receiverAccount.accountNumber)}.`,
-        data: {
+          throw new Error(
+            `BREACH_MIN_BALANCE: Transfer would breach minimum required balance (৳${minBalance.toLocaleString("en-BD")}).`,
+          );
+        }
+
+        const nextSenderBalance = Number(
+          Number(updateSenderResult.balance).toFixed(2),
+        );
+
+        // Step D: Atomic receiver balance credit
+        const updateReceiverResult = await db
+          .collection("accounts")
+          .findOneAndUpdate(
+            {
+              _id: receiverAccount._id,
+              status: "Active",
+            },
+            {
+              $inc: { balance: transferAmount },
+              $set: { updatedAt: txnNowIso },
+            },
+            { session: mongoSession, returnDocument: "after" },
+          );
+
+        if (!updateReceiverResult) {
+          const currentReceiver = await db.collection("accounts").findOne(
+            { _id: receiverAccount._id },
+            { session: mongoSession },
+          );
+
+          if (!currentReceiver) {
+            throw new Error(
+              "RECEIVER_NOT_FOUND: Recipient bank account not found.",
+            );
+          }
+
+          throw new Error(
+            "RECEIVER_INACTIVE: Recipient bank account is not Active.",
+          );
+        }
+
+        const nextReceiverBalance = Number(
+          Number(updateReceiverResult.balance).toFixed(2),
+        );
+
+        // Step E: Update user totalBalance records within session
+        const senderOwnerId = String(
+          senderAccount.ownerId ?? senderAccount.customerId ?? userId,
+        );
+        if (senderOwnerId && ObjectId.isValid(senderOwnerId)) {
+          await db.collection("users").updateOne(
+            { _id: new ObjectId(senderOwnerId) },
+            { $set: { totalBalance: nextSenderBalance, updatedAt: txnNowIso } },
+            { session: mongoSession },
+          );
+        }
+
+        const receiverOwnerId = String(
+          receiverAccount.ownerId ?? receiverAccount.customerId ?? "",
+        );
+        if (receiverOwnerId && ObjectId.isValid(receiverOwnerId)) {
+          await db.collection("users").updateOne(
+            { _id: new ObjectId(receiverOwnerId) },
+            { $set: { totalBalance: nextReceiverBalance, updatedAt: txnNowIso } },
+            { session: mongoSession },
+          );
+        }
+
+        // Step F: Insert transaction audit record within the same session
+        const transactionId = generateTransferTxnId();
+        await db.collection("transactions").insertOne(
+          {
+            transactionId,
+            senderAccount: String(senderAccount.accountNumber),
+            receiverAccount: String(receiverAccount.accountNumber),
+            customerId: senderOwnerId,
+            customerEmail: userEmail,
+            type: "Transfer",
+            amount: transferAmount,
+            fee: 0,
+            status: "Completed",
+            description:
+              description ||
+              `Fund transfer to ${String(receiverAccount.accountNumber)}`,
+            createdAt: txnNowIso,
+          },
+          { session: mongoSession },
+        );
+
+        transferResponseData = {
           transactionId,
           amount: transferAmount,
           senderAccount: String(senderAccount.accountNumber),
           receiverAccount: String(receiverAccount.accountNumber),
           newBalance: nextSenderBalance,
+        };
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          message: `৳${transferAmount.toLocaleString("en-BD")} transferred to ${String(receiverAccount.accountNumber)}.`,
+          data: transferResponseData,
         },
-      },
-      { status: 201 },
-    );
+        { status: 201 },
+      );
+    } catch (txError: unknown) {
+      const msg = (txError as Error)?.message || "";
+      if (msg.startsWith("DAILY_LIMIT_EXCEEDED:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("DAILY_LIMIT_EXCEEDED: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("DUPLICATE_SUBMISSION:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("DUPLICATE_SUBMISSION: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("INSUFFICIENT_BALANCE:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("INSUFFICIENT_BALANCE: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (msg.startsWith("BREACH_MIN_BALANCE:")) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: msg.replace("BREACH_MIN_BALANCE: ", ""),
+          },
+          { status: 400 },
+        );
+      }
+      if (
+        msg.startsWith("SENDER_INACTIVE:") ||
+        msg.startsWith("RECEIVER_INACTIVE:")
+      ) {
+        return NextResponse.json(
+          { success: false, message: msg.split(": ")[1] },
+          { status: 400 },
+        );
+      }
+      if (
+        msg.startsWith("SENDER_NOT_FOUND:") ||
+        msg.startsWith("RECEIVER_NOT_FOUND:")
+      ) {
+        return NextResponse.json(
+          { success: false, message: msg.split(": ")[1] },
+          { status: 404 },
+        );
+      }
+
+      console.error("POST /api/transactions/transfer transaction error:", txError);
+      return NextResponse.json(
+        { success: false, message: "Failed to process fund transfer." },
+        { status: 500 },
+      );
+    } finally {
+      await mongoSession.endSession();
+    }
   } catch (error) {
     console.error("POST /api/transactions/transfer error:", error);
     return NextResponse.json(

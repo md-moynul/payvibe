@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
-import { connectToDatabase } from "@/lib/db";
+import client, { connectToDatabase } from "@/lib/db";
 import type {
   IAccount,
   TAccountStatus,
   TAccountType,
 } from "@/types/account.type";
 import { checkRole, isStaffOrAdmin } from "@/lib/checkRole";
+
+function generateOpeningBalanceTxnId(): string {
+  const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
+  return `TXN-OB-${randomDigits}`;
+}
 
 const ALLOWED_ACCOUNT_TYPES: TAccountType[] = [
   "Savings Account",
@@ -250,6 +255,15 @@ export async function POST(req: NextRequest) {
     const status: TAccountStatus = "Active";
     const createdAt = new Date().toISOString();
 
+    const targetUserId =
+      customer._id instanceof ObjectId
+        ? customer._id
+        : typeof customer._id === "string" && ObjectId.isValid(customer._id)
+          ? new ObjectId(customer._id)
+          : customer._id;
+
+    const ownerName = String(customer.name ?? customer.email ?? "");
+
     const newAccountDoc = {
       accountNumber,
       accountType,
@@ -258,7 +272,7 @@ export async function POST(req: NextRequest) {
       currency: "BDT",
       customerId: resolvedCustomerId,
       ownerId: resolvedCustomerId,
-      ownerName: String(customer.name ?? customer.email ?? ""),
+      ownerName,
       ownerEmail: resolvedOwnerEmail,
       dailyLimit: numericDailyLimit,
       maxSingleTransaction: numericMaxSingle,
@@ -266,29 +280,67 @@ export async function POST(req: NextRequest) {
       createdAt,
     };
 
-    const insertResult = await db
-      .collection("accounts")
-      .insertOne(newAccountDoc);
+    // 5. Atomic session: insert account + update user totalBalance + insert opening balance ledger
+    let insertedAccountId: string;
+    const mongoSession = client.startSession();
+    try {
+      await mongoSession.withTransaction(async () => {
+        // Step A: Insert the account document
+        const insertResult = await db
+          .collection("accounts")
+          .insertOne(newAccountDoc, { session: mongoSession });
+        insertedAccountId = insertResult.insertedId.toString();
 
-    const targetUserId =
-      customer._id instanceof ObjectId
-        ? customer._id
-        : typeof customer._id === "string" && ObjectId.isValid(customer._id)
-          ? new ObjectId(customer._id)
-          : customer._id;
+        // Step B: Update user totalBalance & accountsCount atomically
+        await db.collection("users").updateOne(
+          { _id: targetUserId },
+          {
+            $set: {
+              accountsCount: 1,
+              totalBalance: numericBalance,
+              updatedAt: createdAt,
+            },
+          },
+          { session: mongoSession },
+        );
 
-    await db.collection("users").updateOne(
-      { _id: targetUserId },
-      {
-        $set: {
-          accountsCount: 1,
-          totalBalance: numericBalance,
-        },
-      },
-    );
+        // Step C: Insert opening balance ledger record only when initialBalance > 0
+        if (numericBalance > 0) {
+          // Guard against duplicate opening balance for the same account (retry safety)
+          const existingOB = await db.collection("transactions").findOne(
+            {
+              receiverAccount: accountNumber,
+              type: "Opening Balance",
+            },
+            { session: mongoSession },
+          );
+
+          if (!existingOB) {
+            await db.collection("transactions").insertOne(
+              {
+                transactionId: generateOpeningBalanceTxnId(),
+                type: "Opening Balance",
+                amount: numericBalance,
+                fee: 0,
+                status: "Completed",
+                senderAccount: "",
+                receiverAccount: accountNumber,
+                customerId: resolvedCustomerId,
+                customerEmail: resolvedOwnerEmail,
+                description: `Opening balance for account ${accountNumber}`,
+                createdAt,
+              },
+              { session: mongoSession },
+            );
+          }
+        }
+      });
+    } finally {
+      await mongoSession.endSession();
+    }
 
     const createdAccount: IAccount = {
-      id: insertResult.insertedId.toString(),
+      id: insertedAccountId!,
       accountNumber: newAccountDoc.accountNumber,
       accountType: newAccountDoc.accountType,
       balance: newAccountDoc.balance,

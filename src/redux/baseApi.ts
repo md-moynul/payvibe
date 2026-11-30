@@ -5,6 +5,15 @@ export const baseApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: "/api",
   }),
-  tagTypes: ["accounts", "transactions", "loans", "customers", "staff"],
+  tagTypes: [
+    "accounts",
+    "transactions",
+    "loans",
+    "customers",
+    "staff",
+    "requests",
+    "Requests",
+    "adminAnalytics",
+  ],
   endpoints: () => ({}),
 });
