@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button, Card, Chip, Spinner } from "@heroui/react";
-import { Send, ArrowLeftRight, Landmark } from "lucide-react";
-import CustomerAccountSwitcher from "@/components/account/CustomerAccountSwitcher";
+import Link from "next/link";
+import { Chip } from "@heroui/react";
+import { CreditCard, ExternalLink, ShieldAlert } from "lucide-react";
+import CustomerDashboardHeader from "@/components/customer-dashboard/CustomerDashboardHeader";
 import CustomerDashboardStats from "@/components/customer-dashboard/CustomerDashboardStats";
+import CustomerQuickActions from "@/components/customer-dashboard/CustomerQuickActions";
+import CustomerAccountSwitcher from "@/components/account/CustomerAccountSwitcher";
 import CustomerRecentActivity from "@/components/customer-dashboard/CustomerRecentActivity";
 import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
 import { useGetAccountsQuery } from "@/redux/features/account/account.api";
@@ -16,13 +18,10 @@ import type { ITransaction } from "@/types/transaction.type";
 import type { ILoan } from "@/types/loan.type";
 
 export default function CustomerDashboardPage() {
-  const router = useRouter();
   const [selectedAccountId, setSelectedAccountId] = useState("");
-  const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(
-    null,
-  );
+  const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(null);
 
-  const { data: accountsData, isLoading: accountsLoading } =
+  const { data: accountsData, isLoading: accountsLoading, isError: accountsError } =
     useGetAccountsQuery();
   const { data: txnsData, isLoading: txnsLoading } = useGetTransactionsQuery({
     page: 1,
@@ -83,85 +82,94 @@ export default function CustomerDashboardPage() {
   const isLoading = accountsLoading || txnsLoading || loansLoading;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
-      {/* Header & Quick Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Customer Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your bank accounts, transfers, deposit/withdrawal requests,
-            and loans.
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* 1. Header & Greeting */}
+      <CustomerDashboardHeader />
+
+      {/* 2. Loading Skeleton State */}
+      {isLoading ? (
+        <div className="space-y-6">
+          {/* Stats Skeletons */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-32 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse"
+              />
+            ))}
+          </div>
+
+          {/* Quick Actions Skeletons */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-28 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse"
+              />
+            ))}
+          </div>
+
+          {/* Table Skeletons */}
+          <div className="h-64 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
+        </div>
+      ) : accountsError ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--error)]/30 bg-[var(--surface)] p-8 text-center space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--error)]/10 text-[var(--error)]">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            Unable to Load Account Portfolio
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] max-w-md">
+            We experienced an issue retrieving your banking balances. Please refresh the page or contact customer support if the problem persists.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onPress={() =>
-              router.push("/dashboard/customer/deposits-withdrawals")
-            }
-            className="gap-1.5 font-medium"
-          >
-            <ArrowLeftRight className="h-4 w-4" />
-            <span>Deposit / Withdraw</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onPress={() => router.push("/dashboard/customer/loans")}
-            className="gap-1.5 font-medium"
-          >
-            <Landmark className="h-4 w-4" />
-            <span>Loans</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="primary"
-            onPress={() => router.push("/dashboard/customer/transfers")}
-            className="gap-2 font-medium"
-          >
-            <Send className="h-4 w-4" />
-            <span>Transfer Funds</span>
-          </Button>
-        </div>
-      </div>
-
-      {isLoading ? (
-        <Card className="flex items-center justify-center rounded-2xl border border-border bg-card p-10">
-          <Spinner size="md" color="accent" />
-        </Card>
       ) : (
         <div className="space-y-6">
+          {/* Active Account Overview Banner */}
           {activeAccount && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-5 py-3.5 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">Active Account:</span>
-                <span className="font-mono font-semibold text-foreground">
-                  {activeAccount.accountNumber}
-                </span>
-                <span>• {activeAccount.accountType}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-xs shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+                  <CreditCard className="h-4 w-4" />
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[var(--text-secondary)]">Active Account:</span>
+                  <span className="font-mono font-bold text-[var(--text-primary)]">
+                    {activeAccount.accountNumber}
+                  </span>
+                  <span className="text-[var(--text-muted)]">• {activeAccount.accountType || "Savings"}</span>
+                </div>
               </div>
-              <Chip
-                size="sm"
-                variant="soft"
-                color={activeAccount.status === "Active" ? "success" : "warning"}
-              >
-                {activeAccount.status}
-              </Chip>
+
+              <div className="flex items-center gap-2.5">
+                <Chip
+                  size="sm"
+                  variant="soft"
+                  color={activeAccount.status === "Active" ? "success" : "warning"}
+                  className="text-[10px] h-5"
+                >
+                  {activeAccount.status}
+                </Chip>
+                <Link
+                  href={`/dashboard/customer/accounts/${activeAccount.id}`}
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline"
+                >
+                  <span>Details</span>
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
             </div>
           )}
 
+          {/* Account Switcher (Rendered if customer has 2+ accounts) */}
           <CustomerAccountSwitcher
             accounts={accounts}
             selectedAccountId={activeAccount?.id ?? ""}
             onSelectAccount={setSelectedAccountId}
           />
 
+          {/* 3. Financial Overview Summary Cards */}
           <CustomerDashboardStats
             balance={activeAccount?.balance ?? 0}
             allAccountsTotalBalance={allAccountsTotalBalance}
@@ -172,6 +180,10 @@ export default function CustomerDashboardPage() {
             remainingLoanBalance={remainingLoanBalance}
           />
 
+          {/* 4. Quick Action Workflows */}
+          <CustomerQuickActions />
+
+          {/* 5. Recent Activity Ledger & Credit Line Summary */}
           <CustomerRecentActivity
             transactions={transactions}
             loans={loans}
@@ -180,6 +192,7 @@ export default function CustomerDashboardPage() {
         </div>
       )}
 
+      {/* Transaction Receipt Modal */}
       <TransactionReceiptModal
         transaction={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}
