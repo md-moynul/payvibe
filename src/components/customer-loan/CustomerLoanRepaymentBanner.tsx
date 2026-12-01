@@ -37,7 +37,7 @@ export default function CustomerLoanRepaymentBanner({
 
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+            <h3 className="text-xs sm:text-sm font-bold text-(--text-primary)">
               {isOpen
                 ? "Monthly Installment Repayment Window: OPEN"
                 : "Monthly Installment Window: SCHEDULED"}
@@ -53,13 +53,13 @@ export default function CustomerLoanRepaymentBanner({
             </span>
           </div>
 
-          <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+          <p className="text-xs text-(--text-secondary) leading-relaxed max-w-3xl">
             {message}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] self-end sm:self-auto shrink-0">
+      <div className="flex items-center gap-1.5 text-[11px] text-(--text-muted) self-end sm:self-auto shrink-0">
         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
         <span>Direct Account Settlement</span>
       </div>

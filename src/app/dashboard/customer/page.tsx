@@ -94,7 +94,7 @@ export default function CustomerDashboardPage() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-32 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse"
+                className="h-32 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse"
               />
             ))}
           </div>
@@ -104,23 +104,23 @@ export default function CustomerDashboardPage() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-28 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse"
+                className="h-28 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse"
               />
             ))}
           </div>
 
           {/* Table Skeletons */}
-          <div className="h-64 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
+          <div className="h-64 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse" />
         </div>
       ) : accountsError ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--error)]/30 bg-[var(--surface)] p-8 text-center space-y-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--error)]/10 text-[var(--error)]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-(--error)/30 bg-(--surface) p-8 text-center space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--error)/10 text-(--error)">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
+          <h2 className="text-base font-bold text-(--text-primary)">
             Unable to Load Account Portfolio
           </h2>
-          <p className="text-xs text-[var(--text-secondary)] max-w-md">
+          <p className="text-xs text-(--text-secondary) max-w-md">
             We experienced an issue retrieving your banking balances. Please refresh the page or contact customer support if the problem persists.
           </p>
         </div>
@@ -128,17 +128,17 @@ export default function CustomerDashboardPage() {
         <div className="space-y-6">
           {/* Active Account Overview Banner */}
           {activeAccount && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-xs shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--border) bg-(--surface) px-5 py-3 text-xs shadow-xs">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--primary-soft) text-(--primary)">
                   <CreditCard className="h-4 w-4" />
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[var(--text-secondary)]">Active Account:</span>
-                  <span className="font-mono font-bold text-[var(--text-primary)]">
+                  <span className="text-(--text-secondary)">Active Account:</span>
+                  <span className="font-mono font-bold text-(--text-primary)">
                     {activeAccount.accountNumber}
                   </span>
-                  <span className="text-[var(--text-muted)]">• {activeAccount.accountType || "Savings"}</span>
+                  <span className="text-(--text-muted)">• {activeAccount.accountType || "Savings"}</span>
                 </div>
               </div>
 
@@ -153,7 +153,7 @@ export default function CustomerDashboardPage() {
                 </Chip>
                 <Link
                   href={`/dashboard/customer/accounts/${activeAccount.id}`}
-                  className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-(--primary) hover:underline"
                 >
                   <span>Details</span>
                   <ExternalLink className="h-3 w-3" />

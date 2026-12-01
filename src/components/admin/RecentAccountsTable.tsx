@@ -96,7 +96,7 @@ export default function RecentAccountsTable({
                         {acc.accountNumber}
                       </div>
                       <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                        <span className="truncate max-w-[110px] sm:max-w-[140px]">
+                        <span className="truncate max-w-27.5 sm:max-w-35">
                           {acc.ownerName || "Customer"}
                         </span>
                         <span>•</span>

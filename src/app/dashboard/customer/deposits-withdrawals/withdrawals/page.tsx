@@ -133,22 +133,22 @@ export default function WithdrawalPage() {
       {/* 2. Loading Skeleton State */}
       {isLoading ? (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <div className="h-96 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse lg:col-span-2" />
+          <div className="h-96 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse lg:col-span-2" />
           <div className="space-y-6">
-            <div className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
-            <div className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse" />
+            <div className="h-44 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse" />
+            <div className="h-44 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse" />
           </div>
         </div>
       ) : !selectedAccount ? (
         /* Empty Account Warning */
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--warning)]/30 bg-[var(--surface)] p-8 text-center space-y-3">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--warning)]/30 bg-(--surface) p-8 text-center space-y-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--warning)]/10 text-[var(--warning)]">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
+          <h2 className="text-base font-bold text-(--text-primary)">
             No Active Bank Account Found
           </h2>
-          <p className="text-xs text-[var(--text-secondary)] max-w-md">
+          <p className="text-xs text-(--text-secondary) max-w-md">
             An active depository account is required before submitting withdrawal requests. Please contact bank administration to activate your account.
           </p>
         </div>

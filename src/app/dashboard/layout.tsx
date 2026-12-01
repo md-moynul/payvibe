@@ -10,7 +10,7 @@ export default function DashboardLayout({
 }) {
   return (
     <DashboardLayoutProvider>
-      <div className="flex min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)]">
+      <div className="flex min-h-screen w-full bg-[var(--bg-app)] text-(--text-primary)">
         {/* Unified Responsive Collapsible Sidebar */}
         <DashboardSidebar />
 

@@ -96,23 +96,23 @@ export default function StaffDashboardPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
       {/* Header / Welcome Banner */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Chip
               size="sm"
               variant="soft"
               color="accent"
-              className="font-semibold bg-[var(--primary-soft)] text-[var(--primary)]"
+              className="font-semibold bg-(--primary-soft) text-(--primary)"
             >
               <Briefcase className="mr-1 h-3.5 w-3.5 inline" aria-hidden="true" />
               Bank Staff Portal
             </Chip>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-2xl font-bold tracking-tight text-(--text-primary)">
             Welcome back{user?.name ? `, ${user.name}` : ""}
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Oversee deposit/withdrawal approvals, loan application reviews,
             customer onboarding, and transaction monitoring.
           </p>
@@ -123,7 +123,7 @@ export default function StaffDashboardPage() {
           variant="outline"
           onPress={handleRefreshAll}
           isDisabled={isLoading}
-          className="gap-2 rounded-xl border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] font-semibold h-10 px-4 shrink-0 cursor-pointer"
+          className="gap-2 rounded-xl border-(--border) text-(--text-primary) hover:bg-(--surface-secondary) font-semibold h-10 px-4 shrink-0 cursor-pointer"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
@@ -147,7 +147,7 @@ export default function StaffDashboardPage() {
 
       {/* KPI Summary Cards */}
       {isLoading ? (
-        <Card className="flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10">
+        <Card className="flex items-center justify-center rounded-2xl border border-(--border) bg-(--surface) p-10">
           <Spinner size="md" color="accent" />
         </Card>
       ) : (
@@ -165,7 +165,7 @@ export default function StaffDashboardPage() {
 
       {/* Quick Navigation Across Staff Modules */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-(--text-muted)">
           Staff Modules
         </h2>
         <StaffQuickActionsGrid />

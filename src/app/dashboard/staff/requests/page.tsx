@@ -162,7 +162,7 @@ export default function StaffRequestsPage() {
           variant="outline"
           onPress={() => refetch()}
           isDisabled={isLoading}
-          className="gap-2 rounded-xl border-[var(--border)] font-semibold h-10 px-4 shrink-0 cursor-pointer"
+          className="gap-2 rounded-xl border-(--border) font-semibold h-10 px-4 shrink-0 cursor-pointer"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
@@ -174,76 +174,76 @@ export default function StaffRequestsPage() {
 
       {/* Operational Summary Grid (Pending, Approved, Rejected, Deposit/Withdrawal Split) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Pending Verification
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 tabular-nums truncate">
                 {pendingCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Awaiting staff review
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Approved Requests
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums truncate">
                 {approvedCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Credited or debited
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
               <XCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Rejected Requests
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums truncate">
                 {rejectedCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Declined with reason
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
               <ArrowUpDown className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Requests Split
               </span>
-              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-(--text-primary) tabular-nums truncate">
                 {depositCount + withdrawalCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">{depositCount} dep</span>
                 {" • "}
                 <span className="font-semibold text-blue-600 dark:text-blue-400">{withdrawalCount} wdr</span>
@@ -277,9 +277,9 @@ export default function StaffRequestsPage() {
 
       {/* Requests Table */}
       {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center shadow-xs">
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-12 text-center shadow-xs">
           <Spinner size="md" color="accent" />
-          <span className="text-sm text-[var(--text-muted)]">
+          <span className="text-sm text-(--text-muted)">
             Loading requests...
           </span>
         </Card>
@@ -308,10 +308,10 @@ export default function StaffRequestsPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs">
-              <span className="text-[var(--text-muted)]">
-                Page <strong className="text-[var(--text-primary)]">{safePage}</strong> of{" "}
-                <strong className="text-[var(--text-primary)]">{totalPages}</strong> (
+            <div className="flex items-center justify-between rounded-xl border border-(--border) bg-(--surface) px-4 py-3 text-xs">
+              <span className="text-(--text-muted)">
+                Page <strong className="text-(--text-primary)">{safePage}</strong> of{" "}
+                <strong className="text-(--text-primary)">{totalPages}</strong> (
                 {filteredRequests.length} requests)
               </span>
               <div className="flex items-center gap-2">

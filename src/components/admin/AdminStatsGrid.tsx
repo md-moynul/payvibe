@@ -60,7 +60,7 @@ export default function AdminStatsGrid({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {/* 1. Total Bank Liquidity (Primary Core Reserve) */}
-      <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/25 bg-gradient-to-br from-card via-card to-blue-500/5 p-4 sm:p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
+      <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/25 bg-linear-to-br from-card via-card to-blue-500/5 p-4 sm:p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
         <div className="flex h-full flex-col justify-between gap-3">
           <div className="flex items-start gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">

@@ -121,11 +121,11 @@ function SecurityIllustration() {
       {/* Ambient Pulsing Glow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute h-24 w-24 rounded-full bg-gradient-to-tr from-rose-500/25 via-amber-500/15 to-transparent blur-xl"
+        className="pointer-events-none absolute h-24 w-24 rounded-full bg-linear-to-tr from-rose-500/25 via-amber-500/15 to-transparent blur-xl"
       />
 
       {/* Layered High-End Security Emblem */}
-      <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-red-500/20 bg-gradient-to-b from-red-500/10 via-red-500/5 to-transparent p-3.5 shadow-xl shadow-red-500/5 ring-1 ring-white/30 backdrop-blur-md dark:ring-white/5 sm:h-24 sm:w-24">
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-red-500/20 bg-linear-to-b from-red-500/10 via-red-500/5 to-transparent p-3.5 shadow-xl shadow-red-500/5 ring-1 ring-white/30 backdrop-blur-md dark:ring-white/5 sm:h-24 sm:w-24">
         <svg
           viewBox="0 0 80 80"
           fill="none"
@@ -334,7 +334,7 @@ function UnauthorizedContent() {
 
       <Card className="relative w-full max-w-lg gap-0 overflow-hidden rounded-3xl border border-border/80 bg-card p-0 shadow-2xl md:max-w-4xl lg:max-w-5xl">
         {/* Top accent security gradient line */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-red-500 via-orange-400 to-red-500" />
+        <div className="h-1.5 w-full bg-linear-to-r from-red-500 via-orange-400 to-red-500" />
 
         {/* Two-column layout on desktop, stacked on mobile/tablet */}
         <div className="grid md:grid-cols-[1.15fr_1fr]">
@@ -407,7 +407,7 @@ function UnauthorizedContent() {
 
               {/* User Identity Card */}
               <div className="flex items-center gap-3.5 rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm ring-2 ring-blue-500/20">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm ring-2 ring-blue-500/20">
                   {initial}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -445,7 +445,7 @@ function UnauthorizedContent() {
                       <Lock className="h-4 w-4 text-amber-500" />
                       Requested Path
                     </span>
-                    <div className="flex items-center gap-1.5 max-w-[210px]">
+                    <div className="flex items-center gap-1.5 max-w-52.5">
                       <code className="min-w-0 truncate rounded-md bg-[#F8FAFC] px-2 py-1 font-mono text-[11px] font-semibold text-foreground border border-border/40 dark:bg-[#1E293B]/50">
                         {attemptedPath}
                       </code>

@@ -70,7 +70,7 @@ export const PayVibeLogo: React.FC<IPayVibeLogoProps> = ({
       )}
 
       {!isIconOnly && (
-        <span className="font-sans font-extrabold text-[20px] sm:text-[22px] leading-none tracking-tight text-[var(--primary)] select-none">
+        <span className="font-sans font-extrabold text-[20px] sm:text-[22px] leading-none tracking-tight text-(--primary) select-none">
           PayVibe
         </span>
       )}

@@ -109,7 +109,7 @@ export default function TransferFundsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <Card className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+      <Card className="w-full max-w-md rounded-2xl border border-(--border) bg-(--surface) shadow-2xl">
         {/* Header */}
         <CardHeader className="flex flex-row items-start justify-between p-6 pb-2">
           <div className="space-y-1">

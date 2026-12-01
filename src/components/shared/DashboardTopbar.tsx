@@ -32,6 +32,7 @@ const ROUTE_TITLES: Record<string, { title: string; section: string }> = {
   "/dashboard/admin/customers": { title: "Customer Directory", section: "Management" },
   "/dashboard/admin/staff": { title: "Bank Staff", section: "Management" },
   "/dashboard/admin/transactions": { title: "Transactions Ledger", section: "Audit" },
+  "/dashboard/admin/audit-logs": { title: "Governance Audit Logs", section: "Compliance" },
   "/dashboard/admin/requests": { title: "Service Requests", section: "Operations" },
   "/dashboard/admin/loans": { title: "Loan Management", section: "Credit" },
 
@@ -47,6 +48,8 @@ const ROUTE_TITLES: Record<string, { title: string; section: string }> = {
   "/dashboard/customer/transfers": { title: "Transfer Funds", section: "Payments" },
   "/dashboard/customer/transactions": { title: "Transaction History", section: "Ledger" },
   "/dashboard/customer/deposits-withdrawals": { title: "Deposit & Withdraw", section: "Banking" },
+  "/dashboard/customer/deposits-withdrawals/deposits": { title: "Deposit Funds", section: "Banking" },
+  "/dashboard/customer/deposits-withdrawals/withdrawals": { title: "Withdraw Funds", section: "Banking" },
   "/dashboard/customer/loans": { title: "Personal Loans", section: "Financing" },
 };
 
@@ -125,14 +128,14 @@ export default function DashboardTopbar() {
     role === "admin" ? Shield : role === "bank-staff" ? Briefcase : UserCheck;
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/90 px-4 sm:px-6 lg:px-8 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-(--border) bg-(--surface)/90 px-4 sm:px-6 lg:px-8 backdrop-blur-md transition-colors">
       {/* Left Area: Mobile Drawer Toggle & Dynamic Breadcrumbs */}
       <div className="flex items-center gap-3">
         {/* Mobile Hamburger Trigger */}
         <button
           type="button"
           onClick={toggleMobileMenu}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition-colors lg:hidden cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition-colors lg:hidden cursor-pointer"
           aria-label="Open sidebar menu"
         >
           <Menu className="h-5 w-5" />
@@ -140,7 +143,7 @@ export default function DashboardTopbar() {
 
         {/* Dynamic Breadcrumbs & Section Title */}
         <div className="flex flex-col">
-          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-(--text-muted)">
             <Link
               href={
                 role === "admin"
@@ -149,14 +152,14 @@ export default function DashboardTopbar() {
                     ? "/dashboard/staff"
                     : "/dashboard/customer"
               }
-              className="hover:text-[var(--primary)] transition-colors"
+              className="hover:text-(--primary) transition-colors"
             >
               Dashboard
             </Link>
-            <ChevronRight className="h-3 w-3 text-[var(--text-muted)]/60" />
+            <ChevronRight className="h-3 w-3 text-(--text-muted)/60" />
             <span>{currentRouteMeta.section}</span>
           </div>
-          <h1 className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-tight tracking-tight">
+          <h1 className="text-sm sm:text-base font-bold text-(--text-primary) leading-tight tracking-tight">
             {currentRouteMeta.title}
           </h1>
         </div>
@@ -172,26 +175,26 @@ export default function DashboardTopbar() {
           <button
             type="button"
             onClick={() => setShowNotifications((prev) => !prev)}
-            className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+            className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-(--border) bg-(--surface) text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition-all cursor-pointer shadow-xs focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             aria-label="View notifications"
             title="Notifications"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--primary)] ring-2 ring-[var(--surface)]" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-(--primary) ring-2 ring-[var(--surface)]" />
           </button>
 
           {/* Notifications Dropdown Card */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl z-50">
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-                <span className="text-xs font-bold text-[var(--text-primary)]">Notifications</span>
-                <span className="text-[10px] text-[var(--primary)] font-semibold cursor-pointer hover:underline">
+            <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-(--border) bg-(--surface) p-4 shadow-xl z-50">
+              <div className="flex items-center justify-between pb-3 border-b border-(--border)">
+                <span className="text-xs font-bold text-(--text-primary)">Notifications</span>
+                <span className="text-[10px] text-(--primary) font-semibold cursor-pointer hover:underline">
                   Mark all as read
                 </span>
               </div>
               <div className="py-6 text-center">
-                <p className="text-xs text-[var(--text-muted)]">No new unread alerts</p>
-                <p className="text-[11px] text-[var(--text-muted)]/80 mt-1">
+                <p className="text-xs text-(--text-muted)">No new unread alerts</p>
+                <p className="text-[11px] text-(--text-muted)/80 mt-1">
                   You are fully up to date with your account activities.
                 </p>
               </div>
@@ -204,28 +207,28 @@ export default function DashboardTopbar() {
           <button
             type="button"
             onClick={() => setIsProfileOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:px-2.5 sm:py-1 text-left shadow-xs hover:bg-[var(--surface-secondary)] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+            className="flex items-center gap-2.5 rounded-xl border border-(--border) bg-(--surface) p-1 sm:px-2.5 sm:py-1 text-left shadow-xs hover:bg-(--surface-secondary) transition-all cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             aria-expanded={isProfileOpen}
             aria-haspopup="true"
             aria-label="User profile menu"
           >
-            <Avatar size="sm" variant="soft" className="h-7 w-7 text-xs bg-[var(--primary-soft)] text-[var(--primary)] font-bold">
+            <Avatar size="sm" variant="soft" className="h-7 w-7 text-xs bg-(--primary-soft) text-(--primary) font-bold">
               <AvatarFallback>
                 {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
 
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-semibold text-[var(--text-primary)] leading-tight max-w-28 truncate">
+              <span className="text-xs font-semibold text-(--text-primary) leading-tight max-w-28 truncate">
                 {user?.name || user?.email?.split("@")[0] || "User"}
               </span>
-              <span className="text-[10px] text-[var(--text-muted)] leading-tight capitalize">
+              <span className="text-[10px] text-(--text-muted) leading-tight capitalize">
                 {roleLabel}
               </span>
             </div>
 
             <ChevronDown
-              className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-200 hidden sm:block ${
+              className={`h-3.5 w-3.5 text-(--text-muted) transition-transform duration-200 hidden sm:block ${
                 isProfileOpen ? "rotate-180" : ""
               }`}
             />
@@ -234,25 +237,25 @@ export default function DashboardTopbar() {
           {/* User Profile Dropdown Menu */}
           {isProfileOpen && (
             <div
-              className="absolute right-0 mt-2 w-64 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-2xl z-50 transition-all duration-150"
+              className="absolute right-0 mt-2 w-64 rounded-xl border border-(--border) bg-(--surface) p-2 shadow-2xl z-50 transition-all duration-150"
               role="menu"
               aria-orientation="vertical"
             >
               {/* Profile Details Header */}
-              <div className="px-3 py-2.5 border-b border-[var(--border)] mb-1">
+              <div className="px-3 py-2.5 border-b border-(--border) mb-1">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                  <p className="text-xs font-bold text-(--text-primary) truncate">
                     {user?.name || "PayVibe Account"}
                   </p>
                   <Chip
                     size="sm"
                     variant="soft"
-                    className="capitalize text-[10px] font-semibold bg-[var(--primary-soft)] text-[var(--primary)] h-4 px-1.5"
+                    className="capitalize text-[10px] font-semibold bg-(--primary-soft) text-(--primary) h-4 px-1.5"
                   >
                     {roleLabel}
                   </Chip>
                 </div>
-                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                <p className="text-[11px] text-(--text-muted) truncate">
                   {user?.email || "user@payvibe.com"}
                 </p>
               </div>
@@ -262,32 +265,32 @@ export default function DashboardTopbar() {
                 <Link
                   href="/"
                   target="_blank"
-                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-(--text-secondary) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition-colors"
                   role="menuitem"
                 >
                   <span className="flex items-center gap-2">
-                    <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    <ExternalLink className="h-3.5 w-3.5 text-(--text-muted)" />
                     PayVibe Public Home
                   </span>
                 </Link>
 
-                <div className="px-3 py-1.5 flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <div className="px-3 py-1.5 flex items-center justify-between text-xs text-(--text-secondary)">
                   <span className="flex items-center gap-2">
-                    <RoleIcon className="h-3.5 w-3.5 text-[var(--primary)]" />
+                    <RoleIcon className="h-3.5 w-3.5 text-(--primary)" />
                     Active Role
                   </span>
-                  <span className="font-semibold text-[var(--text-primary)] capitalize text-[11px]">
+                  <span className="font-semibold text-(--text-primary) capitalize text-[11px]">
                     {role || "Customer"}
                   </span>
                 </div>
               </div>
 
               {/* Divider & Sign Out Action */}
-              <div className="border-t border-[var(--border)] mt-1.5 pt-1">
+              <div className="border-t border-(--border) mt-1.5 pt-1">
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex w-full items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--error)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer text-left"
+                  className="flex w-full items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-(--error) hover:bg-(--surface-secondary) transition-colors cursor-pointer text-left"
                   role="menuitem"
                 >
                   <LogOut className="h-3.5 w-3.5" />

@@ -73,7 +73,7 @@ export default function RequestsTable({
   const isPrimaryHeader = headerVariant === "primary";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>

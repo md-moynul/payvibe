@@ -133,7 +133,7 @@ export default function TransactionsTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>

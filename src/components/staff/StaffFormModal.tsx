@@ -121,7 +121,7 @@ function StaffFormInner({
   };
 
   return (
-    <div className="w-full max-w-md space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+    <div className="w-full max-w-md space-y-5 rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-2xl">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-foreground">

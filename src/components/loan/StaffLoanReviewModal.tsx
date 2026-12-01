@@ -55,7 +55,7 @@ function StaffLoanReviewModalInner({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-200">
-      <div className="w-full max-w-lg space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+      <div className="w-full max-w-lg space-y-5 rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

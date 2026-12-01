@@ -23,17 +23,17 @@ export default function StaffPendingRequestsWidget({
     .slice(0, 5);
 
   return (
-    <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-[var(--border)] px-5 py-4">
+    <Card className="rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-(--border) px-5 py-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <Clock className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <CardTitle className="text-sm font-bold text-[var(--text-primary)]">
+            <CardTitle className="text-sm font-bold text-(--text-primary)">
               Pending Requests Queue
             </CardTitle>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               Awaiting staff verification
             </p>
           </div>
@@ -41,7 +41,7 @@ export default function StaffPendingRequestsWidget({
 
         <Link
           href="/dashboard/staff/requests"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-(--primary) hover:underline"
         >
           <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -51,21 +51,21 @@ export default function StaffPendingRequestsWidget({
       <CardContent className="p-0">
         {pendingItems.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium text-(--text-primary)">
               No pending requests
             </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-(--text-muted)">
               All deposit and withdrawal requests have been reviewed.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--border)]">
+          <div className="divide-y divide-(--border)">
             {pendingItems.map((item) => {
               const isDeposit = item.type === "Deposit";
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--surface-secondary)]/60 transition-colors"
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-(--surface-secondary)/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -82,10 +82,10 @@ export default function StaffPendingRequestsWidget({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                      <p className="text-sm font-semibold text-(--text-primary) truncate">
                         {item.customerName || item.customerEmail || "Customer"}
                       </p>
-                      <p className="text-xs text-[var(--text-muted)] font-mono truncate">
+                      <p className="text-xs text-(--text-muted) font-mono truncate">
                         {item.accountNumber || "—"} • {item.type}
                       </p>
                     </div>
@@ -103,7 +103,7 @@ export default function StaffPendingRequestsWidget({
                         {isDeposit ? "+" : "-"}৳
                         {Number(item.amount ?? 0).toLocaleString("en-BD")}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-[11px] text-(--text-muted)">
                         {item.createdAt
                           ? new Date(item.createdAt).toLocaleDateString("en-BD", {
                               month: "short",

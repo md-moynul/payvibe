@@ -16,32 +16,32 @@ export default function CustomerTransactionHeader() {
   const router = useRouter();
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--border)]">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-(--border)">
       <div className="space-y-1">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+        <div className="flex items-center gap-1.5 text-[11px] font-medium text-(--text-muted)">
           <Link
             href="/dashboard/customer"
-            className="hover:text-[var(--primary)] transition-colors"
+            className="hover:text-(--primary) transition-colors"
           >
             Dashboard
           </Link>
-          <ChevronRight className="h-3 w-3 text-[var(--text-muted)]/60" />
+          <ChevronRight className="h-3 w-3 text-(--text-muted)/60" />
           <span>Banking</span>
-          <ChevronRight className="h-3 w-3 text-[var(--text-muted)]/60" />
-          <span className="text-[var(--text-primary)]">Transactions</span>
+          <ChevronRight className="h-3 w-3 text-(--text-muted)/60" />
+          <span className="text-(--text-primary)">Transactions</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-(--text-primary)">
             Transactions &amp; Transfers
           </h1>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-2.5 py-0.5 text-[11px] font-semibold">
+          <span className="inline-flex items-center gap-1 rounded-full bg-(--primary-soft) text-(--primary) px-2.5 py-0.5 text-[11px] font-semibold">
             <ArrowLeftRight className="h-3 w-3" />
             Live Ledger
           </span>
         </div>
 
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+        <p className="text-xs sm:text-sm text-(--text-secondary)">
           Search, filter, and inspect receipts for all your banking and payment activity.
         </p>
       </div>
@@ -50,7 +50,7 @@ export default function CustomerTransactionHeader() {
         <button
           type="button"
           onClick={() => router.push("/dashboard/customer/transfers")}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] px-3 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white hover:bg-(--primary-hover) px-3 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
         >
           <Send className="h-3.5 w-3.5" />
           <span>Send Money</span>
@@ -61,7 +61,7 @@ export default function CustomerTransactionHeader() {
           onClick={() =>
             router.push("/dashboard/customer/deposits-withdrawals/deposits")
           }
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
         >
           <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>Deposit</span>
@@ -72,7 +72,7 @@ export default function CustomerTransactionHeader() {
           onClick={() =>
             router.push("/dashboard/customer/deposits-withdrawals/withdrawals")
           }
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
         >
           <ArrowUpRight className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
           <span>Withdraw</span>
@@ -81,7 +81,7 @@ export default function CustomerTransactionHeader() {
         <button
           type="button"
           onClick={() => router.push("/dashboard/customer/account")}
-          className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-3 py-2 text-xs font-medium transition-all cursor-pointer shadow-xs"
+          className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-2 text-xs font-medium transition-all cursor-pointer shadow-xs"
         >
           <Wallet className="h-3.5 w-3.5" />
           <span>Accounts</span>

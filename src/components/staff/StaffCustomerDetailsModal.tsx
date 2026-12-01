@@ -45,9 +45,9 @@ export default function StaffCustomerDetailsModal({
       aria-modal="true"
       aria-labelledby="staff-customer-details-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg rounded-2xl border border-(--border) bg-(--surface) shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-(--border) px-6 py-4">
           <div className="flex items-center gap-3">
             <Avatar size="md" variant="soft" color="accent">
               <AvatarFallback className="font-bold text-sm">
@@ -57,11 +57,11 @@ export default function StaffCustomerDetailsModal({
             <div>
               <h2
                 id="staff-customer-details-title"
-                className="text-base font-bold text-[var(--text-primary)]"
+                className="text-base font-bold text-(--text-primary)"
               >
                 {customer.name}
               </h2>
-              <p className="text-xs text-[var(--text-muted)] font-mono">
+              <p className="text-xs text-(--text-muted) font-mono">
                 Customer ID: {customer.id}
               </p>
             </div>
@@ -70,7 +70,7 @@ export default function StaffCustomerDetailsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-(--text-muted) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition-colors cursor-pointer"
             aria-label="Close customer details"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function StaffCustomerDetailsModal({
         {/* Body */}
         <div className="space-y-4 p-6">
           {/* Status & KYC Badges */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--border) bg-(--surface-secondary) p-4">
             <div className="flex items-center gap-2">
               {customer.kycVerified ? (
                 <Chip
@@ -117,49 +117,49 @@ export default function StaffCustomerDetailsModal({
 
           {/* Contact & Account Details */}
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-[var(--border)] p-3">
-              <dt className="flex items-center gap-1.5 text-[var(--text-muted)] font-medium">
+            <div className="rounded-xl border border-(--border) p-3">
+              <dt className="flex items-center gap-1.5 text-(--text-muted) font-medium">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Email</span>
               </dt>
-              <dd className="mt-1 font-semibold text-[var(--text-primary)] truncate">
+              <dd className="mt-1 font-semibold text-(--text-primary) truncate">
                 {customer.email || "—"}
               </dd>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] p-3">
-              <dt className="flex items-center gap-1.5 text-[var(--text-muted)] font-medium">
+            <div className="rounded-xl border border-(--border) p-3">
+              <dt className="flex items-center gap-1.5 text-(--text-muted) font-medium">
                 <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Phone</span>
               </dt>
-              <dd className="mt-1 font-semibold text-[var(--text-primary)]">
+              <dd className="mt-1 font-semibold text-(--text-primary)">
                 {customer.phone || "Not provided"}
               </dd>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] p-3">
-              <dt className="flex items-center gap-1.5 text-[var(--text-muted)] font-medium">
+            <div className="rounded-xl border border-(--border) p-3">
+              <dt className="flex items-center gap-1.5 text-(--text-muted) font-medium">
                 <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Total Balance</span>
               </dt>
-              <dd className="mt-1 text-base font-bold text-[var(--text-primary)]">
+              <dd className="mt-1 text-base font-bold text-(--text-primary)">
                 ৳{Number(customer.totalBalance ?? 0).toLocaleString("en-BD")}
               </dd>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] p-3">
-              <dt className="flex items-center gap-1.5 text-[var(--text-muted)] font-medium">
+            <div className="rounded-xl border border-(--border) p-3">
+              <dt className="flex items-center gap-1.5 text-(--text-muted) font-medium">
                 <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bank Accounts</span>
               </dt>
-              <dd className="mt-1 font-semibold text-[var(--text-primary)]">
+              <dd className="mt-1 font-semibold text-(--text-primary)">
                 {customer.accountsCount}{" "}
                 {customer.accountStatus ? `(${customer.accountStatus})` : ""}
               </dd>
             </div>
           </dl>
 
-          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <div className="flex items-center gap-2 text-xs text-(--text-muted)">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               Joined:{" "}
@@ -173,12 +173,12 @@ export default function StaffCustomerDetailsModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-(--border) px-6 py-4">
           <Button
             size="sm"
             variant="outline"
             onPress={onClose}
-            className="rounded-xl border-[var(--border)] font-semibold cursor-pointer"
+            className="rounded-xl border-(--border) font-semibold cursor-pointer"
           >
             Close
           </Button>

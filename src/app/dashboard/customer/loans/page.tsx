@@ -125,17 +125,17 @@ export default function CustomerLoansPage() {
             <AlertCircle className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               Unable to Retrieve Loan Facilities
             </h2>
-            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+            <p className="text-xs text-(--text-secondary) max-w-md mx-auto">
               We experienced an error connecting to the credit assessment engine. Please retry or contact customer support.
             </p>
           </div>
           <button
             type="button"
             onClick={() => refetchLoans()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Retry Query</span>
@@ -150,14 +150,14 @@ export default function CustomerLoansPage() {
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
               <div>
-                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                <h2 className="text-base font-bold text-(--text-primary)">
                   Financing Facilities &amp; Applications
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   Track real-time underwriting status, outstanding balances, and monthly installment obligations.
                 </p>
               </div>
-              <span className="text-xs text-[var(--text-muted)]">
+              <span className="text-xs text-(--text-muted)">
                 {loans.length} {loans.length === 1 ? "Record" : "Records"} Listed
               </span>
             </div>

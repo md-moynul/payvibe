@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} font-sans h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] font-sans transition-colors duration-150">
+      <body className="min-h-full flex flex-col bg-[var(--bg-app)] text-(--text-primary) font-sans transition-colors duration-150">
         <ReduxProvider>
           <ThemeProvider>
             <Navbar />

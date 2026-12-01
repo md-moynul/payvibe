@@ -37,14 +37,14 @@ export default function AdminHeader({
     .toUpperCase();
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-xs">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 shadow-xs">
       <div className="flex items-center gap-4">
-        <Avatar size="lg" className="h-12 w-12 rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] font-bold text-base shadow-xs shrink-0">
+        <Avatar size="lg" className="h-12 w-12 rounded-2xl bg-(--primary-soft) text-(--primary) font-bold text-base shadow-xs shrink-0">
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-(--text-primary)">
               Admin Overview
             </h1>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -52,10 +52,10 @@ export default function AdminHeader({
               Live Governance
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          <p className="text-xs sm:text-sm text-(--text-secondary)">
             Monitor platform performance and banking operations.
           </p>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)] pt-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-(--text-muted) pt-0.5">
             <Calendar className="h-3.5 w-3.5" />
             <span>{currentDate} (Dhaka Time)</span>
           </div>
@@ -68,11 +68,11 @@ export default function AdminHeader({
           size="sm"
           onPress={onRefresh}
           isDisabled={isLoading}
-          className="h-9 gap-1.5 rounded-xl border-[var(--border)] font-semibold text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+          className="h-9 gap-1.5 rounded-xl border-(--border) font-semibold text-xs text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary) cursor-pointer"
           aria-label="Refresh data"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${isLoading ? "animate-spin text-[var(--primary)]" : ""}`}
+            className={`h-3.5 w-3.5 ${isLoading ? "animate-spin text-(--primary)" : ""}`}
           />
           <span>Refresh</span>
         </Button>
@@ -81,9 +81,9 @@ export default function AdminHeader({
           variant="outline"
           size="sm"
           onPress={onOpenRegisterModal}
-          className="h-9 gap-1.5 rounded-xl border-[var(--border)] font-semibold text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+          className="h-9 gap-1.5 rounded-xl border-(--border) font-semibold text-xs text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary) cursor-pointer"
         >
-          <UserPlus className="h-3.5 w-3.5 text-[var(--primary)]" />
+          <UserPlus className="h-3.5 w-3.5 text-(--primary)" />
           <span>Register Customer</span>
         </Button>
 
@@ -91,7 +91,7 @@ export default function AdminHeader({
           variant="primary"
           size="sm"
           onPress={onOpenCreateAccountModal}
-          className="h-9 gap-1.5 rounded-xl font-semibold text-xs bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] shadow-xs cursor-pointer"
+          className="h-9 gap-1.5 rounded-xl font-semibold text-xs bg-(--primary) text-white hover:bg-(--primary-hover) shadow-xs cursor-pointer"
         >
           <PlusCircle className="h-3.5 w-3.5" />
           <span>Open Account</span>

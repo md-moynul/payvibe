@@ -17,7 +17,7 @@ export default function CustomerAccountOverviewCards({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {/* 1. Available Balance */}
-      <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
+      <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-linear-to-br from-card via-card to-blue-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
         <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-blue-500/10 blur-2xl transition-all duration-300 group-hover:bg-blue-500/20 pointer-events-none" />
         <CardContent className="relative space-y-3 p-0">
           <div className="flex items-center justify-between">
@@ -49,7 +49,7 @@ export default function CustomerAccountOverviewCards({
       </Card>
 
       {/* 2. Account Type & Status */}
-      <Card className="group relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-card via-card to-emerald-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-md">
+      <Card className="group relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-linear-to-br from-card via-card to-emerald-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-md">
         <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-emerald-500/10 blur-2xl transition-all duration-300 group-hover:bg-emerald-500/20 pointer-events-none" />
         <CardContent className="relative space-y-3 p-0">
           <div className="flex items-center justify-between">
@@ -96,7 +96,7 @@ export default function CustomerAccountOverviewCards({
       </Card>
 
       {/* 3. Transaction Limits */}
-      <Card className="group relative overflow-hidden rounded-2xl border border-sky-500/20 bg-gradient-to-br from-card via-card to-sky-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-md">
+      <Card className="group relative overflow-hidden rounded-2xl border border-sky-500/20 bg-linear-to-br from-card via-card to-sky-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-md">
         <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-sky-500/10 blur-2xl transition-all duration-300 group-hover:bg-sky-500/20 pointer-events-none" />
         <CardContent className="relative space-y-3 p-0">
           <div className="flex items-center justify-between">

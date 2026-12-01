@@ -136,18 +136,18 @@ export default function CustomerApplyLoanModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl border border-(--border) bg-(--surface) shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] p-5 shrink-0">
+        <div className="flex items-center justify-between border-b border-(--border) p-5 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary)">
               <Landmark className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[var(--text-primary)]">
+              <h2 className="text-base font-bold text-(--text-primary)">
                 Apply for Loan Facility
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-xs text-(--text-secondary)">
                 Fast institutional review with transparent monthly repayment terms
               </p>
             </div>
@@ -156,7 +156,7 @@ export default function CustomerApplyLoanModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-(--text-muted) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition cursor-pointer"
             aria-label="Close application modal"
           >
             <X className="h-4 w-4" />
@@ -175,13 +175,13 @@ export default function CustomerApplyLoanModal({
           {/* Loan Type & Tenure */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
                 Loan Category *
               </label>
               <select
                 value={loanType}
                 onChange={(e) => setLoanType(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+                className="h-10 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 text-xs font-medium text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
               >
                 {LOAN_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -192,13 +192,13 @@ export default function CustomerApplyLoanModal({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
                 Repayment Tenure *
               </label>
               <select
                 value={durationMonths}
                 onChange={(e) => setDurationMonths(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+                className="h-10 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 text-xs font-medium text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
               >
                 {TENURE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -212,7 +212,7 @@ export default function CustomerApplyLoanModal({
           {/* Requested Amount & Monthly Income */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
                 Requested Principal (৳) *
               </label>
               <input
@@ -223,12 +223,12 @@ export default function CustomerApplyLoanModal({
                 onChange={(e) => setRequestedAmount(e.target.value)}
                 placeholder="e.g. 100000"
                 required
-                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                className="h-10 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 text-xs font-medium text-(--text-primary) placeholder:text-(--text-muted) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
                 Monthly Net Income (৳) *
               </label>
               <input
@@ -239,20 +239,20 @@ export default function CustomerApplyLoanModal({
                 onChange={(e) => setMonthlyIncome(e.target.value)}
                 placeholder="e.g. 45000"
                 required
-                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                className="h-10 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 text-xs font-medium text-(--text-primary) placeholder:text-(--text-muted) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
               />
             </div>
           </div>
 
           {/* Employment Status */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
               Employment Status *
             </label>
             <select
               value={employmentStatus}
               onChange={(e) => setEmploymentStatus(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+              className="h-10 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 text-xs font-medium text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
             >
               {EMPLOYMENT_STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -264,7 +264,7 @@ export default function CustomerApplyLoanModal({
 
           {/* Purpose / Description */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-(--text-secondary) uppercase tracking-wider">
               Financing Purpose / Remarks (Optional)
             </label>
             <textarea
@@ -272,46 +272,46 @@ export default function CustomerApplyLoanModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="State the purpose of this loan facility (e.g. Home renovation, Working capital, Tuition fees)..."
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 p-3 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+              className="w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 p-3 text-xs font-medium text-(--text-primary) placeholder:text-(--text-muted) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
             />
           </div>
 
           {/* Live Loan Calculation Preview */}
           {loanBreakdown && (
-            <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--primary-soft)]/20 p-4 space-y-2 text-xs">
-              <div className="flex items-center gap-1.5 font-bold text-[var(--primary)]">
+            <div className="rounded-xl border border-(--primary)/30 bg-(--primary-soft)/20 p-4 space-y-2 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-(--primary)">
                 <Calculator className="h-4 w-4" />
                 <span>Estimated Financing Breakdown</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
-                <div className="rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]/60">
-                  <span className="text-[10px] text-[var(--text-muted)]">Annual Rate</span>
-                  <p className="font-bold text-[var(--text-primary)]">
+                <div className="rounded-lg bg-(--surface) p-2 border border-(--border)/60">
+                  <span className="text-[10px] text-(--text-muted)">Annual Rate</span>
+                  <p className="font-bold text-(--text-primary)">
                     {loanBreakdown.annualInterestRate}% p.a.
                   </p>
                 </div>
-                <div className="rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]/60">
-                  <span className="text-[10px] text-[var(--text-muted)]">Total Interest</span>
-                  <p className="font-bold text-[var(--text-primary)]">
+                <div className="rounded-lg bg-(--surface) p-2 border border-(--border)/60">
+                  <span className="text-[10px] text-(--text-muted)">Total Interest</span>
+                  <p className="font-bold text-(--text-primary)">
                     ৳{loanBreakdown.totalInterest.toLocaleString("en-BD")}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]/60">
-                  <span className="text-[10px] text-[var(--text-muted)]">Total Payable</span>
-                  <p className="font-bold text-[var(--text-primary)]">
+                <div className="rounded-lg bg-(--surface) p-2 border border-(--border)/60">
+                  <span className="text-[10px] text-(--text-muted)">Total Payable</span>
+                  <p className="font-bold text-(--text-primary)">
                     ৳{loanBreakdown.totalPayable.toLocaleString("en-BD")}
                   </p>
                 </div>
-                <div className="rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]/60">
-                  <span className="text-[10px] text-[var(--text-muted)]">Monthly EMI</span>
+                <div className="rounded-lg bg-(--surface) p-2 border border-(--border)/60">
+                  <span className="text-[10px] text-(--text-muted)">Monthly EMI</span>
                   <p className="font-bold text-purple-700 dark:text-purple-400">
                     ৳{loanBreakdown.monthlyInstallment.toLocaleString("en-BD")}
                   </p>
                 </div>
               </div>
 
-              <p className="text-[10px] text-[var(--text-muted)] pt-1 text-center">
+              <p className="text-[10px] text-(--text-muted) pt-1 text-center">
                 Final approval and rate terms subject to bank compliance &amp; credit review.
               </p>
             </div>
@@ -324,27 +324,27 @@ export default function CustomerApplyLoanModal({
               id="loan-terms"
               checked={acceptedTerms}
               onChange={(e) => setAcceptedTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded text-(--primary) focus:ring-(--primary)/40 cursor-pointer"
             />
-            <label htmlFor="loan-terms" className="text-xs text-[var(--text-secondary)] leading-relaxed cursor-pointer select-none">
+            <label htmlFor="loan-terms" className="text-xs text-(--text-secondary) leading-relaxed cursor-pointer select-none">
               I authorize PayVibe Banking to perform an automated credit assessment based on my declared monthly income and depository account history.
             </label>
           </div>
 
           {/* Actions */}
-          <div className="pt-3 border-t border-[var(--border)] flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-(--border) flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] transition cursor-pointer"
+              className="rounded-xl border border-(--border) bg-(--surface) px-4 py-2 text-xs font-semibold text-(--text-secondary) hover:bg-(--surface-secondary) transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] text-white px-5 py-2 text-xs font-semibold hover:bg-[var(--primary-hover)] transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white px-5 py-2 text-xs font-semibold hover:bg-(--primary-hover) transition cursor-pointer disabled:opacity-50"
             >
               {isLoading ? (
                 <>
