@@ -10,36 +10,29 @@ import {
   ArrowUpDown,
   Filter,
 } from "lucide-react";
+import type { TStaffSortBy, TStaffStatus } from "@/types/staff.type";
 
-const SORT_OPTIONS = [
+const SORT_OPTIONS: { label: string; value: TStaffSortBy }[] = [
   { label: "Newest Joined", value: "newest" },
   { label: "Oldest Joined", value: "oldest" },
   { label: "Name: A to Z", value: "name-asc" },
   { label: "Name: Z to A", value: "name-desc" },
 ];
 
-const STATUS_OPTIONS = [
+const STATUS_OPTIONS: { label: string; value: TStaffStatus | "all" }[] = [
   { label: "All Statuses", value: "all" },
   { label: "Active", value: "Active" },
   { label: "Suspended", value: "Suspended" },
   { label: "Inactive", value: "Inactive" },
 ];
 
-const ROLE_OPTIONS = [
-  { label: "All Roles", value: "all" },
-  { label: "Bank Staff", value: "bank-staff" },
-  { label: "Admin", value: "admin" },
-];
-
 interface IStaffFiltersProps {
   search: string;
   onSearchChange: (value: string) => void;
-  sortBy: string;
-  onSortChange: (value: string) => void;
-  statusFilter: string;
-  onStatusChange: (value: string) => void;
-  roleFilter: string;
-  onRoleChange: (value: string) => void;
+  sortBy: TStaffSortBy;
+  onSortChange: (value: TStaffSortBy) => void;
+  statusFilter: TStaffStatus | "all";
+  onStatusChange: (value: TStaffStatus | "all") => void;
   onReset: () => void;
   hasActiveFilters: boolean;
   filteredCount?: number;
@@ -52,8 +45,6 @@ export default function StaffFilters({
   onSortChange,
   statusFilter,
   onStatusChange,
-  roleFilter,
-  onRoleChange,
   onReset,
   hasActiveFilters,
   filteredCount,
@@ -62,10 +53,10 @@ export default function StaffFilters({
     <Card className="rounded-2xl border border-border bg-card p-2.5 sm:p-3 shadow-sm">
       <div className="flex flex-wrap items-center gap-2.5">
         {/* Filter Icon Anchor with Active Indicator */}
-        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-info/20 bg-info/10 text-info shrink-0">
           <Filter className="h-4 w-4" aria-hidden="true" />
           {hasActiveFilters && (
-            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-card animate-pulse" />
+            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-info ring-2 ring-card animate-pulse" />
           )}
         </div>
 
@@ -77,7 +68,7 @@ export default function StaffFilters({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search staff by name, work email, or phone..."
-            className="h-10 w-full rounded-xl border border-border/80 bg-background pl-9 pr-8 text-xs font-medium text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            className="h-10 w-full rounded-xl border border-border/80 bg-background pl-9 pr-8 text-xs font-medium text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-border focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {search && (
             <button
@@ -95,7 +86,7 @@ export default function StaffFilters({
         <div className="relative min-w-[140px] flex-1 sm:flex-initial sm:w-44">
           <select
             value={sortBy}
-            onChange={(e) => onSortChange(e.target.value)}
+            onChange={(e) => onSortChange(e.target.value as TStaffSortBy)}
             aria-label="Sort staff members"
             className="h-10 w-full appearance-none rounded-xl border border-border bg-background pl-8 pr-8 text-xs font-medium text-foreground outline-none transition hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
           >
@@ -113,28 +104,13 @@ export default function StaffFilters({
         <div className="relative min-w-[130px] flex-1 sm:flex-initial sm:w-36">
           <select
             value={statusFilter}
-            onChange={(e) => onStatusChange(e.target.value)}
+            onChange={(e) =>
+              onStatusChange(e.target.value as TStaffStatus | "all")
+            }
             aria-label="Filter by staff status"
             className="h-10 w-full appearance-none rounded-xl border border-border bg-background pl-3.5 pr-8 text-xs font-medium text-foreground outline-none transition hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
           >
             {STATUS_OPTIONS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-        </div>
-
-        {/* Role Filter */}
-        <div className="relative min-w-[130px] flex-1 sm:flex-initial sm:w-36">
-          <select
-            value={roleFilter}
-            onChange={(e) => onRoleChange(e.target.value)}
-            aria-label="Filter by access role"
-            className="h-10 w-full appearance-none rounded-xl border border-border bg-background pl-3.5 pr-8 text-xs font-medium text-foreground outline-none transition hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-          >
-            {ROLE_OPTIONS.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>

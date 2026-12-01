@@ -28,7 +28,7 @@ export default function StaffHeader({
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Staff Management
           </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
             <Shield className="h-3 w-3" />
             Role: bank-staff
           </span>

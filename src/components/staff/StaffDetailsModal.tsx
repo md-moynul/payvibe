@@ -54,7 +54,7 @@ export default function StaffDetailsModal({
                   {staff.name}
                 </h2>
                 {isActive && (
-                  <BadgeCheck className="h-4 w-4 text-emerald-500" />
+                  <BadgeCheck className="h-4 w-4 text-success" />
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -146,19 +146,19 @@ export default function StaffDetailsModal({
           </div>
           <ul className="grid grid-cols-1 gap-1 text-xs text-muted-foreground sm:grid-cols-2">
             <li className="flex items-center gap-1.5">
-              <UserCheck className="h-3 w-3 text-emerald-500" />
+              <UserCheck className="h-3 w-3 text-success" />
               <span>Customer KYC verification</span>
             </li>
             <li className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3 text-emerald-500" />
+              <ShieldCheck className="h-3 w-3 text-success" />
               <span>Account registration</span>
             </li>
             <li className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3 text-emerald-500" />
+              <ShieldCheck className="h-3 w-3 text-success" />
               <span>Ledger & balance inquiry</span>
             </li>
             <li className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3 text-emerald-500" />
+              <ShieldCheck className="h-3 w-3 text-success" />
               <span>Branch customer support</span>
             </li>
           </ul>

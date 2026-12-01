@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { toast } from "@heroui/react";
-import type { IStaff } from "@/types/staff.type";
+import { useState } from "react";
+import { Button, toast } from "@heroui/react";
+import type { IStaff, TStaffSortBy, TStaffStatus } from "@/types/staff.type";
 import StaffHeader from "./StaffHeader";
 import StaffStatsGrid from "./StaffStatsGrid";
 import StaffFilters from "./StaffFilters";
@@ -17,86 +17,105 @@ import { useAppSelector } from "@/redux/hook";
 import { selectUserRole } from "@/redux/features/auth";
 import { getRoleAccess } from "@/lib/role.helper";
 
+const PAGE_LIMIT = 10;
+
+function getPageNumbers(
+  current: number,
+  total: number,
+): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let i = start; i <= end; i += 1) pages.push(i);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
+
 export default function StaffView() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("newest");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [roleFilter, setRoleFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<TStaffSortBy>("newest");
+  const [statusFilter, setStatusFilter] = useState<TStaffStatus | "all">("all");
+  const [page, setPage] = useState(1);
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<IStaff | null>(null);
   const [viewingStaff, setViewingStaff] = useState<IStaff | null>(null);
+  const [staffToSuspend, setStaffToSuspend] = useState<IStaff | null>(null);
 
   const rawRole = useAppSelector(selectUserRole);
   const { canManageStaff } = getRoleAccess(rawRole);
 
-  const { data, isLoading, isError, refetch } = useGetStaffListQuery();
+  // Full list (legacy response) powers the metrics grid so totals stay accurate.
+  const { data: fullData, isLoading: isStatsLoading } = useGetStaffListQuery();
+
+  // Paginated, server-filtered list powers the table.
+  const { data: pagedData, isLoading, isError, refetch, isFetching } =
+    useGetStaffListQuery({
+      search: searchQuery,
+      status: statusFilter,
+      sortBy,
+      page,
+      limit: PAGE_LIMIT,
+    });
+
   const [updateStaff, { isLoading: isUpdatingStaff }] =
     useUpdateStaffMutation();
 
-  const staffList = useMemo(() => data?.data ?? [], [data?.data]);
+  const staffList = pagedData?.data ?? [];
+  const statsList = fullData?.data ?? [];
 
-  const filteredStaff = useMemo(() => {
-    const list = staffList.filter((staff) => {
-      // Status Filter
-      if (statusFilter !== "all" && staff.status !== statusFilter) {
-        return false;
-      }
+  // Safely resolve pagination metadata (fall back to the current page data).
+  const meta = pagedData && "meta" in pagedData ? pagedData.meta : undefined;
+  const total =
+    typeof meta?.total === "number" && meta.total >= 0
+      ? meta.total
+      : staffList.length;
+  const totalPages =
+    typeof meta?.totalPages === "number" && meta.totalPages >= 0
+      ? meta.totalPages
+      : Math.max(1, Math.ceil(total / PAGE_LIMIT));
+  const currentPage =
+    typeof meta?.page === "number" && meta.page >= 1 ? meta.page : page;
+  const effectiveLimit =
+    typeof meta?.limit === "number" && meta.limit > 0
+      ? meta.limit
+      : PAGE_LIMIT;
 
-      // Role Filter
-      if (roleFilter !== "all" && staff.role !== roleFilter) {
-        return false;
-      }
-
-      // Search Query Filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        const matchName = staff.name.toLowerCase().includes(q);
-        const matchEmail = staff.email.toLowerCase().includes(q);
-        const matchPhone = (staff.phone ?? "").toLowerCase().includes(q);
-        if (!matchName && !matchEmail && !matchPhone) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-
-    // Sorting
-    return list.sort((a, b) => {
-      if (sortBy === "newest") {
-        return (
-          new Date(b.createdAt || 0).getTime() -
-          new Date(a.createdAt || 0).getTime()
-        );
-      }
-      if (sortBy === "oldest") {
-        return (
-          new Date(a.createdAt || 0).getTime() -
-          new Date(b.createdAt || 0).getTime()
-        );
-      }
-      if (sortBy === "name-asc") {
-        return a.name.localeCompare(b.name);
-      }
-      if (sortBy === "name-desc") {
-        return b.name.localeCompare(a.name);
-      }
-      return 0;
-    });
-  }, [staffList, searchQuery, sortBy, statusFilter, roleFilter]);
+  const startItem = total === 0 ? 0 : (currentPage - 1) * effectiveLimit + 1;
+  const endItem = Math.min(currentPage * effectiveLimit, total);
+  const pageNumbers = getPageNumbers(currentPage, totalPages);
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
-    sortBy !== "newest" ||
     statusFilter !== "all" ||
-    roleFilter !== "all";
+    sortBy !== "newest" ||
+    page !== 1;
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+
+  const handleStatusChange = (value: TStaffStatus | "all") => {
+    setStatusFilter(value);
+    setPage(1);
+  };
+
+  const handleSortChange = (value: TStaffSortBy) => {
+    setSortBy(value);
+    setPage(1);
+  };
 
   const handleResetFilters = () => {
     setSearchQuery("");
-    setSortBy("newest");
     setStatusFilter("all");
-    setRoleFilter("all");
+    setSortBy("newest");
+    setPage(1);
   };
 
   const handleOpenCreateModal = () => {
@@ -114,14 +133,13 @@ export default function StaffView() {
   };
 
   const handleEditStaff = (staff: IStaff) => {
+    setViewingStaff(null);
     setEditingStaff(staff);
     setIsFormModalOpen(true);
   };
 
-  const handleToggleStaffStatus = async (staff: IStaff) => {
+  const performStatusUpdate = async (staff: IStaff, nextStatus: TStaffStatus) => {
     if (isUpdatingStaff) return;
-
-    const nextStatus = staff.status === "Active" ? "Suspended" : "Active";
 
     try {
       await updateStaff({
@@ -141,6 +159,29 @@ export default function StaffView() {
     }
   };
 
+  const handleToggleStaffStatus = (staff: IStaff) => {
+    if (isUpdatingStaff) return;
+
+    // Suspend is destructive -> require confirmation. Activate is direct.
+    if (staff.status === "Active") {
+      setStaffToSuspend(staff);
+      return;
+    }
+
+    void performStatusUpdate(staff, "Active");
+  };
+
+  const handleConfirmSuspend = async () => {
+    if (!staffToSuspend || isUpdatingStaff) return;
+    await performStatusUpdate(staffToSuspend, "Suspended");
+    setStaffToSuspend(null);
+  };
+
+  const handleCancelSuspend = () => {
+    if (isUpdatingStaff) return;
+    setStaffToSuspend(null);
+  };
+
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* 1. Page Header */}
@@ -152,31 +193,29 @@ export default function StaffView() {
       />
 
       {/* 2. Modern 4-Card Metrics Grid */}
-      <StaffStatsGrid staffList={staffList} isLoading={isLoading} />
+      <StaffStatsGrid staffList={statsList} isLoading={isStatsLoading} />
 
       {/* 3. Dedicated Compact Filter Bar */}
       <StaffFilters
         search={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={handleSearchChange}
         sortBy={sortBy}
-        onSortChange={setSortBy}
+        onSortChange={handleSortChange}
         statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-        roleFilter={roleFilter}
-        onRoleChange={setRoleFilter}
+        onStatusChange={handleStatusChange}
         onReset={handleResetFilters}
         hasActiveFilters={hasActiveFilters}
-        filteredCount={filteredStaff.length}
+        filteredCount={total}
       />
 
       {/* 4. Staff Data Table */}
       {isError ? (
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-6 text-center text-sm text-rose-600 dark:text-rose-400">
+        <div className="rounded-2xl border border-error/20 bg-error/10 p-6 text-center text-sm text-error">
           Failed to load bank staff. Please verify session permissions.
         </div>
       ) : (
         <StaffTable
-          staffList={filteredStaff}
+          staffList={staffList}
           isLoading={isLoading}
           onViewStaff={handleViewStaff}
           onEditStaff={handleEditStaff}
@@ -184,6 +223,61 @@ export default function StaffView() {
           isUpdatingStatus={isUpdatingStaff}
           onResetFilters={handleResetFilters}
         />
+      )}
+
+      {/* 5. Server-side Pagination Controls */}
+      {!isError && totalPages > 1 && (
+        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm sm:flex-row">
+          <p className="text-xs text-muted-foreground">
+            Showing{" "}
+            <span className="font-semibold text-foreground">
+              {startItem}–{endItem}
+            </span>{" "}
+            of <span className="font-semibold text-foreground">{total}</span>{" "}
+            staff
+          </p>
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              isDisabled={currentPage <= 1 || isFetching}
+              onPress={() => setPage((p) => Math.max(1, p - 1))}
+              className="h-8 px-2.5 text-xs font-medium"
+            >
+              Prev
+            </Button>
+            {pageNumbers.map((pn, idx) =>
+              typeof pn === "string" ? (
+                <span
+                  key={`ellipsis-${idx}`}
+                  className="px-1 text-xs text-muted-foreground"
+                >
+                  …
+                </span>
+              ) : (
+                <Button
+                  key={pn}
+                  size="sm"
+                  variant={pn === currentPage ? "primary" : "outline"}
+                  isDisabled={isFetching}
+                  onPress={() => setPage(pn)}
+                  className="h-8 min-w-8 px-2 text-xs font-medium"
+                >
+                  {pn}
+                </Button>
+              ),
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              isDisabled={currentPage >= totalPages || isFetching}
+              onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="h-8 px-2.5 text-xs font-medium"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
       )}
 
       {/* Modals */}
@@ -196,7 +290,51 @@ export default function StaffView() {
       <StaffDetailsModal
         staff={viewingStaff}
         onClose={() => setViewingStaff(null)}
+        onOpenEdit={canManageStaff ? handleEditStaff : undefined}
       />
+
+      {/* Suspend Confirmation Dialog */}
+      {staffToSuspend && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold text-foreground">
+                Suspend staff member?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Are you sure you want to suspend{" "}
+                <span className="font-semibold text-foreground">
+                  {staffToSuspend.name}
+                </span>
+                ? They will lose access to the staff dashboard until
+                reactivated.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onPress={handleCancelSuspend}
+                isDisabled={isUpdatingStaff}
+                className="font-medium"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onPress={handleConfirmSuspend}
+                isDisabled={isUpdatingStaff}
+                className="font-medium"
+              >
+                {isUpdatingStaff ? "Suspending..." : "Confirm Suspend"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

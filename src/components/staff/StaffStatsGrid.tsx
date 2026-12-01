@@ -27,14 +27,14 @@ export default function StaffStatsGrid({
       value: isLoading ? "—" : total.toString(),
       subtext: "Registered operator profiles",
       icon: Users,
-      badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      badgeClass: "bg-info/10 text-info",
     },
     {
       label: "Active Operators",
       value: isLoading ? "—" : active.toString(),
       subtext: "Full banking access active",
       icon: UserCheck,
-      badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      badgeClass: "bg-success/10 text-success",
     },
     {
       label: "Suspended / Inactive",
@@ -44,14 +44,14 @@ export default function StaffStatsGrid({
           ? "No restricted accounts"
           : `${suspended + inactive} account(s) restricted`,
       icon: UserX,
-      badgeClass: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+      badgeClass: "bg-error/10 text-error",
     },
     {
       label: "Security Governance",
       value: "Admin Only",
       subtext: "Strict RBAC governance",
       icon: ShieldCheck,
-      badgeClass: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
+      badgeClass: "bg-primary/10 text-primary",
     },
   ];
 

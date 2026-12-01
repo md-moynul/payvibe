@@ -55,7 +55,7 @@ export default function StaffTable({
   if (staffList.length === 0) {
     return (
       <Card className="rounded-2xl border border-border bg-card p-8 sm:p-10 text-center shadow-sm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-info/10 text-info">
           <Users className="h-6 w-6" />
         </div>
         <p className="mt-3 text-base font-semibold text-foreground">
@@ -205,8 +205,8 @@ export default function StaffTable({
                         isDisabled={isUpdatingStatus}
                         className={`h-8 gap-1 text-xs font-medium ${
                           isActive
-                            ? "text-amber-600 hover:text-amber-700 hover:bg-amber-500/10"
-                            : "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10"
+                            ? "text-warning hover:bg-warning/10"
+                            : "text-success hover:bg-success/10"
                         }`}
                         onPress={() => onToggleStaffStatus(staff)}
                       >
