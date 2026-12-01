@@ -7,7 +7,7 @@ import type {
   TAccountStatus,
   TAccountType,
 } from "@/types/account.type";
-import { checkRole, isStaffOrAdmin } from "@/lib/checkRole";
+import { checkAdminRole, isStaffOrAdmin } from "@/lib/checkRole";
 
 // TODO: Add audit log / activity tracking when account limits or Frozen status are updated
 
@@ -22,6 +22,14 @@ const ALLOWED_ACCOUNT_STATUSES: TAccountStatus[] = [
   "Frozen",
   "Inactive",
 ];
+
+function normalizeAccountStatus(value: unknown): TAccountStatus {
+  const status =
+    typeof value === "string" && value.trim() ? value.trim() : "Active";
+  return ALLOWED_ACCOUNT_STATUSES.includes(status as TAccountStatus)
+    ? (status as TAccountStatus)
+    : "Active";
+}
 
 function buildAccountFilter(rawId: string) {
   const filters: Record<string, unknown>[] = [
@@ -88,10 +96,18 @@ export async function GET(
         .trim()
         .toLowerCase();
 
-      const isOwner =
-        (userId && (docCustomerId === userId || docOwnerId === userId)) ||
-        (userEmail &&
-          (docOwnerEmail === userEmail || docCustomerEmail === userEmail));
+      const hasOwnerId = Boolean(docCustomerId || docOwnerId);
+      const idMatches =
+        Boolean(userId) &&
+        (docCustomerId === userId || docOwnerId === userId);
+      // Email only counts for legacy accounts with no owner id, never to
+      // grant access to an account owned by a different user id.
+      const emailMatches =
+        Boolean(userEmail) &&
+        !hasOwnerId &&
+        (docOwnerEmail === userEmail || docCustomerEmail === userEmail);
+
+      const isOwner = idMatches || emailMatches;
 
       if (!isOwner) {
         return NextResponse.json(
@@ -112,14 +128,20 @@ export async function GET(
       accountType: (accountDoc.accountType ??
         "Savings Account") as TAccountType,
       balance: Number(accountDoc.balance ?? 0),
-      status: (accountDoc.status ?? "Active") as TAccountStatus,
+      status: normalizeAccountStatus(accountDoc.status),
       currency: String(accountDoc.currency ?? "BDT"),
       ownerId: String(accountDoc.customerId ?? accountDoc.ownerId ?? ""),
       ownerName: String(accountDoc.ownerName ?? ""),
       dailyLimit: Number(accountDoc.dailyLimit ?? 50000),
       maxSingleTransaction: Number(accountDoc.maxSingleTransaction ?? 25000),
-      minBalance: Number(accountDoc.minBalance ?? 500),
+      minBalance: Number(accountDoc.minBalance ?? 0),
+      statusReason: accountDoc.statusReason
+        ? String(accountDoc.statusReason)
+        : undefined,
       createdAt: String(accountDoc.createdAt ?? ""),
+      updatedAt: accountDoc.updatedAt
+        ? String(accountDoc.updatedAt)
+        : undefined,
     };
 
     return NextResponse.json(
@@ -142,12 +164,25 @@ export async function GET(
   }
 }
 
+function parseFiniteNumber(value: unknown): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const roleCheck = await checkRole();
+    const roleCheck = await checkAdminRole(
+      "Forbidden: Only Admin can modify account limits or status.",
+    );
     if (!roleCheck.ok) return roleCheck.response;
 
     const { id } = await context.params;
@@ -160,7 +195,14 @@ export async function PATCH(
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Invalid request payload." },
+        { status: 400 },
+      );
+    }
+
     const db = await connectToDatabase();
 
     // Find account by account _id, customerId/ownerId, or customer email fallback
@@ -178,8 +220,58 @@ export async function PATCH(
     const updateFields: Record<string, unknown> = {
       updatedAt: new Date().toISOString(),
     };
+    const atomicFilter: Record<string, unknown> = { _id: existingAccount._id };
 
-    // 1. Handle Status update (e.g., Freeze)
+    const hasTransactionLimitUpdates =
+      body?.dailyLimit !== undefined ||
+      body?.maxSingleTransaction !== undefined;
+
+    if (hasTransactionLimitUpdates) {
+      const observedLimits: Record<string, unknown> = {
+        dailyLimit: existingAccount.dailyLimit,
+        maxSingleTransaction: existingAccount.maxSingleTransaction,
+      };
+
+      atomicFilter.$and = atomicFilter.$and ?? [];
+      for (const [field, observedValue] of Object.entries(observedLimits)) {
+        if (observedValue === undefined || observedValue === null) {
+          (atomicFilter.$and as Record<string, unknown>[]).push({
+            $or: [
+              { [field]: { $exists: false } },
+              { [field]: null },
+            ],
+          });
+        } else {
+          (atomicFilter.$and as Record<string, unknown>[]).push({
+            [field]: observedValue,
+          });
+        }
+      }
+    }
+    if (body?.minBalance !== undefined) {
+      const observedMinBalance = existingAccount.minBalance;
+      atomicFilter.$and = atomicFilter.$and ?? [];
+      if (observedMinBalance === undefined || observedMinBalance === null) {
+        (atomicFilter.$and as Record<string, unknown>[]).push({
+          $or: [
+            { minBalance: { $exists: false } },
+            { minBalance: null },
+          ],
+        });
+      } else {
+        (atomicFilter.$and as Record<string, unknown>[]).push({
+          minBalance: observedMinBalance,
+        });
+      }
+    }
+
+    const hasLimitOrTypeUpdates =
+      body?.accountType !== undefined ||
+      body?.minBalance !== undefined ||
+      body?.dailyLimit !== undefined ||
+      body?.maxSingleTransaction !== undefined;
+
+    // 1. Handle Status update (e.g., Freeze / Unfreeze)
     if (typeof body?.status === "string" && body.status.trim()) {
       const nextStatus = body.status.trim() as TAccountStatus;
       if (!ALLOWED_ACCOUNT_STATUSES.includes(nextStatus)) {
@@ -188,10 +280,57 @@ export async function PATCH(
           { status: 400 },
         );
       }
+
+      const expectedStatus =
+        typeof body?.expectedStatus === "string" && body.expectedStatus.trim()
+          ? (body.expectedStatus.trim() as TAccountStatus)
+          : undefined;
+      const existingStatus = normalizeAccountStatus(existingAccount.status);
+
+      if (expectedStatus && existingStatus !== expectedStatus) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Account status was modified concurrently. Please refresh and try again.",
+          },
+          { status: 409 },
+        );
+      }
+
+      if (!hasLimitOrTypeUpdates && existingStatus === nextStatus) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Account is already ${nextStatus}.`,
+          },
+          { status: 409 },
+        );
+      }
+
+      if (expectedStatus) {
+        if (expectedStatus === "Active") {
+          atomicFilter.$or = [
+            { status: "Active" },
+            { status: "Blocked" },
+            { status: /^\s*(?:Active|Blocked)\s*$/ },
+            { status: /^\s*$/ },
+            { status: { $exists: false } },
+            { status: null },
+          ];
+        } else {
+          atomicFilter.status = expectedStatus;
+        }
+      } else if (!hasLimitOrTypeUpdates) {
+        atomicFilter.status = { $ne: nextStatus };
+      }
+
       updateFields.status = nextStatus;
 
       if (typeof body?.reason === "string" && body.reason.trim()) {
-        updateFields.statusReason = body.reason.trim();
+        updateFields.statusReason = body.reason.trim().slice(0, 300);
+      } else if (nextStatus === "Active") {
+        updateFields.statusReason = "";
       }
     }
 
@@ -206,52 +345,84 @@ export async function PATCH(
       updateFields.accountType = body.accountType;
     }
 
-    const nextMinBalance =
-      body?.minBalance !== undefined
-        ? Number(body.minBalance)
-        : Number(existingAccount.minBalance ?? 0);
+    let nextMinBalance = Number(existingAccount.minBalance ?? 0);
+    if (body?.minBalance !== undefined) {
+      const parsed = parseFiniteNumber(body.minBalance);
+      if (parsed === null || parsed < 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Minimum balance must be a valid non-negative number.",
+          },
+          { status: 400 },
+        );
+      }
+      nextMinBalance = parsed;
+      updateFields.minBalance = parsed;
+    }
 
-    const nextDailyLimit =
-      body?.dailyLimit !== undefined
-        ? Number(body.dailyLimit)
-        : Number(existingAccount.dailyLimit ?? 50000);
+    let nextDailyLimit = Number(existingAccount.dailyLimit ?? 50000);
+    if (body?.dailyLimit !== undefined) {
+      const parsed = parseFiniteNumber(body.dailyLimit);
+      if (parsed === null || parsed <= 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Daily transfer limit must be greater than zero.",
+          },
+          { status: 400 },
+        );
+      }
+      nextDailyLimit = parsed;
+      updateFields.dailyLimit = parsed;
+    }
 
-    const nextMaxSingle =
-      body?.maxSingleTransaction !== undefined
-        ? Number(body.maxSingleTransaction)
-        : Number(existingAccount.maxSingleTransaction ?? 25000);
+    let nextMaxSingle = Number(existingAccount.maxSingleTransaction ?? 25000);
+    if (body?.maxSingleTransaction !== undefined) {
+      const parsed = parseFiniteNumber(body.maxSingleTransaction);
+      if (parsed === null || parsed <= 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Maximum single transaction limit must be greater than zero.",
+          },
+          { status: 400 },
+        );
+      }
+      nextMaxSingle = parsed;
+      updateFields.maxSingleTransaction = parsed;
+    }
 
-    if (
-      Number.isNaN(nextMinBalance) ||
-      nextMinBalance < 0 ||
-      Number.isNaN(nextDailyLimit) ||
-      nextDailyLimit <= 0 ||
-      Number.isNaN(nextMaxSingle) ||
-      nextMaxSingle <= 0
-    ) {
+    if (hasTransactionLimitUpdates && nextMaxSingle > nextDailyLimit) {
       return NextResponse.json(
-        { success: false, message: "Invalid limit or balance values." },
+        {
+          success: false,
+          message:
+            "Maximum single transaction limit cannot exceed daily transfer limit.",
+        },
         { status: 400 },
       );
     }
 
-    if (body?.minBalance !== undefined) {
-      updateFields.minBalance = nextMinBalance;
-    }
-    if (body?.dailyLimit !== undefined) {
-      updateFields.dailyLimit = nextDailyLimit;
-    }
-    if (body?.maxSingleTransaction !== undefined) {
-      updateFields.maxSingleTransaction = nextMaxSingle;
-    }
-
-    await db
-      .collection("accounts")
-      .updateOne({ _id: existingAccount._id }, { $set: updateFields });
-
     const updatedDoc = await db
       .collection("accounts")
-      .findOne({ _id: existingAccount._id });
+      .findOneAndUpdate(
+        atomicFilter,
+        { $set: updateFields },
+        { returnDocument: "after" },
+      );
+
+    if (!updatedDoc) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Concurrent account update detected. Please refresh and try again.",
+        },
+        { status: 409 },
+      );
+    }
 
     const updatedAccount: IAccount = {
       id: existingAccount._id.toString(),
@@ -261,9 +432,9 @@ export async function PATCH(
       accountType: (updatedDoc?.accountType ??
         existingAccount.accountType) as TAccountType,
       balance: Number(updatedDoc?.balance ?? existingAccount.balance ?? 0),
-      status: (updatedDoc?.status ??
-        existingAccount.status ??
-        "Active") as TAccountStatus,
+      status: normalizeAccountStatus(
+        updatedDoc?.status ?? existingAccount.status,
+      ),
       currency: String(
         updatedDoc?.currency ?? existingAccount.currency ?? "BDT",
       ),
@@ -281,9 +452,15 @@ export async function PATCH(
         updatedDoc?.maxSingleTransaction ?? nextMaxSingle,
       ),
       minBalance: Number(updatedDoc?.minBalance ?? nextMinBalance),
+      statusReason: updatedDoc?.statusReason
+        ? String(updatedDoc.statusReason)
+        : undefined,
       createdAt: String(
         updatedDoc?.createdAt ?? existingAccount.createdAt ?? "",
       ),
+      updatedAt: updatedDoc?.updatedAt
+        ? String(updatedDoc.updatedAt)
+        : undefined,
     };
 
     return NextResponse.json(

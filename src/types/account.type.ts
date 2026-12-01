@@ -21,7 +21,9 @@ export interface IAccount {
   dailyLimit?: number;
   maxSingleTransaction?: number;
   minBalance?: number;
+  statusReason?: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface IAccountState {
@@ -56,7 +58,8 @@ export interface IAccountsListResponse {
 }
 export interface IUpdateAccountStatusPayload {
   id: string;
-  status: "Active" | "Frozen" | "Closed";
+  status: "Active" | "Frozen" | "Inactive" | "Closed";
+  expectedStatus?: TAccountStatus;
   reason?: string;
 }
 

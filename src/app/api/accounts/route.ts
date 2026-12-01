@@ -70,9 +70,17 @@ export async function GET() {
       }
 
       if (userEmail) {
+        // Email is NOT proof of ownership. Only fall back to it for legacy
+        // accounts that carry no owner id at all, so an account owned by a
+        // different user id can never leak through a shared/duplicate email.
+        const noOwnerId = { $in: [null, ""] };
         ownerConditions.push(
-          { ownerEmail: userEmail },
-          { customerEmail: userEmail },
+          { ownerEmail: userEmail, customerId: noOwnerId, ownerId: noOwnerId },
+          {
+            customerEmail: userEmail,
+            customerId: noOwnerId,
+            ownerId: noOwnerId,
+          },
         );
       }
 
@@ -94,10 +102,13 @@ export async function GET() {
       currency: String(doc.currency ?? "BDT"),
       ownerId: String(doc.customerId ?? doc.ownerId ?? ""),
       ownerName: String(doc.ownerName ?? ""),
+      ownerEmail: String(doc.ownerEmail ?? doc.customerEmail ?? ""),
       dailyLimit: Number(doc.dailyLimit ?? 50000),
       maxSingleTransaction: Number(doc.maxSingleTransaction ?? 25000),
       minBalance: Number(doc.minBalance ?? 0),
+      statusReason: doc.statusReason ? String(doc.statusReason) : undefined,
       createdAt: String(doc.createdAt ?? ""),
+      updatedAt: doc.updatedAt ? String(doc.updatedAt) : undefined,
     }));
 
     return NextResponse.json(
