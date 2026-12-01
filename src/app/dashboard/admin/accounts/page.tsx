@@ -1,5 +1,5 @@
-import AccountView from "@/components/account/AccountView";
+import AdminAccountsOverview from "@/components/admin/accounts/AdminAccountsOverview";
 
-export default function AccountsPage() {
-  return <AccountView />;
+export default function AdminAccountsPage() {
+  return <AdminAccountsOverview />;
 }

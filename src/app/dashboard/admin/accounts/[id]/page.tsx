@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
+  Alert,
+  AlertContent,
+  AlertDescription,
+  AlertIndicator,
+  AlertTitle,
   Avatar,
   AvatarFallback,
   Button,
@@ -10,104 +16,164 @@ import {
   CardContent,
   Chip,
   Spinner,
-  Alert,
-  AlertIndicator,
-  AlertContent,
-  AlertTitle,
 } from "@heroui/react";
 import {
-  ArrowLeft,
-  Landmark,
-  Wallet,
-  ShieldCheck,
-  ArrowUpRight,
   ArrowDownLeft,
-  Pencil,
-  Snowflake,
-  Mail,
-  Phone,
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
   Calendar,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileText,
+  Landmark,
+  Receipt,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  Sliders,
+  Snowflake,
+  Wallet,
 } from "lucide-react";
-import type { IAccount } from "@/types/account.type";
+import type { IAccount, TAccountStatus } from "@/types/account.type";
+import type { ITransaction } from "@/types/transaction.type";
 import { useGetAccountByIdQuery } from "@/redux/features/account";
-import CreateAccountModal from "@/components/account/CreateAccountModal";
-import FreezeAccountModal from "@/components/account/FreezeAccountModal";
-import { IDummyTransaction } from "@/types/transaction.type";
+import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
+import AdminAccountLimitsModal from "@/components/admin/accounts/AdminAccountLimitsModal";
+import AdminFreezeGovernanceModal from "@/components/admin/accounts/AdminFreezeGovernanceModal";
+import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
 
-// TODO: Replace DUMMY_TRANSACTIONS with live transaction history query by account ID
-// TODO: Enforce Admin / Bank Staff session & role check before rendering sensitive account details
+function formatBdt(amount: number) {
+  return `৳${Number(amount || 0).toLocaleString("en-BD")}`;
+}
 
-const DUMMY_TRANSACTIONS: IDummyTransaction[] = [
-  {
-    id: "txn-901",
-    type: "Deposit",
-    amount: 1000,
-    status: "Completed",
-    date: "2026-11-24 10:30 AM",
-    reference: "TXN-20261124-01",
-    note: "Initial account opening deposit",
-  },
-  {
-    id: "txn-902",
-    type: "Transfer",
-    amount: 2500,
-    status: "Completed",
-    date: "2026-11-24 03:15 PM",
-    reference: "TXN-20261124-02",
-    note: "Internal fund transfer",
-  },
-  {
-    id: "txn-903",
-    type: "Withdrawal",
-    amount: 500,
-    status: "Completed",
-    date: "2026-11-25 09:45 AM",
-    reference: "TXN-20261124-03",
-    note: "ATM cash withdrawal",
-  },
-];
+function formatDate(dateStr?: string) {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatDateTime(dateStr?: string) {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getStatusColor(status: TAccountStatus | string) {
+  switch (status) {
+    case "Active":
+      return "success" as const;
+    case "Frozen":
+      return "warning" as const;
+    case "Inactive":
+    case "Blocked":
+      return "danger" as const;
+    default:
+      return "default" as const;
+  }
+}
+
+function getTxnStatusColor(status: string) {
+  switch (status) {
+    case "Completed":
+      return "success" as const;
+    case "Pending":
+      return "warning" as const;
+    case "Flagged":
+    case "Failed":
+    case "Reversed":
+      return "danger" as const;
+    default:
+      return "default" as const;
+  }
+}
 
 export default function AdminAccountDetailsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const routeId = params?.id ?? "";
 
-  const { data, isLoading, isError, refetch } = useGetAccountByIdQuery(
-    routeId,
-    {
+  const { data, isLoading, isFetching, isError, refetch } =
+    useGetAccountByIdQuery(routeId, {
       skip: !routeId,
+    });
+
+  const account: IAccount | undefined = data?.data;
+
+  const {
+    data: txnsData,
+    isLoading: txnsLoading,
+    isError: txnsError,
+    refetch: refetchTxns,
+  } = useGetTransactionsQuery(
+    {
+      search: account?.accountNumber || undefined,
+      page: 1,
+      limit: 10,
+    },
+    {
+      skip: !account?.accountNumber,
     },
   );
 
-  const account: IAccount | undefined = data?.data;
-  const [transactions] = useState<IDummyTransaction[]>(DUMMY_TRANSACTIONS);
+  const transactions = useMemo<ITransaction[]>(
+    () => txnsData?.data ?? [],
+    [txnsData],
+  );
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const recentSummary = useMemo(() => {
+    const totalCount = txnsData?.pagination?.total ?? transactions.length;
+    const completedCount = transactions.filter(
+      (t) => t.status === "Completed",
+    ).length;
+    const recentVolume = transactions.reduce(
+      (sum, t) => sum + Number(t.amount ?? 0),
+      0,
+    );
+    return { totalCount, completedCount, recentVolume };
+  }, [transactions, txnsData?.pagination?.total]);
+
+  const [copiedAcc, setCopiedAcc] = useState(false);
+  const [isLimitsOpen, setIsLimitsOpen] = useState(false);
   const [isFreezeOpen, setIsFreezeOpen] = useState(false);
+  const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(
+    null,
+  );
 
-  const handleEditClick = () => {
-    if (!account?.id) return;
-    setIsEditOpen(true);
+  const handleCopyAccountNumber = () => {
+    if (!account?.accountNumber) return;
+    navigator.clipboard.writeText(account.accountNumber);
+    setCopiedAcc(true);
+    setTimeout(() => setCopiedAcc(false), 1800);
   };
 
-  const handleFreezeClick = () => {
-    if (!account?.id) return;
-    setIsFreezeOpen(true);
-  };
-
-  const handleModalSuccess = async () => {
-    setIsEditOpen(false);
-    setIsFreezeOpen(false);
+  const handleGovernanceSuccess = async () => {
     await refetch();
+    if (account?.accountNumber) {
+      await refetchTxns();
+    }
   };
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-6xl p-4 sm:p-6">
-        <Card className="border border-border bg-card p-10 text-center flex flex-col items-center justify-center gap-3">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center flex flex-col items-center justify-center gap-3 shadow-sm">
           <Spinner size="md" color="accent" />
           <span className="text-sm text-muted-foreground">
-            Loading account details...
+            Loading account governance details...
           </span>
         </Card>
       </div>
@@ -123,17 +189,28 @@ export default function AdminAccountDetailsPage() {
             <AlertTitle>
               Failed to load account details or account not found.
             </AlertTitle>
+            <AlertDescription className="mt-1">
+              Verify the account identifier and your Admin authorization, then
+              retry.
+            </AlertDescription>
           </AlertContent>
         </Alert>
-        <div className="flex justify-center gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
             variant="outline"
             onPress={() => router.push("/dashboard/admin/accounts")}
+            className="gap-1.5 cursor-pointer"
           >
-            Back to Accounts
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Accounts</span>
           </Button>
-          <Button size="sm" variant="ghost" onPress={() => refetch()}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onPress={() => refetch()}
+            className="cursor-pointer"
+          >
             Retry
           </Button>
         </div>
@@ -142,48 +219,63 @@ export default function AdminAccountDetailsPage() {
   }
 
   const isFrozen = account.status === "Frozen";
+  const holderName = account.ownerName || account.customerName || "Customer";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start sm:items-center gap-3">
           <Button
             isIconOnly
             size="sm"
             variant="outline"
             aria-label="Back to accounts"
             onPress={() => router.push("/dashboard/admin/accounts")}
+            className="shrink-0 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Account Details
+                Account Governance Details
               </h1>
               <Chip
                 size="sm"
                 variant="soft"
-                color={
-                  account.status === "Active"
-                    ? "success"
-                    : account.status === "Frozen"
-                      ? "warning"
-                      : "default"
-                }
-                className="font-medium"
+                color={getStatusColor(account.status)}
+                className="font-semibold"
               >
                 {account.status}
               </Chip>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Account No:{" "}
-              <span className="font-mono font-medium text-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>Account No:</span>
+              <span className="font-mono font-bold text-foreground">
                 {account.accountNumber || "N/A"}
-              </span>{" "}
-              • Account ID: <span className="font-mono">{account.id}</span>
-            </p>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyAccountNumber}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+                aria-label="Copy account number"
+              >
+                {copiedAcc ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600" />
+                    <span className="text-emerald-600">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+              <span>•</span>
+              <span>Opened {formatDate(account.createdAt)}</span>
+            </div>
           </div>
         </div>
 
@@ -191,216 +283,432 @@ export default function AdminAccountDetailsPage() {
           <Button
             size="sm"
             variant="outline"
-            onPress={handleEditClick}
-            className="gap-1.5 font-medium"
+            onPress={() => handleGovernanceSuccess()}
+            isDisabled={isFetching}
+            className="gap-1.5 font-medium cursor-pointer"
           >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>Edit</span>
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`}
+            />
+            <span>Refresh</span>
           </Button>
 
           <Button
             size="sm"
-            variant="ghost"
-            isDisabled={isFrozen}
-            onPress={handleFreezeClick}
-            className="gap-1.5 font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
+            variant="outline"
+            onPress={() => setIsLimitsOpen(true)}
+            className="gap-1.5 font-semibold text-blue-600 dark:text-blue-400 cursor-pointer"
           >
-            <Snowflake className="h-3.5 w-3.5" />
-            <span>{isFrozen ? "Frozen" : "Freeze"}</span>
+            <Sliders className="h-3.5 w-3.5" />
+            <span>Adjust Limits</span>
+          </Button>
+
+          <Button
+            size="sm"
+            variant={isFrozen ? "primary" : "danger-soft"}
+            onPress={() => setIsFreezeOpen(true)}
+            className="gap-1.5 font-semibold cursor-pointer"
+          >
+            {isFrozen ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Unfreeze Account</span>
+              </>
+            ) : (
+              <>
+                <Snowflake className="h-3.5 w-3.5" />
+                <span>Freeze Account</span>
+              </>
+            )}
           </Button>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-start justify-between gap-3 p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Current Balance
-              </p>
-              <p className="mt-2 text-2xl font-bold text-foreground">
-                ৳{(account.balance ?? 0).toLocaleString("en-BD")}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Min balance required: ৳
-                {(account.minBalance ?? 0).toLocaleString("en-BD")}
-              </p>
-            </div>
-            <div className="rounded-xl bg-blue-500/10 p-2.5 text-blue-600 dark:text-blue-400">
+      {/* Frozen Account Governance Banner */}
+      {isFrozen && (
+        <Alert status="warning">
+          <AlertIndicator />
+          <AlertContent>
+            <AlertTitle>Account Currently Frozen</AlertTitle>
+            <AlertDescription className="mt-0.5">
+              Deposits, withdrawals, and fund transfers are blocked for this
+              account.
+              {account.statusReason
+                ? ` Governance note: "${account.statusReason}"`
+                : ""}
+            </AlertDescription>
+          </AlertContent>
+        </Alert>
+      )}
+
+      {/* Financial Overview KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+          <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <Wallet className="h-5 w-5" />
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-start justify-between gap-3 p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Account Type
-              </p>
-              <p className="mt-2 text-lg font-bold text-foreground">
-                {account.accountType}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Currency: {account.currency}
-              </p>
-            </div>
-            <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-600 dark:text-emerald-400">
-              <Landmark className="h-5 w-5" />
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground">
+                Current Balance
+              </span>
+              <span className="block text-xl font-bold text-foreground tabular-nums truncate">
+                {formatBdt(account.balance)}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                Available liquidity ({account.currency || "BDT"})
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border border-border bg-card p-5 shadow-sm">
-          <CardContent className="flex items-start justify-between gap-3 p-0">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Transaction Limits
-              </p>
-              <p className="mt-2 text-lg font-bold text-foreground">
-                ৳{(account.dailyLimit ?? 0).toLocaleString("en-BD")} / day
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Max single: ৳
-                {(account.maxSingleTransaction ?? 0).toLocaleString("en-BD")}
-              </p>
-            </div>
-            <div className="rounded-xl bg-sky-500/10 p-2.5 text-sky-600 dark:text-sky-400">
+        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+          <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#635BFF]/10 text-[#635BFF] dark:text-[#8B85FF]">
               <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground">
+                Daily Transfer Limit
+              </span>
+              <span className="block text-xl font-bold text-foreground tabular-nums truncate">
+                {formatBdt(account.dailyLimit ?? 50000)}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                Max daily outflow cap
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+          <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <ArrowLeftRight className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground">
+                Max Single Transaction
+              </span>
+              <span className="block text-xl font-bold text-foreground tabular-nums truncate">
+                {formatBdt(account.maxSingleTransaction ?? 25000)}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                Per-transfer ceiling
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+          <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground">
+                Minimum Balance
+              </span>
+              <span className="block text-xl font-bold text-foreground tabular-nums truncate">
+                {formatBdt(account.minBalance ?? 0)}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                Required reserve floor
+              </span>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Account Holder Info */}
-      <Card className="border border-border bg-card p-5 shadow-sm">
-        <h2 className="mb-4 text-base font-semibold text-foreground">
-          Account Holder Information
-        </h2>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Avatar size="md" variant="soft" color="accent">
-              <AvatarFallback className="text-sm font-bold">
-                {(account.ownerName || "AC")
-                  .split(" ")
-                  .map((p) => p[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="font-semibold text-foreground">
-                {account.ownerName || "Account Holder"}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                {/* TODO: Bind real email/phone from account or customer response when available */}
-                <span className="inline-flex items-center gap-1">
-                  <Mail className="h-3.5 w-3.5" />
-                  Customer ID: {account.ownerId || "N/A"}
+      {/* Main Content Grid: Account Info + Recent Transaction Summary */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Account Information Card */}
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm lg:col-span-2">
+          <CardContent className="space-y-4 p-0">
+            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Landmark className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">
+                    Account Information
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Core ledger metadata and ownership summary
+                  </p>
+                </div>
+              </div>
+              <Chip
+                size="sm"
+                variant="soft"
+                color={getStatusColor(account.status)}
+                className="font-semibold"
+              >
+                {account.status}
+              </Chip>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Customer Name
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <Phone className="h-3.5 w-3.5" />
-                  Currency: {account.currency}
+                <div className="mt-1.5 flex items-center gap-2.5">
+                  <Avatar size="sm" variant="soft" color="accent">
+                    <AvatarFallback className="text-xs font-bold">
+                      {holderName.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm font-semibold text-foreground">
+                    {holderName}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Account Number
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  Opened{" "}
-                  {account.createdAt ? account.createdAt.slice(0, 10) : "N/A"}
+                <p className="mt-1.5 font-mono text-sm font-bold text-foreground">
+                  {account.accountNumber}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Account Type
                 </span>
+                <p className="mt-1.5 text-sm font-semibold text-foreground">
+                  {account.accountType}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-border/60 bg-muted/15 p-3.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Creation Date
+                </span>
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span>{formatDateTime(account.createdAt)}</span>
+                </p>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Recent Transaction Summary Card */}
+        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+          <CardContent className="flex h-full flex-col justify-between space-y-4 p-0">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">
+                    Recent Activity Summary
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Latest 10 ledger records
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/15 px-3.5 py-2.5">
+                  <span className="text-muted-foreground">
+                    Matched Ledger Entries
+                  </span>
+                  <span className="font-bold text-foreground tabular-nums">
+                    {recentSummary.totalCount}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/15 px-3.5 py-2.5">
+                  <span className="text-muted-foreground">
+                    Completed (Recent)
+                  </span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    {recentSummary.completedCount}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/15 px-3.5 py-2.5">
+                  <span className="text-muted-foreground">
+                    Recent Gross Volume
+                  </span>
+                  <span className="font-bold text-foreground tabular-nums">
+                    {formatBdt(recentSummary.recentVolume)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <Link
+              href={`/dashboard/admin/transactions?search=${encodeURIComponent(account.accountNumber)}`}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-muted/20 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/10 transition"
+            >
+              <span>Inspect Full Ledger</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Account Activity Table */}
+      <Card className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+        <div className="flex flex-col gap-2 border-b border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-foreground">
+              Account Activity
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Recent transactions linked to {account.accountNumber}
+            </p>
           </div>
-
-          {/* TODO: Link to customer profile page if needed */}
-          <div className="text-xs text-muted-foreground">
-            Customer ID:{" "}
-            <span className="font-mono">{account.ownerId || "N/A"}</span>
-          </div>
-        </div>
-      </Card>
-
-      {/* Recent Transactions (Dummy) */}
-      <Card className="overflow-hidden border border-border bg-card shadow-sm">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold text-foreground">
-            Recent Transactions (Sample Data)
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {/* TODO: Replace sample rows with real transaction history API for this account */}
-            Showing dummy transactions for layout preview.
-          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() => refetchTxns()}
+            isDisabled={txnsLoading}
+            className="gap-1.5 text-xs font-medium self-start sm:self-auto cursor-pointer"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${txnsLoading ? "animate-spin" : ""}`}
+            />
+            <span>Refresh Activity</span>
+          </Button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
-                <th className="px-5 py-3.5 text-white">Type</th>
-                <th className="px-5 py-3.5 text-white">Reference</th>
-                <th className="px-5 py-3.5 text-white">Note</th>
-                <th className="px-5 py-3.5 text-white">Date</th>
-                <th className="px-5 py-3.5 text-white">Status</th>
-                <th className="px-5 py-3.5 text-right text-white">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {transactions.map((txn) => {
-                const isCredit = txn.type === "Deposit";
-                return (
-                  <tr key={txn.id} className="transition hover:bg-muted/30">
-                    <td className="px-5 py-3.5 font-medium text-foreground">
-                      <span className="inline-flex items-center gap-1.5">
-                        {isCredit ? (
-                          <ArrowDownLeft className="h-4 w-4 text-emerald-600" />
-                        ) : (
-                          <ArrowUpRight className="h-4 w-4 text-amber-600" />
-                        )}
-                        {txn.type}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-muted-foreground">
-                      {txn.reference}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-muted-foreground">
-                      {txn.note}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-muted-foreground">
-                      {txn.date}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Chip size="sm" variant="soft" color="success">
-                        {txn.status}
-                      </Chip>
-                    </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-foreground">
-                      {isCredit ? "+" : "-"}৳
-                      {txn.amount.toLocaleString("en-BD")}
-                    </td>
+        <CardContent className="p-0">
+          {txnsLoading ? (
+            <div className="flex flex-col items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
+              <Spinner size="md" color="accent" />
+              <span>Loading account transactions...</span>
+            </div>
+          ) : txnsError ? (
+            <div className="p-6">
+              <Alert status="danger">
+                <AlertIndicator />
+                <AlertContent>
+                  <AlertTitle>Failed to load account activity</AlertTitle>
+                  <AlertDescription className="mt-1">
+                    Could not retrieve recent transactions for this account.
+                  </AlertDescription>
+                </AlertContent>
+              </Alert>
+            </div>
+          ) : transactions.length === 0 ? (
+            <div className="p-10 text-center text-sm text-muted-foreground">
+              No transactions recorded for this account yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="bg-[#635BFF] text-white text-[11px] font-semibold uppercase tracking-wider">
+                  <tr>
+                    <th className="px-4 py-3 text-white whitespace-nowrap">
+                      Transaction ID
+                    </th>
+                    <th className="px-4 py-3 text-white whitespace-nowrap">
+                      Type
+                    </th>
+                    <th className="px-4 py-3 text-right text-white whitespace-nowrap">
+                      Amount
+                    </th>
+                    <th className="px-4 py-3 text-center text-white whitespace-nowrap">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-white whitespace-nowrap">
+                      Date
+                    </th>
+                    <th className="px-4 py-3 text-right text-white whitespace-nowrap">
+                      Receipt
+                    </th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {transactions.map((txn) => {
+                    const isCredit =
+                      txn.type === "Deposit" ||
+                      txn.type === "Opening Balance" ||
+                      txn.type === "Loan Disbursement" ||
+                      txn.receiverAccount === account.accountNumber;
+
+                    return (
+                      <tr
+                        key={txn.id}
+                        className="transition-colors hover:bg-muted/25"
+                      >
+                        <td className="px-4 py-3 whitespace-nowrap font-mono text-xs font-semibold text-foreground">
+                          {txn.transactionId}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                            {isCredit ? (
+                              <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                            ) : (
+                              <ArrowUpRight className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                            )}
+                            <span>{txn.type}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap font-bold text-foreground tabular-nums">
+                          {formatBdt(txn.amount)}
+                        </td>
+                        <td className="px-4 py-3 text-center whitespace-nowrap">
+                          <Chip
+                            size="sm"
+                            variant="soft"
+                            color={getTxnStatusColor(txn.status)}
+                            className="font-semibold text-[11px]"
+                          >
+                            {txn.status}
+                          </Chip>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
+                          {formatDateTime(txn.createdAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onPress={() => setSelectedReceipt(txn)}
+                            className="h-7 gap-1 px-2.5 text-xs font-medium text-primary hover:bg-primary/10 cursor-pointer"
+                          >
+                            <Receipt className="h-3.5 w-3.5" />
+                            <span>Receipt</span>
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
       </Card>
 
-      {/* TODO: Ensure FreezeAccountModal & CreateAccountModal props stay aligned across admin pages */}
-      <CreateAccountModal
-        isOpen={isEditOpen}
-        mode="edit"
-        editAccount={account}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={handleModalSuccess}
+      {/* Admin Limit Adjustment Modal */}
+      <AdminAccountLimitsModal
+        isOpen={isLimitsOpen}
+        account={account}
+        onClose={() => setIsLimitsOpen(false)}
+        onSuccess={handleGovernanceSuccess}
       />
 
-      <FreezeAccountModal
+      {/* Admin Freeze / Unfreeze Governance Modal */}
+      <AdminFreezeGovernanceModal
         isOpen={isFreezeOpen}
-        customerName={account.ownerName}
-        accountId={account.id}
+        account={account}
         onClose={() => setIsFreezeOpen(false)}
-        onAccountFrozen={handleModalSuccess}
+        onSuccess={handleGovernanceSuccess}
+      />
+
+      {/* Transaction Receipt Modal */}
+      <TransactionReceiptModal
+        transaction={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
       />
     </div>
   );
