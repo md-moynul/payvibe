@@ -93,49 +93,58 @@ export default function DepositsWithdrawalsChoicePage() {
 
       {/* Metrics Highlights */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <CardContent className="flex items-center gap-3.5 p-0">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <Card className="h-full rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-emerald-500/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <ArrowDownLeft className="h-5 w-5" />
             </div>
-            <div>
-              <span className="block text-xs font-medium text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
                 Total Approved Deposits
               </span>
-              <span className="text-xl font-bold text-foreground tracking-tight">
+              <span className="block wrap-break-word text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums">
                 ৳{stats.depositTotal.toLocaleString("en-BD")}
               </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Credited to your accounts
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <CardContent className="flex items-center gap-3.5 p-0">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+        <Card className="h-full rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-amber-500/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <ArrowUpRight className="h-5 w-5" />
             </div>
-            <div>
-              <span className="block text-xs font-medium text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
                 Total Approved Withdrawals
               </span>
-              <span className="text-xl font-bold text-foreground tracking-tight">
+              <span className="block wrap-break-word text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums">
                 ৳{stats.withdrawalTotal.toLocaleString("en-BD")}
+              </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Disbursed cash outflows
               </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <CardContent className="flex items-center gap-3.5 p-0">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Card className="h-full rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+          <CardContent className="flex flex-row items-center gap-3.5 p-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Clock className="h-5 w-5" />
             </div>
-            <div>
-              <span className="block text-xs font-medium text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-muted-foreground truncate">
                 Pending Verification
               </span>
-              <span className="text-xl font-bold text-foreground tracking-tight">
+              <span className="block text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums truncate">
                 {stats.pendingCount} {stats.pendingCount === 1 ? "Request" : "Requests"}
+              </span>
+              <span className="block text-[11px] text-muted-foreground/80 truncate">
+                Awaiting staff approval
               </span>
             </div>
           </CardContent>

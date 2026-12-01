@@ -34,7 +34,7 @@ interface ITransferFormProps {
   onDescriptionChange: (value: string) => void;
   errorMessage: string | null;
   isTransferring: boolean;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: () => void;
   onCancel: () => void;
 }
 
@@ -101,11 +101,9 @@ export default function TransferForm({
     setIsReviewStep(true);
   };
 
-  const handleFinalSubmit = (e?: React.FormEvent | unknown) => {
-    if (e && typeof (e as { preventDefault?: () => void }).preventDefault === "function") {
-      (e as { preventDefault: () => void }).preventDefault();
-    }
-    onSubmit(e as React.FormEvent);
+  const handleFinalSubmit = () => {
+    if (isTransferring) return;
+    onSubmit();
   };
 
   const activeError = errorMessage || validationError;

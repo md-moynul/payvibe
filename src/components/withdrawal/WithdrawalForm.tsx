@@ -38,7 +38,7 @@ interface IWithdrawalFormProps {
   onDescriptionChange: (value: string) => void;
   errorMessage: string | null;
   isSubmitting: boolean;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: () => void;
   onCancel: () => void;
 }
 
@@ -118,13 +118,10 @@ export default function WithdrawalForm({
     setIsReviewStep(true);
   };
 
-  const handleFinalSubmit = (e?: React.FormEvent | unknown) => {
+  const handleFinalSubmit = () => {
     if (isSubmitting) return;
-    if (e && typeof (e as { preventDefault?: () => void }).preventDefault === "function") {
-      (e as { preventDefault: () => void }).preventDefault();
-    }
     setIsReviewStep(false);
-    onSubmit(e as React.FormEvent);
+    onSubmit();
   };
 
   const activeError = errorMessage || validationError;

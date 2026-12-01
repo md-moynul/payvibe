@@ -25,7 +25,13 @@ export async function GET() {
 
       const orConditions: Record<string, unknown>[] = [];
       if (userId) orConditions.push({ customerId: userId });
-      if (userEmail) orConditions.push({ customerEmail: userEmail });
+      // Email is not ownership: only match requests with no customer id.
+      if (userEmail) {
+        orConditions.push({
+          customerEmail: userEmail,
+          customerId: { $in: [null, ""] },
+        });
+      }
       if (orConditions.length > 0) filter.$or = orConditions;
     }
 
@@ -92,7 +98,15 @@ export async function POST(req: NextRequest) {
 
     const ownerFilters: Record<string, unknown>[] = [];
     if (userId) ownerFilters.push({ customerId: userId }, { ownerId: userId });
-    if (userEmail) ownerFilters.push({ ownerEmail: userEmail });
+    if (userEmail) {
+      // Email is not ownership: only fall back for accounts with no owner id.
+      const noOwnerId = { $in: [null, ""] };
+      ownerFilters.push({
+        ownerEmail: userEmail,
+        customerId: noOwnerId,
+        ownerId: noOwnerId,
+      });
+    }
 
     const accountFilter: Record<string, unknown> = { $or: ownerFilters };
     if (rawAccountId && ObjectId.isValid(rawAccountId)) {

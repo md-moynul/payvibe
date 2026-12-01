@@ -35,12 +35,24 @@ export async function GET() {
         .trim()
         .toLowerCase();
 
-      if (userId && userEmail) {
-        filter.$or = [{ customerId: userId }, { customerEmail: userEmail }];
-      } else if (userId) {
-        filter.customerId = userId;
-      } else if (userEmail) {
-        filter.customerEmail = userEmail;
+      const ownerConditions: Record<string, unknown>[] = [];
+      if (userId) {
+        ownerConditions.push({ customerId: userId });
+      }
+      // Email is not ownership: only match loans with no customer id, so a
+      // loan owned by a different user id never leaks via a shared email.
+      if (userEmail) {
+        ownerConditions.push({
+          customerEmail: userEmail,
+          customerId: { $in: [null, ""] },
+        });
+      }
+
+      if (ownerConditions.length > 0) {
+        filter.$or = ownerConditions;
+      } else {
+        // Fail closed: no authenticated id/email -> no loans.
+        filter._id = null;
       }
     }
 

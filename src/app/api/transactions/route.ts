@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { isStaffOrAdmin } from "@/lib/checkRole";
@@ -39,9 +40,22 @@ export async function GET(req: NextRequest) {
       const ownAccountFilters: Record<string, unknown>[] = [];
       if (userId) {
         ownAccountFilters.push({ customerId: userId }, { ownerId: userId });
+        if (ObjectId.isValid(userId)) {
+          const userObjId = new ObjectId(userId);
+          ownAccountFilters.push(
+            { customerId: userObjId },
+            { ownerId: userObjId },
+          );
+        }
       }
       if (userEmail) {
-        ownAccountFilters.push({ ownerEmail: userEmail });
+        // Email is not ownership: only match accounts with no owner id.
+        const noOwnerId = { $in: [null, ""] };
+        ownAccountFilters.push({
+          ownerEmail: userEmail,
+          customerId: noOwnerId,
+          ownerId: noOwnerId,
+        });
       }
 
       const userAccounts =
@@ -58,7 +72,14 @@ export async function GET(req: NextRequest) {
 
       const customerConditions: Record<string, unknown>[] = [];
       if (userId) customerConditions.push({ customerId: userId });
-      if (userEmail) customerConditions.push({ customerEmail: userEmail });
+      // Email is not ownership: only match transactions that carry no
+      // customer id, so another user's transactions never leak via email.
+      if (userEmail) {
+        customerConditions.push({
+          customerEmail: userEmail,
+          customerId: { $in: [null, ""] },
+        });
+      }
       if (accountNumbers.length > 0) {
         customerConditions.push(
           { senderAccount: { $in: accountNumbers } },

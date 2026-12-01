@@ -149,9 +149,15 @@ export async function POST(
       .trim()
       .toLowerCase();
 
+    // Ownership is by authenticated user id. Email only applies to legacy
+    // loans that carry no customer id, never to a loan owned by another user.
+    const hasLoanOwnerId = Boolean(loanCustomerId);
     const isOwner =
-      (userId && loanCustomerId && userId === loanCustomerId) ||
-      (userEmail && loanCustomerEmail && userEmail === loanCustomerEmail);
+      (Boolean(userId) && hasLoanOwnerId && userId === loanCustomerId) ||
+      (Boolean(userEmail) &&
+        !hasLoanOwnerId &&
+        Boolean(loanCustomerEmail) &&
+        userEmail === loanCustomerEmail);
 
     if (!isOwner) {
       return NextResponse.json(

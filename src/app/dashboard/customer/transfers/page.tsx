@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import { ShieldAlert } from "lucide-react";
@@ -62,8 +62,7 @@ export default function CustomerTransfersPage() {
     [accounts, activeAccountId],
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setErrorMessage(null);
 
     const numericAmount = Number(amount);

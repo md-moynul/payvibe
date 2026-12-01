@@ -137,7 +137,14 @@ export async function POST(req: NextRequest) {
       ownerConditions.push({ customerId: userId }, { ownerId: userId });
     }
     if (userEmail) {
-      ownerConditions.push({ ownerEmail: userEmail });
+      // Email is not ownership: only fall back for accounts with no owner id,
+      // so a customer can never debit an account owned by a different user id.
+      const noOwnerId = { $in: [null, ""] };
+      ownerConditions.push({
+        ownerEmail: userEmail,
+        customerId: noOwnerId,
+        ownerId: noOwnerId,
+      });
     }
 
     if (ownerConditions.length === 0) {
