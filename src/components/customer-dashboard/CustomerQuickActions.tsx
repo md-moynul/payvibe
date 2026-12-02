@@ -9,7 +9,13 @@ import {
   Landmark,
   ArrowRight,
   ReceiptText,
+  Lock,
 } from "lucide-react";
+
+interface ICustomerQuickActionsProps {
+  isRestricted?: boolean;
+  restrictionLabel?: string;
+}
 
 interface IQuickAction {
   title: string;
@@ -55,7 +61,10 @@ const QUICK_ACTIONS: IQuickAction[] = [
   },
 ];
 
-export default function CustomerQuickActions() {
+export default function CustomerQuickActions({
+  isRestricted = false,
+  restrictionLabel = "Restricted",
+}: ICustomerQuickActionsProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -79,6 +88,44 @@ export default function CustomerQuickActions() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {QUICK_ACTIONS.map((action) => {
           const Icon = action.icon;
+          if (isRestricted) {
+            return (
+              <div
+                key={action.title}
+                aria-disabled="true"
+                className="relative flex flex-col justify-between rounded-2xl border border-(--border) bg-(--surface-secondary)/70 p-4 opacity-70 cursor-not-allowed select-none"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${action.accentColor}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-amber-600 dark:text-amber-400">
+                      <Lock className="h-3 w-3" />
+                      <span>{restrictionLabel}</span>
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-bold text-(--text-primary)">
+                      {action.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-(--text-secondary) line-clamp-2 leading-relaxed">
+                      {action.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-(--border) flex items-center justify-between text-xs font-semibold text-(--text-muted)">
+                  <span>Unavailable while restricted</span>
+                  <Lock className="h-3.5 w-3.5" />
+                </div>
+              </div>
+            );
+          }
+
           return (
             <Link
               key={action.title}

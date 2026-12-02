@@ -5,11 +5,13 @@ import Link from "next/link";
 import { Chip } from "@heroui/react";
 import { CreditCard, ExternalLink, ShieldAlert } from "lucide-react";
 import CustomerDashboardHeader from "@/components/customer-dashboard/CustomerDashboardHeader";
+import CustomerAccessStatusCard from "@/components/customer-dashboard/CustomerAccessStatusCard";
 import CustomerDashboardStats from "@/components/customer-dashboard/CustomerDashboardStats";
 import CustomerQuickActions from "@/components/customer-dashboard/CustomerQuickActions";
 import CustomerAccountSwitcher from "@/components/account/CustomerAccountSwitcher";
 import CustomerRecentActivity from "@/components/customer-dashboard/CustomerRecentActivity";
 import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
+import { useGetMyProfileQuery } from "@/redux/features/customer/customer.api";
 import { useGetAccountsQuery } from "@/redux/features/account/account.api";
 import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
 import { useGetLoansQuery } from "@/redux/features/loan/loan.api";
@@ -21,6 +23,11 @@ export default function CustomerDashboardPage() {
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(null);
 
+  const {
+    data: profileData,
+    isLoading: profileLoading,
+    isError: profileError,
+  } = useGetMyProfileQuery();
   const { data: accountsData, isLoading: accountsLoading, isError: accountsError } =
     useGetAccountsQuery();
   const { data: txnsData, isLoading: txnsLoading } = useGetTransactionsQuery({
@@ -79,12 +86,33 @@ export default function CustomerDashboardPage() {
     [activeLoans],
   );
 
-  const isLoading = accountsLoading || txnsLoading || loansLoading;
+  const isLoading =
+    profileLoading || accountsLoading || txnsLoading || loansLoading;
+  const profile = profileData?.data;
+  const isKycVerified = Boolean(profile?.kycVerified);
+  const kycStatus = profile?.kycStatus ?? "Pending";
+  const profileStatus = String(profile?.status ?? "Active")
+    .trim()
+    .toLowerCase();
+  const isProfileRestricted =
+    profile?.isActive === false ||
+    ["inactive", "suspended", "blocked"].includes(profileStatus);
+  const hasActiveAccount = accounts.some((account) => account.status === "Active");
+  const isAccountRestricted = accounts.length > 0 && !hasActiveAccount;
+  const isAccessRestricted = isProfileRestricted || isAccountRestricted;
+  const canTransfer = Boolean(
+    !isLoading &&
+      !profileError &&
+      !accountsError &&
+      !isProfileRestricted &&
+      isKycVerified &&
+      hasActiveAccount,
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* 1. Header & Greeting */}
-      <CustomerDashboardHeader />
+      <CustomerDashboardHeader canTransfer={canTransfer} />
 
       {/* 2. Loading Skeleton State */}
       {isLoading ? (
@@ -112,7 +140,7 @@ export default function CustomerDashboardPage() {
           {/* Table Skeletons */}
           <div className="h-64 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse" />
         </div>
-      ) : accountsError ? (
+      ) : profileError || accountsError ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-(--error)/30 bg-(--surface) p-8 text-center space-y-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--error)/10 text-(--error)">
             <ShieldAlert className="h-6 w-6" />
@@ -124,8 +152,46 @@ export default function CustomerDashboardPage() {
             We experienced an issue retrieving your banking balances. Please refresh the page or contact customer support if the problem persists.
           </p>
         </div>
+      ) : isProfileRestricted ? (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-(--error)/30 bg-(--surface) p-5"
+        >
+          <ShieldAlert className="h-5 w-5 shrink-0 text-(--error)" />
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold text-(--text-primary)">
+              Banking Access Restricted
+            </h2>
+            <p className="text-xs text-(--text-secondary)">
+              Your customer profile is currently restricted. Please contact
+              support for assistance.
+            </p>
+          </div>
+        </div>
+      ) : !isKycVerified ? (
+        /* State A: KYC Pending or Rejected */
+        <CustomerAccessStatusCard
+          mode={kycStatus === "Rejected" ? "kyc-rejected" : "kyc-pending"}
+          kycStatus={kycStatus}
+          kycRejectionReason={profile?.kycRejectionReason}
+        />
+      ) : accounts.length === 0 ? (
+        /* State B: KYC Approved, No Bank Account */
+        <CustomerAccessStatusCard mode="no-account" />
       ) : (
         <div className="space-y-6">
+          {/* State D: Frozen / Restricted Account Notice */}
+          {isAccountRestricted && activeAccount && (
+            <CustomerAccessStatusCard
+              mode="account-restricted"
+              accountNumber={activeAccount.accountNumber}
+              accountStatus={activeAccount.status}
+              statusReason={activeAccount.statusReason}
+              ctaHref={`/dashboard/customer/accounts/${activeAccount.id}`}
+              ctaLabel="View Account Details"
+            />
+          )}
+
           {/* Active Account Overview Banner */}
           {activeAccount && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-(--border) bg-(--surface) px-5 py-3 text-xs shadow-xs">
@@ -134,7 +200,11 @@ export default function CustomerDashboardPage() {
                   <CreditCard className="h-4 w-4" />
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-(--text-secondary)">Active Account:</span>
+                  <span className="text-(--text-secondary)">
+                    {activeAccount.status === "Active"
+                      ? "Active Account:"
+                      : "Selected Account:"}
+                  </span>
                   <span className="font-mono font-bold text-(--text-primary)">
                     {activeAccount.accountNumber}
                   </span>
@@ -181,7 +251,14 @@ export default function CustomerDashboardPage() {
           />
 
           {/* 4. Quick Action Workflows */}
-          <CustomerQuickActions />
+          <CustomerQuickActions
+            isRestricted={isAccessRestricted}
+            restrictionLabel={
+              isProfileRestricted
+                ? profile?.status || "Restricted"
+                : activeAccount?.status || "Restricted"
+            }
+          />
 
           {/* 5. Recent Activity Ledger & Credit Line Summary */}
           <CustomerRecentActivity

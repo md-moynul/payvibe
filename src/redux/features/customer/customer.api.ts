@@ -8,6 +8,7 @@ import {
   IUpdateCustomerKycResponse,
 } from "@/types/auth.type";
 import type {
+  ICustomerProfileResponse,
   ICustomersQueryParams,
   ICustomersResponse,
   IUpdateCustomerStatusPayload,
@@ -16,6 +17,10 @@ import type {
 
 export const customerApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getMyProfile: builder.query<ICustomerProfileResponse, void>({
+      query: () => "/customers/me",
+      providesTags: ["customers"],
+    }),
     getCustomers: builder.query<
       ICustomersResponse,
       ICustomersQueryParams | void
@@ -84,6 +89,7 @@ export const customerApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetMyProfileQuery,
   useGetCustomersQuery,
   useRegisterCustomerMutation,
   useUpdateCustomerKycMutation,

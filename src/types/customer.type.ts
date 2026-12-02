@@ -46,6 +46,26 @@ export interface ICustomerState {
   error: string | null;
 }
 
+export interface ICustomerProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  status: string;
+  isActive: boolean;
+  kycVerified: boolean;
+  kycStatus: TKycStatus;
+  kycRejectionReason?: string;
+  kycReviewedAt?: string | null;
+}
+
+export interface ICustomerProfileResponse {
+  success: boolean;
+  message: string;
+  data: ICustomerProfile;
+}
+
 export interface ICustomersResponse {
   success: boolean;
   message: string;
