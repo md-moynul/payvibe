@@ -82,7 +82,6 @@ function formatDateTime(dateStr?: string) {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Asia/Dhaka",
-    timeZoneName: "short",
   });
 }
 
@@ -516,10 +515,10 @@ export default function AdminTransactionLedger() {
                   <th className="px-4 py-3.5 text-white whitespace-nowrap">
                     Customer
                   </th>
-                  <th className="px-4 py-3.5 text-white whitespace-nowrap">
+                  <th className="w-[1%] px-3 py-3.5 text-white whitespace-nowrap">
                     Account Number
                   </th>
-                  <th className="px-4 py-3.5 text-white whitespace-nowrap">
+                  <th className="px-3 py-3.5 text-white whitespace-nowrap">
                     Type
                   </th>
                   <th className="px-4 py-3.5 text-right text-white whitespace-nowrap">
@@ -568,11 +567,11 @@ export default function AdminTransactionLedger() {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3.5 whitespace-nowrap font-mono text-xs font-semibold text-foreground">
+                      <td className="w-[1%] px-3 py-3.5 whitespace-nowrap font-mono text-xs font-semibold text-foreground">
                         {txn.accountNumber || "—"}
                       </td>
 
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
                           {isCredit ? (
                             <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
