@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { isStaffOrAdmin } from "@/lib/checkRole";
+import { verifyCustomerBankingEligibility } from "@/lib/customer-eligibility";
 
 export async function GET(req: NextRequest) {
   try {
@@ -37,6 +38,22 @@ export async function GET(req: NextRequest) {
 
     // Customers can only view transactions tied to their own accounts or user info
     if (!isStaffOrAdmin(session.user.role)) {
+      const eligibility = await verifyCustomerBankingEligibility(
+        db,
+        session.user,
+      );
+      if (!eligibility.ok) {
+        return NextResponse.json(
+          {
+            success: true,
+            message: eligibility.message,
+            data: [],
+            pagination: { total: 0, page, limit, totalPages: 1 },
+          },
+          { status: 200 },
+        );
+      }
+
       const userId = String(session.user.id ?? "").trim();
       const userEmail = String(session.user.email ?? "")
         .trim()
@@ -70,6 +87,18 @@ export async function GET(req: NextRequest) {
               .find({ $or: ownAccountFilters })
               .toArray()
           : [];
+
+      if (userAccounts.length === 0) {
+        return NextResponse.json(
+          {
+            success: true,
+            message: "No bank account linked yet.",
+            data: [],
+            pagination: { total: 0, page, limit, totalPages: 1 },
+          },
+          { status: 200 },
+        );
+      }
 
       const accountNumbers = userAccounts
         .map((acc) => String(acc.accountNumber ?? "").trim())

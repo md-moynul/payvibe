@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { recordTreasuryEntry } from "@/lib/treasury";
+import { verifyCustomerBankingEligibility } from "@/lib/customer-eligibility";
 import { getFeeSettings } from "@/lib/fees";
 import { calculateFeeAmount } from "@/lib/fee-validation";
 
@@ -110,6 +111,14 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await connectToDatabase();
+    const eligibility = await verifyCustomerBankingEligibility(db, session.user);
+    if (!eligibility.ok) {
+      return NextResponse.json(
+        { success: false, message: eligibility.message },
+        { status: eligibility.status },
+      );
+    }
+
     const userId = String(session.user.id ?? "").trim();
     const userEmail = String(session.user.email ?? "")
       .trim()
@@ -184,8 +193,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (fromAccountId && !ObjectId.isValid(fromAccountId)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid sender bank account ID." },
+        { status: 400 },
+      );
+    }
+
     const senderFilter: Record<string, unknown> = { $or: ownerConditions };
-    if (fromAccountId && ObjectId.isValid(fromAccountId)) {
+    if (fromAccountId) {
       senderFilter._id = new ObjectId(fromAccountId);
     }
 
@@ -203,7 +219,7 @@ export async function POST(req: NextRequest) {
           success: false,
           message: `Cannot transfer from a ${String(senderAccount.status)} account.`,
         },
-        { status: 400 },
+        { status: 403 },
       );
     }
 
@@ -563,10 +579,13 @@ export async function POST(req: NextRequest) {
           { status: 400 },
         );
       }
-      if (
-        msg.startsWith("SENDER_INACTIVE:") ||
-        msg.startsWith("RECEIVER_INACTIVE:")
-      ) {
+      if (msg.startsWith("SENDER_INACTIVE:")) {
+        return NextResponse.json(
+          { success: false, message: msg.split(": ")[1] },
+          { status: 403 },
+        );
+      }
+      if (msg.startsWith("RECEIVER_INACTIVE:")) {
         return NextResponse.json(
           { success: false, message: msg.split(": ")[1] },
           { status: 400 },

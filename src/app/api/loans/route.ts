@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { isStaffOrAdmin } from "@/lib/checkRole";
+import { verifyCustomerBankingEligibility } from "@/lib/customer-eligibility";
 import {
   calculateLoanSummary,
   getDefaultInterestRateByType,
@@ -861,6 +862,16 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await connectToDatabase();
+    const eligibility = await verifyCustomerBankingEligibility(db, session.user, {
+      requireActiveAccount: true,
+    });
+    if (!eligibility.ok) {
+      return NextResponse.json(
+        { success: false, message: eligibility.message },
+        { status: eligibility.status },
+      );
+    }
+
     const createdAt = new Date().toISOString();
     const customerId = String(session.user.id ?? "").trim();
     const customerEmail = String(session.user.email ?? "")

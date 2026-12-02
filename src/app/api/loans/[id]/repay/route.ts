@@ -3,6 +3,10 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { recordTreasuryEntry } from "@/lib/treasury";
+import {
+  buildCustomerAccountOwnershipFilter,
+  verifyCustomerBankingEligibility,
+} from "@/lib/customer-eligibility";
 
 const REPAYMENT_START_DAY = 1;
 const REPAYMENT_END_DAY = 10;
@@ -131,6 +135,14 @@ export async function POST(
     }
 
     const db = await connectToDatabase();
+    const eligibility = await verifyCustomerBankingEligibility(db, session.user);
+    if (!eligibility.ok) {
+      return NextResponse.json(
+        { success: false, message: eligibility.message },
+        { status: eligibility.status },
+      );
+    }
+
     const loansCollection = db.collection("loans");
 
     const loanDoc = await loansCollection.findOne({ _id: new ObjectId(id) });
@@ -262,21 +274,13 @@ export async function POST(
       (payAmount - interestPortion).toFixed(2),
     );
 
-    const accountFilters: Record<string, unknown>[] = [];
-    if (loanCustomerId) {
-      accountFilters.push(
-        { customerId: loanCustomerId },
-        { ownerId: loanCustomerId },
-      );
-    }
-    if (loanCustomerEmail) {
-      accountFilters.push({ ownerEmail: loanCustomerEmail });
-    }
-
-    const customerAccount =
-      accountFilters.length > 0
-        ? await db.collection("accounts").findOne({ $or: accountFilters })
-        : null;
+    const accountOwnershipFilter = buildCustomerAccountOwnershipFilter(
+      userId,
+      userEmail,
+    );
+    const customerAccount = await db
+      .collection("accounts")
+      .findOne(accountOwnershipFilter);
 
     if (!customerAccount) {
       return NextResponse.json(

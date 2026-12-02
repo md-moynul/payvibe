@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { isStaffOrAdmin } from "@/lib/checkRole";
+import { verifyCustomerBankingEligibility } from "@/lib/customer-eligibility";
 import { getFeeSettings } from "@/lib/fees";
 import { calculateFeeAmount } from "@/lib/fee-validation";
 
@@ -53,6 +54,24 @@ export async function GET(req: NextRequest) {
     const filter: Record<string, unknown> = {};
 
     if (!isStaffOrAdmin(session.user.role)) {
+      const eligibility = await verifyCustomerBankingEligibility(
+        db,
+        session.user,
+      );
+      if (!eligibility.ok) {
+        return NextResponse.json(
+          {
+            success: true,
+            message: eligibility.message,
+            data: [],
+            ...(hasPagination
+              ? { pagination: { total: 0, page, limit, totalPages: 1 } }
+              : {}),
+          },
+          { status: 200 },
+        );
+      }
+
       const userId = String(session.user.id ?? "").trim();
       const userEmail = String(session.user.email ?? "")
         .trim()
@@ -295,6 +314,14 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await connectToDatabase();
+    const eligibility = await verifyCustomerBankingEligibility(db, session.user);
+    if (!eligibility.ok) {
+      return NextResponse.json(
+        { success: false, message: eligibility.message },
+        { status: eligibility.status },
+      );
+    }
+
     const userId = String(session.user.id ?? "").trim();
     const userEmail = String(session.user.email ?? "").trim().toLowerCase();
 
