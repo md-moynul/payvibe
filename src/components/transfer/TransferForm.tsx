@@ -36,7 +36,7 @@ interface ITransferFormProps {
   onDescriptionChange: (value: string) => void;
   errorMessage: string | null;
   isTransferring: boolean;
-  onSubmit: () => void;
+  onSubmit: (fromAccountId: string) => void;
   onCancel: () => void;
 }
 
@@ -65,7 +65,11 @@ export default function TransferForm({
   onCancel,
 }: ITransferFormProps) {
   const [showPin, setShowPin] = useState(false);
-  const [isReviewStep, setIsReviewStep] = useState(false);
+  const [reviewedAccountId, setReviewedAccountId] = useState<string | null>(
+    null,
+  );
+  const isReviewStep =
+    Boolean(selectedAccount?.id) && reviewedAccountId === selectedAccount?.id;
   const [validationError, setValidationError] = useState<string | null>(null);
   const {
     data: feeRes,
@@ -102,6 +106,11 @@ export default function TransferForm({
       return;
     }
 
+    if (!selectedAccount?.id) {
+      setValidationError("Please select an active source account.");
+      return;
+    }
+
     const numericAmount = Number(amount);
     if (!recipientAccountNumber.trim()) {
       setValidationError("Please enter a valid recipient account number.");
@@ -125,12 +134,21 @@ export default function TransferForm({
       return;
     }
 
-    setIsReviewStep(true);
+    setReviewedAccountId(selectedAccount.id);
   };
 
   const handleFinalSubmit = () => {
-    if (isTransferring || !feeSettings || isFeeError) return;
-    onSubmit();
+    const fromAccountId = selectedAccount?.id;
+    if (
+      isTransferring ||
+      !feeSettings ||
+      isFeeError ||
+      !fromAccountId ||
+      reviewedAccountId !== fromAccountId
+    ) {
+      return;
+    }
+    onSubmit(fromAccountId);
   };
 
   const activeError = errorMessage || validationError;
@@ -264,7 +282,7 @@ export default function TransferForm({
               type="button"
               variant="outline"
               isDisabled={isTransferring}
-              onPress={() => setIsReviewStep(false)}
+              onPress={() => setReviewedAccountId(null)}
               className="font-medium text-xs rounded-xl px-4 h-10 border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary)"
             >
               Back to Edit

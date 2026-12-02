@@ -314,7 +314,7 @@ export default function TreasuryFeeSettingsCard() {
                     type="submit"
                     variant="primary"
                     isDisabled={saving || isFetching}
-                    className="h-9.5 px-4 rounded-xl bg-[#635BFF] hover:bg-[#4F46E5] !text-white font-semibold text-xs sm:text-sm cursor-pointer shrink-0"
+                    className="h-9.5 px-4 rounded-xl bg-[#635BFF] hover:bg-[#4F46E5] text-white! font-semibold text-xs sm:text-sm cursor-pointer shrink-0"
                   >
                     <Save className="h-3.5 w-3.5 mr-1.5" />
                     Save Fee Settings
@@ -456,7 +456,7 @@ export default function TreasuryFeeSettingsCard() {
                   variant="primary"
                   onPress={handleConfirmedSave}
                   isDisabled={saving}
-                  className="h-9.5 px-4 rounded-xl bg-[#635BFF] hover:bg-[#4F46E5] !text-white font-semibold gap-1.5 cursor-pointer"
+                  className="h-9.5 px-4 rounded-xl bg-[#635BFF] hover:bg-[#4F46E5] text-white! font-semibold gap-1.5 cursor-pointer"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>{saving ? "Saving..." : "Confirm & Save"}</span>
