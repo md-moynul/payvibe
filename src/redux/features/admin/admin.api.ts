@@ -11,6 +11,10 @@ import type {
   ITreasuryTransactionsQueryParams,
   ITreasuryTransactionsResponse,
 } from "@/types/treasury.type";
+import type {
+  IAdminFeeSettingsResponse,
+  IUpdateFeeSettingsPayload,
+} from "@/types/fee.type";
 
 export interface IAdminKPI {
   totalCustomers: number;
@@ -262,6 +266,21 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["treasury", "adminAnalytics"],
     }),
+    getAdminFeeSettings: builder.query<IAdminFeeSettingsResponse, void>({
+      query: () => "/admin/fees",
+      providesTags: ["fees"],
+    }),
+    updateAdminFeeSettings: builder.mutation<
+      IAdminFeeSettingsResponse,
+      IUpdateFeeSettingsPayload
+    >({
+      query: (body) => ({
+        url: "/admin/fees",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["fees", "treasury"],
+    }),
   }),
 });
 
@@ -274,4 +293,6 @@ export const {
   useGetTreasuryTransactionsQuery,
   useAddTreasuryCapitalMutation,
   useRecordTreasuryExpenseMutation,
+  useGetAdminFeeSettingsQuery,
+  useUpdateAdminFeeSettingsMutation,
 } = adminApi;

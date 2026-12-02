@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { Button, Spinner, Chip } from "@heroui/react";
 import type { IAccount } from "@/types/account.type";
+import { useGetPublicFeeSettingsQuery } from "@/redux/features/transaction/transaction.api";
+import { calculateFeeAmount } from "@/lib/fee-validation";
 
 const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000];
 
@@ -65,6 +67,23 @@ export default function TransferForm({
   const [showPin, setShowPin] = useState(false);
   const [isReviewStep, setIsReviewStep] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const {
+    data: feeRes,
+    isLoading: isFeeLoading,
+    isFetching: isFeeFetching,
+    isError: isFeeError,
+    refetch: refetchFeeSettings,
+  } = useGetPublicFeeSettingsQuery();
+  const feeSettings = isFeeError ? undefined : feeRes?.data;
+  const transferFeeRate = feeSettings?.transferFeeRate;
+  const numericAmountPreview = Number(amount) || 0;
+  const estimatedFee = feeSettings
+    ? calculateFeeAmount(numericAmountPreview, feeSettings.transferFeeRate)
+    : undefined;
+  const totalDeduction =
+    estimatedFee === undefined
+      ? undefined
+      : Number((numericAmountPreview + estimatedFee).toFixed(2));
 
   const handleAddQuickAmount = (val: number) => {
     const current = Number(amount) || 0;
@@ -74,6 +93,14 @@ export default function TransferForm({
   const handleProceedToReview = (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
+    if (
+      !feeSettings ||
+      isFeeError ||
+      estimatedFee === undefined ||
+      totalDeduction === undefined
+    ) {
+      return;
+    }
 
     const numericAmount = Number(amount);
     if (!recipientAccountNumber.trim()) {
@@ -86,9 +113,9 @@ export default function TransferForm({
       return;
     }
 
-    if (selectedAccount && numericAmount > selectedAccount.balance) {
+    if (selectedAccount && totalDeduction > selectedAccount.balance) {
       setValidationError(
-        `Insufficient balance. Available in account: ${formatCurrency(selectedAccount.balance)}`
+        `Insufficient balance including ${transferFeeRate}% fee (${formatCurrency(estimatedFee)}). Available: ${formatCurrency(selectedAccount.balance)}`
       );
       return;
     }
@@ -102,7 +129,7 @@ export default function TransferForm({
   };
 
   const handleFinalSubmit = () => {
-    if (isTransferring) return;
+    if (isTransferring || !feeSettings || isFeeError) return;
     onSubmit();
   };
 
@@ -123,8 +150,10 @@ export default function TransferForm({
             </h2>
             <p className="text-xs text-(--text-secondary)">
               {isReviewStep
-                ? "Verify the transaction details before confirming funds transfer."
-                : "Instant, zero-fee transfers within the PayVibe banking network."}
+                ? "Verify the transaction details and fee before confirming funds transfer."
+                : feeSettings
+                  ? `Instant transfers within the PayVibe network (${feeSettings.transferFeeRate}% fee).`
+                  : "Transaction fee settings are unavailable."}
             </p>
           </div>
         </div>
@@ -133,7 +162,13 @@ export default function TransferForm({
           variant="soft"
           className="text-[10px] font-semibold bg-(--primary-soft) text-(--primary) h-5"
         >
-          {isReviewStep ? "Step 2 of 2" : "Zero Fee"}
+          {isReviewStep
+            ? "Step 2 of 2"
+            : transferFeeRate === undefined
+              ? "Fee unavailable"
+              : transferFeeRate === 0
+                ? "Zero Fee"
+                : `${transferFeeRate}% Fee`}
         </Chip>
       </div>
 
@@ -149,7 +184,11 @@ export default function TransferForm({
       )}
 
       {/* Review Step Card */}
-      {isReviewStep ? (
+      {feeSettings &&
+      !isFeeError &&
+      estimatedFee !== undefined &&
+      totalDeduction !== undefined ? (
+        isReviewStep ? (
         <div className="space-y-5">
           <div className="rounded-xl border border-(--border) bg-(--surface-secondary)/50 p-4 space-y-3.5">
             <div className="flex items-center justify-between text-xs text-(--text-secondary)">
@@ -175,10 +214,20 @@ export default function TransferForm({
             <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-                Transfer Fee
+                Transfer Amount
               </span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                ৳0.00 (Free)
+              <span className="font-mono font-semibold text-(--text-primary)">
+                {formatCurrency(numericAmount)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                Transfer Fee ({feeSettings.transferFeeRate}%)
+              </span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                {estimatedFee === 0 ? "৳0.00 (Free)" : formatCurrency(estimatedFee)}
               </span>
             </div>
 
@@ -196,10 +245,10 @@ export default function TransferForm({
 
             <div className="pt-3 border-t border-(--border) flex items-center justify-between">
               <span className="text-xs font-semibold text-(--text-primary)">
-                Total Transfer Amount
+                Total Sender Deduction
               </span>
               <span className="text-xl font-bold tracking-tight text-(--primary)">
-                {formatCurrency(numericAmount)}
+                {formatCurrency(totalDeduction)}
               </span>
             </div>
           </div>
@@ -242,7 +291,7 @@ export default function TransferForm({
             </Button>
           </div>
         </div>
-      ) : (
+        ) : (
         /* Edit Step Form */
         <form onSubmit={handleProceedToReview} className="space-y-5">
           {/* 1. Source Account Selector (if customer has 2+ accounts) */}
@@ -427,6 +476,35 @@ export default function TransferForm({
             </Button>
           </div>
         </form>
+        )
+      ) : isFeeLoading ? (
+        <div className="py-8 flex items-center justify-center gap-2 text-xs text-(--text-muted)">
+          <Spinner size="sm" />
+          <span>Loading transaction fee settings...</span>
+        </div>
+      ) : (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-4 rounded-xl border border-(--error)/30 bg-(--error)/10 p-4 text-xs text-(--error)"
+        >
+          <div>
+            <p className="font-bold">Unable to load transaction fee settings.</p>
+            <p className="mt-1 text-[11px] leading-relaxed opacity-90">
+              Fee settings are required before you can review or send a transfer.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            isDisabled={isFeeFetching}
+            onPress={() => {
+              void refetchFeeSettings();
+            }}
+            className="shrink-0"
+          >
+            {isFeeFetching ? "Retrying..." : "Retry"}
+          </Button>
+        </div>
       )}
     </div>
   );

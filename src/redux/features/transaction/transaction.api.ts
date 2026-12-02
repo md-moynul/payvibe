@@ -6,6 +6,7 @@ import type {
   ITransferFundsResponse,
   IUpdateTransactionPayload,
 } from "@/types/transaction.type";
+import type { IPublicFeeSettingsResponse } from "@/types/fee.type";
 
 export const transactionApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -54,6 +55,11 @@ export const transactionApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["transactions", "accounts"],
     }),
+
+    getPublicFeeSettings: builder.query<IPublicFeeSettingsResponse, void>({
+      query: () => "/fees",
+      providesTags: ["fees"],
+    }),
   }),
 });
 
@@ -61,4 +67,5 @@ export const {
   useGetTransactionsQuery,
   useTransferFundsMutation,
   useUpdateTransactionMutation,
+  useGetPublicFeeSettingsQuery,
 } = transactionApi;

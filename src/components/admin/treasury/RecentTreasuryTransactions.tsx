@@ -29,6 +29,7 @@ const TYPE_LABELS: Record<TTreasuryEntryType, string> = {
   CUSTOMER_DEPOSIT: "Customer Deposit",
   CUSTOMER_WITHDRAWAL: "Customer Withdrawal",
   INTERNAL_TRANSFER: "Internal Transfer",
+  DEPOSIT_FEE: "Deposit Fee",
   TRANSFER_FEE: "Transfer Fee",
   WITHDRAWAL_FEE: "Withdrawal Fee",
   BANK_EXPENSE: "Bank Expense",
@@ -49,6 +50,7 @@ function getEntryIcon(entryType: TTreasuryEntryType) {
       return ArrowUpRight;
     case "BANK_EXPENSE":
       return TrendingDown;
+    case "DEPOSIT_FEE":
     case "TRANSFER_FEE":
     case "WITHDRAWAL_FEE":
       return Banknote;

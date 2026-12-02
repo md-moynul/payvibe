@@ -129,6 +129,22 @@ export default function TransactionReceiptModal({
               </span>
             </div>
 
+            {/* Applied Fee */}
+            <div className="flex items-center justify-between border-b border-border/40 pb-2">
+              <span className="text-muted-foreground">
+                Transaction Fee
+                {typeof transaction.feeRate === "number"
+                  ? ` (${transaction.feeRate}%)`
+                  : ""}
+              </span>
+              <span className="font-mono font-semibold text-foreground">
+                ৳{Number(transaction.fee ?? 0).toLocaleString("en-BD", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </span>
+            </div>
+
             {/* Sender Account */}
             {transaction.senderAccount && (
               <div className="flex items-center justify-between border-b border-border/40 pb-2">

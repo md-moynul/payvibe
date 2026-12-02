@@ -40,6 +40,7 @@ import type { TTreasuryEntryType } from "@/types/treasury.type";
 import TreasuryAccountsPanel from "./TreasuryAccountsPanel";
 import TreasuryCashChart from "./TreasuryCashChart";
 import RecentTreasuryTransactions from "./RecentTreasuryTransactions";
+import TreasuryFeeSettingsCard from "./TreasuryFeeSettingsCard";
 import {
   MAX_TREASURY_DESCRIPTION_LENGTH,
   MAX_TREASURY_REFERENCE_LENGTH,
@@ -54,6 +55,7 @@ const ENTRY_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "CUSTOMER_DEPOSIT", label: "Customer Deposit" },
   { value: "CUSTOMER_WITHDRAWAL", label: "Customer Withdrawal" },
   { value: "INTERNAL_TRANSFER", label: "Internal Transfer" },
+  { value: "DEPOSIT_FEE", label: "Deposit Fee" },
   { value: "TRANSFER_FEE", label: "Transfer Fee" },
   { value: "WITHDRAWAL_FEE", label: "Withdrawal Fee" },
   { value: "BANK_EXPENSE", label: "Bank Expense" },
@@ -67,6 +69,7 @@ const ENTRY_TYPE_LABELS: Record<TTreasuryEntryType, string> = {
   CUSTOMER_DEPOSIT: "Customer Deposit",
   CUSTOMER_WITHDRAWAL: "Customer Withdrawal",
   INTERNAL_TRANSFER: "Internal Transfer",
+  DEPOSIT_FEE: "Deposit Fee",
   TRANSFER_FEE: "Transfer Fee",
   WITHDRAWAL_FEE: "Withdrawal Fee",
   BANK_EXPENSE: "Bank Expense",
@@ -598,6 +601,9 @@ export default function AdminTreasuryView() {
           }}
         />
       </>
+
+      {/* Admin Transaction Fee Settings */}
+      <TreasuryFeeSettingsCard />
 
       {/* Complete Treasury Ledger History */}
       <Card
