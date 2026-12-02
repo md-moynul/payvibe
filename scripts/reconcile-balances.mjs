@@ -16,7 +16,7 @@
  * - Uses MongoDB session.withTransaction() with batched updates and independent post-migration verification.
  */
 
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 const defaultDbName = process.env.MONGODB_DB_NAME || "pay-vibe_db";
@@ -121,6 +121,16 @@ export function analyzeReconciliation(users, accounts) {
     }
 
     const linked = linkedAccountsByUserId.get(uid) || [];
+    const hasStoredTotals =
+      u.totalBalance !== undefined || u.accountsCount !== undefined;
+    if (
+      String(u.role ?? "").toLowerCase() !== "customer" &&
+      linked.length === 0 &&
+      !hasStoredTotals
+    ) {
+      continue;
+    }
+
     // Only reconcile customers or users who have linked accounts or stored balance/count
     const expectedTotal = Number(
       linked.reduce((sum, a) => sum + Number(a.balance ?? 0), 0).toFixed(2),
@@ -130,7 +140,10 @@ export function analyzeReconciliation(users, accounts) {
     const currentTotal = Number(u.totalBalance ?? 0);
     const currentCount = Number(u.accountsCount ?? 0);
 
-    const balanceMismatch = Math.abs(currentTotal - expectedTotal) > 0.009;
+    const balanceMismatch =
+      typeof u.totalBalance !== "number" ||
+      !Number.isFinite(currentTotal) ||
+      Math.abs(currentTotal - expectedTotal) > 0.009;
     const countMismatch = currentCount !== expectedCount;
 
     if (balanceMismatch || countMismatch) {
@@ -190,13 +203,17 @@ export async function runReconciliation({
             if (!targetUser) continue;
 
             // Re-read linked accounts inside the transaction snapshot to guard against concurrent activity
+            const userIds = [item.userId];
+            if (ObjectId.isValid(item.userId)) {
+              userIds.push(new ObjectId(item.userId));
+            }
             const freshAccounts = await db
               .collection("accounts")
               .find(
                 {
                   $or: [
-                    { customerId: item.userId },
-                    { ownerId: item.userId },
+                    { customerId: { $in: userIds } },
+                    { ownerId: { $in: userIds } },
                     ...(item.email ? [{ ownerEmail: item.email.toLowerCase() }] : []),
                   ],
                 },
@@ -283,6 +300,16 @@ if (isMain) {
       backupVerified,
     });
     console.log(JSON.stringify(report, null, 2));
+    if (
+      apply &&
+      (report.postVerification.remainingMismatches > 0 ||
+        report.postVerification.unresolvedManualReview > 0)
+    ) {
+      console.error(
+        "Balance reconciliation is incomplete; resolve reported mismatches and manual-review records before resuming balance writes.",
+      );
+      process.exitCode = 1;
+    }
   } finally {
     await client.close();
   }

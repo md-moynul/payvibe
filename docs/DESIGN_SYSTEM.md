@@ -125,22 +125,22 @@ Buttons are the primary interactive drivers of financial transactions.
 
 ```tsx
 // 1. Primary Action Button
-<button className="h-10 px-4 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-sm font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]">
+<button className="h-10 px-4 rounded-lg bg-(--primary) hover:bg-(--primary-hover) text-white text-sm font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:border-(--primary)">
   Transfer Funds
 </button>
 
 // 2. Secondary / Outline Button
-<button className="h-10 px-4 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-primary)] text-sm font-medium transition-colors">
+<button className="h-10 px-4 rounded-lg bg-(--surface) hover:bg-(--surface-secondary) border border-(--border) text-(--text-primary) text-sm font-medium transition-colors">
   Export Statement
 </button>
 
 // 3. Danger / Destructive Action Button
-<button className="h-10 px-4 rounded-lg bg-[var(--error)] hover:opacity-90 text-white text-sm font-medium transition-opacity">
+<button className="h-10 px-4 rounded-lg bg-(--error) hover:opacity-90 text-white text-sm font-medium transition-opacity">
   Freeze Account
 </button>
 
 // 4. Soft Ghost Button
-<button className="h-10 px-3 rounded-lg text-[var(--primary)] hover:bg-[var(--primary-soft)] text-sm font-medium transition-colors">
+<button className="h-10 px-3 rounded-lg text-(--primary) hover:bg-(--primary-soft) text-sm font-medium transition-colors">
   View Details
 </button>
 ```
@@ -149,15 +149,15 @@ Buttons are the primary interactive drivers of financial transactions.
 Cards structure financial metrics, balances, and operational blocks.
 
 ```tsx
-<div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all hover:shadow-md">
+<div className="rounded-xl border border-(--border) bg-(--surface) p-6 shadow-sm transition-all hover:shadow-md">
   <div className="flex items-center justify-between pb-4">
-    <span className="text-sm font-medium text-[var(--text-secondary)]">Checking Account</span>
-    <span className="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
+    <span className="text-sm font-medium text-(--text-secondary)">Checking Account</span>
+    <span className="rounded-md bg-(--primary-soft) px-2 py-0.5 text-xs font-semibold text-(--primary)">
       Active
     </span>
   </div>
-  <p className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">$14,250.00</p>
-  <p className="mt-1 text-xs text-[var(--text-muted)]">Acc: •••• 4892</p>
+  <p className="text-2xl font-bold tracking-tight text-(--text-primary)">$14,250.00</p>
+  <p className="mt-1 text-xs text-(--text-muted)">Acc: •••• 4892</p>
 </div>
 ```
 
@@ -166,13 +166,13 @@ Forms handle deposits, transfers, KYC submissions, and loan details.
 
 ```tsx
 <div className="space-y-1.5">
-  <label className="text-xs font-medium text-[var(--text-secondary)]">Transfer Amount (USD)</label>
+  <label className="text-xs font-medium text-(--text-secondary)">Transfer Amount (USD)</label>
   <input
     type="text"
     placeholder="0.00"
-    className="w-full h-10 px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+    className="w-full h-10 px-3.5 rounded-lg border border-(--border) bg-(--surface) text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
   />
-  <span className="text-xs text-[var(--text-muted)]">Daily transfer limit: $10,000.00</span>
+  <span className="text-xs text-(--text-muted)">Daily transfer limit: $10,000.00</span>
 </div>
 ```
 
@@ -180,10 +180,10 @@ Forms handle deposits, transfers, KYC submissions, and loan details.
 Data tables display bank accounts, audit logs, and customer registries with maximum scannability.
 
 ```tsx
-<div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+<div className="overflow-hidden rounded-xl border border-(--border) bg-(--surface) shadow-sm">
   <table className="w-full text-left border-collapse">
     <thead>
-      <tr className="border-b border-[var(--border)] bg-[var(--surface-secondary)] text-xs font-semibold uppercase text-[var(--text-secondary)] tracking-wider">
+      <tr className="border-b border-(--border) bg-(--surface-secondary) text-xs font-semibold uppercase text-(--text-secondary) tracking-wider">
         <th className="px-5 py-3">Account Holder</th>
         <th className="px-5 py-3">Account Number</th>
         <th className="px-5 py-3">Balance</th>
@@ -191,8 +191,8 @@ Data tables display bank accounts, audit logs, and customer registries with maxi
         <th className="px-5 py-3 text-right">Actions</th>
       </tr>
     </thead>
-    <tbody className="divide-y divide-[var(--border)] text-sm text-[var(--text-primary)]">
-      <tr className="hover:bg-[var(--surface-secondary)]/60 transition-colors">
+    <tbody className="divide-y divide-(--border) text-sm text-(--text-primary)">
+      <tr className="hover:bg-(--surface-secondary)/60 transition-colors">
         <td className="px-5 py-4 font-medium">Jane Doe</td>
         <td className="px-5 py-4 font-mono text-xs">PV-8392-1092</td>
         <td className="px-5 py-4 font-semibold">$5,420.50</td>
@@ -202,7 +202,7 @@ Data tables display bank accounts, audit logs, and customer registries with maxi
           </span>
         </td>
         <td className="px-5 py-4 text-right">
-          <button className="text-xs font-medium text-[var(--primary)] hover:underline">View</button>
+          <button className="text-xs font-medium text-(--primary) hover:underline">View</button>
         </td>
       </tr>
     </tbody>
@@ -213,7 +213,7 @@ Data tables display bank accounts, audit logs, and customer registries with maxi
 ### 5.5. Modals & Dialogs
 Modals require high focus isolation and accessible escape paths.
 - Backdrop: `backdrop-blur-sm bg-black/50`
-- Surface: `bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl`
+- Surface: `bg-(--surface) border border-(--border) rounded-2xl shadow-2xl`
 - Padding: `p-6`
 - Widths: `sm` (400px), `md` (540px), `lg` (720px), `xl` (900px)
 

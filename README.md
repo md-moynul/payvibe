@@ -273,7 +273,7 @@ payvibe/
 Ensure you have the following installed on your environment:
 - **Node.js**: `v20.x` or higher (tested with `v24.x`)
 - **npm** or **pnpm**
-- **MongoDB**: A running MongoDB instance locally or on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+- **MongoDB**: A transaction-capable replica set, either locally configured or on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas). Standalone MongoDB servers are not supported because account creation, transfers, and governance updates use multi-document transactions.
 
 ### Installation
 
@@ -303,6 +303,39 @@ MONGODB_DB_NAME=payvibe_db
 # Environment
 NODE_ENV=development
 ```
+
+### Database Index Deployment
+
+Pause registration and other user phone writes during the migration and
+application rollout. Review and apply the MongoDB index setup:
+
+```bash
+node --env-file=.env scripts/ensure-indexes.mjs
+node --env-file=.env scripts/ensure-indexes.mjs --apply
+```
+
+The apply step backfills canonical phone keys and creates a unique partial
+index. If legacy phone formats normalize to the same number, it keeps every
+user record and assigns the canonical key to one deterministic record; no user
+documents or original phone values are deleted.
+Resume writes only after every application instance stores the canonical phone
+key and `--apply` exits successfully, so the unique index protects concurrent
+registrations.
+
+### Balance Reconciliation for Existing Data
+
+Before deploying balance writers or resuming balance traffic, run the
+reconciliation in dry-run mode, then apply it with a verified-backup reference:
+
+```bash
+node --env-file=.env scripts/reconcile-balances.mjs
+node --env-file=.env scripts/reconcile-balances.mjs --apply --backup-verified=YOUR_BACKUP_ID_OR_PATH
+```
+
+Resume balance writes only when the apply report shows zero remaining mismatches
+and zero unresolved manual-review records. Resolve flagged ownership or balance
+data manually, then rerun the reconciliation. This establishes numeric user
+totals from linked account balances before balance adjustments are applied.
 
 > **Tip:** You can generate a secure `AUTH_SECRET` by running:
 > ```bash
