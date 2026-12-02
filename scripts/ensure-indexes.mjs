@@ -154,6 +154,22 @@ async function prepareCanonicalPhones(col, apply) {
 
 const INDEX_SPECS = [
   {
+    collection: "loginRateLimits",
+    name: "idx_loginRateLimits_key_unique",
+    key: { key: 1 },
+    options: { unique: true, name: "idx_loginRateLimits_key_unique" },
+    preCheck: async (col) => {
+      const dups = await checkDuplicates(col, "key");
+      if (dups.length > 0) {
+        return {
+          ok: false,
+          reason: `Duplicate loginRateLimits.key values found (${dups.length} groups); resolve them before creating the unique index.`,
+        };
+      }
+      return { ok: true };
+    },
+  },
+  {
     collection: "feeSettings",
     name: "idx_feeSettings_key_unique",
     key: { key: 1 },
@@ -553,6 +569,13 @@ async function run() {
     summary.skippedExisting.some(
       (item) => item.name === "idx_feeSettings_key_unique",
     );
+  const loginRateLimitIndexReady =
+    summary.created.some(
+      (item) => item.name === "idx_loginRateLimits_key_unique",
+    ) ||
+    summary.skippedExisting.some(
+      (item) => item.name === "idx_loginRateLimits_key_unique",
+    );
   if (isApply && !emailIndexReady) {
     console.error(
       "Email uniqueness was not established; resolve duplicate or incompatible email indexes before continuing.",
@@ -568,6 +591,12 @@ async function run() {
   if (isApply && !feeSettingsIndexReady) {
     console.error(
       "Fee settings key uniqueness was not established; resolve duplicate or incompatible indexes before continuing.",
+    );
+    process.exitCode = 1;
+  }
+  if (isApply && !loginRateLimitIndexReady) {
+    console.error(
+      "Login rate-limit key uniqueness was not established; resolve duplicate or incompatible indexes before continuing.",
     );
     process.exitCode = 1;
   }

@@ -295,6 +295,8 @@ Create a `.env.local` or `.env` file in the root directory:
 ```env
 # NextAuth / Auth.js Configuration
 AUTH_SECRET=your_super_secret_auth_token_here_generate_with_openssl_rand_base64_32
+# Optional: enable IP-based login throttling behind a trusted ingress.
+AUTH_TRUSTED_PROXY_SECRET=
 
 # MongoDB Database Configuration
 MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/?retryWrites=true&w=majority
@@ -304,12 +306,28 @@ MONGODB_DB_NAME=payvibe_db
 NODE_ENV=development
 ```
 
+### Trusted Client IP for Login Throttling
+
+Auth.js receives a Web `Request`, which does not expose the connection socket
+address. IP-based login throttling therefore uses only the
+`x-payvibe-client-ip` and `x-payvibe-proxy-token` headers when the latter
+matches `AUTH_TRUSTED_PROXY_SECRET`. Configure the ingress to replace both
+headers on every request, set the client IP from the actual connection, and
+never pass through client-supplied values. Restrict direct access to the
+application origin as defense in depth.
+
+When `AUTH_TRUSTED_PROXY_SECRET` is unset, IP-based throttling is skipped and
+per-account lockout remains active. When the secret is configured, login
+requests with missing or invalid proxy metadata are rejected; they do not fall
+back to `x-forwarded-for` or `x-real-ip`.
+
 ### Database Index Deployment
 
 Pause registration and other user phone writes during the migration and
 application rollout. Pause admin fee-setting writes until the unique
-`feeSettings.key` index is established. Review and apply the MongoDB index
-setup:
+`feeSettings.key` index is established, and pause login requests until the
+unique `loginRateLimits.key` index is established. Review and apply the MongoDB
+index setup:
 
 ```bash
 node --env-file=.env scripts/ensure-indexes.mjs
@@ -318,9 +336,12 @@ node --env-file=.env scripts/ensure-indexes.mjs --apply
 
 The apply step backfills canonical phone keys and creates the configured
 indexes, including unique indexes for canonical phone numbers and
-`feeSettings.key`. If legacy phone formats normalize to the same number, it
-keeps every user record and assigns the canonical key to one deterministic
-record; no user documents or original phone values are deleted.
+`feeSettings.key` and `loginRateLimits.key`. If legacy phone formats normalize
+to the same number, it keeps every user record and assigns the canonical key to
+one deterministic record; no user documents or original phone values are
+deleted. Each application process also establishes the unique rate-limit key
+index before its first IP-rate-limit upsert and does not proceed with that
+upsert if index creation fails.
 Resume writes only after every application instance stores the canonical phone
 key and `--apply` exits successfully, so the unique index protects concurrent
 registrations.
