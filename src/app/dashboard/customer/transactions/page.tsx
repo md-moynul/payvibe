@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, RotateCcw, ArrowUpDown, Clock } from "lucide-react";
 import CustomerTransactionHeader from "@/components/customer-transaction/CustomerTransactionHeader";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import CustomerTransactionStats from "@/components/customer-transaction/CustomerTransactionStats";
 import CustomerTransactionFilters from "@/components/customer-transaction/CustomerTransactionFilters";
 import CustomerTransactionList from "@/components/customer-transaction/CustomerTransactionList";
@@ -171,10 +172,16 @@ export default function CustomerTransactionsPage() {
     setPage(1);
   };
 
+  const hasActiveAccount = useMemo(
+    () => accounts.some((acc) => acc.status === "Active"),
+    [accounts],
+  );
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <CustomerBankingGuard requireActiveAccount={false}>
+      <div className="mx-auto max-w-7xl space-y-6">
       {/* 1. Page Header & Quick Shortcuts */}
-      <CustomerTransactionHeader />
+      <CustomerTransactionHeader isRestricted={!hasActiveAccount} />
 
       {/* 2. Loading State */}
       {isLoading ? (
@@ -330,6 +337,7 @@ export default function CustomerTransactionsPage() {
         transaction={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}
       />
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }

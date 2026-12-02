@@ -9,13 +9,21 @@ import CustomerAccountLimitsBreakdown from "@/components/customer-account/Custom
 import CustomerAccountTransactions from "@/components/customer-account/CustomerAccountTransactions";
 import CustomerAccountSkeleton from "@/components/customer-account/CustomerAccountSkeleton";
 import CustomerProfileSummaryCard from "@/components/customer-account/CustomerProfileSummaryCard";
+import CustomerAccessStatusCard from "@/components/customer-dashboard/CustomerAccessStatusCard";
 import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
+import { useGetMyProfileQuery } from "@/redux/features/customer/customer.api";
 import { useGetAccountsQuery } from "@/redux/features/account/account.api";
 import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
 import type { IAccount } from "@/types/account.type";
 import type { ITransaction } from "@/types/transaction.type";
 
 export default function CustomerAccountPage() {
+  const {
+    data: profileData,
+    isLoading: profileLoading,
+    isError: profileError,
+    refetch: refetchProfile,
+  } = useGetMyProfileQuery();
   const {
     data: accountsData,
     isLoading: accountsLoading,
@@ -54,6 +62,36 @@ export default function CustomerAccountPage() {
     [accounts],
   );
 
+  const profile =
+    profileData?.success === true ? profileData.data : undefined;
+  const isKycVerified = Boolean(profile?.kycVerified);
+  const kycStatus = profile?.kycStatus;
+
+  const profileErrorState = (
+    <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6 text-center space-y-3">
+      <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+        <AlertCircle className="h-6 w-6" />
+      </div>
+      <div className="space-y-1">
+        <h2 className="text-base font-bold text-(--text-primary)">
+          Unable to Load Customer Profile
+        </h2>
+        <p className="text-xs text-(--text-secondary) max-w-md mx-auto">
+          We could not verify your profile or KYC status. Please retry before
+          continuing.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => refetchProfile()}
+        className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
+        <span>Retry</span>
+      </button>
+    </div>
+  );
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* 1. Header & Quick Actions */}
@@ -63,7 +101,11 @@ export default function CustomerAccountPage() {
       />
 
       {/* 2. Loading State */}
-      {accountsLoading ? (
+      {profileLoading ? (
+        <CustomerAccountSkeleton />
+      ) : profileError || !profile ? (
+        profileErrorState
+      ) : accountsLoading ? (
         <CustomerAccountSkeleton />
       ) : accountsError ? (
         /* Error Alert */
@@ -88,6 +130,20 @@ export default function CustomerAccountPage() {
             <span>Retry</span>
           </button>
         </div>
+      ) : !isKycVerified && kycStatus === "Rejected" ? (
+        <CustomerAccessStatusCard
+          mode="kyc-rejected"
+          kycStatus="Rejected"
+          kycRejectionReason={profile?.kycRejectionReason}
+        />
+      ) : !isKycVerified && kycStatus === "Pending" ? (
+        <CustomerAccessStatusCard
+          mode="kyc-pending"
+          kycStatus="Pending"
+          kycRejectionReason={profile?.kycRejectionReason}
+        />
+      ) : !isKycVerified ? (
+        profileErrorState
       ) : accounts.length === 0 || !activeAccount ? (
         /* Empty State */
         <div className="rounded-2xl border border-dashed border-(--border) bg-(--surface) p-12 text-center space-y-4">

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { toast } from "@heroui/react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import CustomerLoanHeader from "@/components/customer-loan/CustomerLoanHeader";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import CustomerLoanStats from "@/components/customer-loan/CustomerLoanStats";
 import CustomerLoanRepaymentBanner from "@/components/customer-loan/CustomerLoanRepaymentBanner";
 import CustomerLoanList from "@/components/customer-loan/CustomerLoanList";
@@ -102,7 +103,8 @@ export default function CustomerLoansPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <CustomerBankingGuard>
+      <div className="mx-auto max-w-7xl space-y-6">
       {/* 1. Header & Actions */}
       <CustomerLoanHeader
         totalLoans={loans.length}
@@ -191,6 +193,7 @@ export default function CustomerLoansPage() {
         transactions={transactions}
         onClose={() => setSelectedScheduleLoan(null)}
       />
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import { ShieldAlert } from "lucide-react";
 import DepositHeader from "@/components/deposit/DepositHeader";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import DepositForm from "@/components/deposit/DepositForm";
 import DepositAccountSummary from "@/components/deposit/DepositAccountSummary";
 import RecentDepositsCard from "@/components/deposit/RecentDepositsCard";
@@ -107,7 +108,8 @@ export default function DepositPage() {
   const isLoading = accountsLoading || requestsLoading;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <CustomerBankingGuard>
+      <div className="mx-auto max-w-6xl space-y-6">
       {/* 1. Page Header with Breadcrumbs & Back Navigation */}
       <DepositHeader
         onBack={() => router.push("/dashboard/customer/deposits-withdrawals")}
@@ -169,6 +171,7 @@ export default function DepositPage() {
           router.push("/dashboard/customer/deposits-withdrawals")
         }
       />
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }

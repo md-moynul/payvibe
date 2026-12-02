@@ -12,7 +12,13 @@ import {
   ArrowLeftRight,
 } from "lucide-react";
 
-export default function CustomerTransactionHeader() {
+interface ICustomerTransactionHeaderProps {
+  isRestricted?: boolean;
+}
+
+export default function CustomerTransactionHeader({
+  isRestricted = false,
+}: ICustomerTransactionHeaderProps) {
   const router = useRouter();
 
   return (
@@ -49,8 +55,16 @@ export default function CustomerTransactionHeader() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => router.push("/dashboard/customer/transfers")}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white hover:bg-(--primary-hover) px-3 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
+          disabled={isRestricted}
+          aria-disabled={isRestricted}
+          onClick={() => {
+            if (!isRestricted) router.push("/dashboard/customer/transfers");
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white px-3 py-2 text-xs font-semibold shadow-xs transition-all focus:outline-none focus:ring-2 focus:border-(--primary)/40 ${
+            isRestricted
+              ? "opacity-50 cursor-not-allowed"
+              : "hover:bg-(--primary-hover) cursor-pointer"
+          }`}
         >
           <Send className="h-3.5 w-3.5" />
           <span>Send Money</span>
@@ -58,10 +72,18 @@ export default function CustomerTransactionHeader() {
 
         <button
           type="button"
-          onClick={() =>
-            router.push("/dashboard/customer/deposits-withdrawals/deposits")
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          disabled={isRestricted}
+          aria-disabled={isRestricted}
+          onClick={() => {
+            if (!isRestricted) {
+              router.push("/dashboard/customer/deposits-withdrawals/deposits");
+            }
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-3 py-2 text-xs font-semibold transition-all shadow-xs ${
+            isRestricted
+              ? "opacity-50 cursor-not-allowed"
+              : "hover:bg-(--surface-secondary) cursor-pointer"
+          }`}
         >
           <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>Deposit</span>
@@ -69,10 +91,20 @@ export default function CustomerTransactionHeader() {
 
         <button
           type="button"
-          onClick={() =>
-            router.push("/dashboard/customer/deposits-withdrawals/withdrawals")
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-2 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          disabled={isRestricted}
+          aria-disabled={isRestricted}
+          onClick={() => {
+            if (!isRestricted) {
+              router.push(
+                "/dashboard/customer/deposits-withdrawals/withdrawals",
+              );
+            }
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-3 py-2 text-xs font-semibold transition-all shadow-xs ${
+            isRestricted
+              ? "opacity-50 cursor-not-allowed"
+              : "hover:bg-(--surface-secondary) cursor-pointer"
+          }`}
         >
           <ArrowUpRight className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
           <span>Withdraw</span>

@@ -21,6 +21,7 @@ import {
   Clock,
 } from "lucide-react";
 import RequestsTable from "@/components/request/RequestsTable";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import { useGetRequestsQuery } from "@/redux/features/request/request.api";
 
 export default function DepositsWithdrawalsChoicePage() {
@@ -47,7 +48,8 @@ export default function DepositsWithdrawalsChoicePage() {
   }, [requests]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
+    <CustomerBankingGuard>
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -265,6 +267,7 @@ export default function DepositsWithdrawalsChoicePage() {
           <RequestsTable requests={requests} headerVariant="primary" />
         )}
       </div>
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }

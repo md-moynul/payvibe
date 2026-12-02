@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import { ShieldAlert } from "lucide-react";
 import TransferHeader from "@/components/transfer/TransferHeader";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import TransferForm from "@/components/transfer/TransferForm";
 import TransferAccountSummary from "@/components/transfer/TransferAccountSummary";
 import RecentTransfersCard from "@/components/transfer/RecentTransfersCard";
@@ -29,6 +30,10 @@ export default function CustomerTransfersPage() {
   const accounts = useMemo<IAccount[]>(
     () => (accountsData?.data as IAccount[] | undefined) ?? [],
     [accountsData],
+  );
+  const activeAccounts = useMemo(
+    () => accounts.filter((account) => account.status === "Active"),
+    [accounts],
   );
 
   const [selectedAccountId, setSelectedAccountId] = useState("");
@@ -55,15 +60,25 @@ export default function CustomerTransfersPage() {
     [txnsData],
   );
 
-  const activeAccountId = selectedAccountId || accounts[0]?.id || "";
-
   const selectedAccount = useMemo(
-    () => accounts.find((acc) => acc.id === activeAccountId) ?? accounts[0],
-    [accounts, activeAccountId],
+    () =>
+      activeAccounts.find((account) => account.id === selectedAccountId) ??
+      activeAccounts[0],
+    [activeAccounts, selectedAccountId],
   );
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (fromAccountId: string) => {
     setErrorMessage(null);
+
+    const sourceAccount = activeAccounts.find(
+      (account) => account.id === fromAccountId,
+    );
+    if (!sourceAccount || selectedAccount?.id !== fromAccountId) {
+      setErrorMessage(
+        "Your source account changed. Please review the transfer again.",
+      );
+      return;
+    }
 
     const numericAmount = Number(amount);
     if (!recipientAccountNumber.trim()) {
@@ -76,9 +91,9 @@ export default function CustomerTransfersPage() {
       return;
     }
 
-    if (selectedAccount && numericAmount > selectedAccount.balance) {
+    if (numericAmount > sourceAccount.balance) {
       setErrorMessage(
-        `Insufficient balance. Available: ৳${selectedAccount.balance.toLocaleString("en-BD")}`,
+        `Insufficient balance. Available: ৳${sourceAccount.balance.toLocaleString("en-BD")}`,
       );
       return;
     }
@@ -90,7 +105,7 @@ export default function CustomerTransfersPage() {
 
     try {
       const res = await transferFunds({
-        fromAccountId: selectedAccount?.id || "",
+        fromAccountId,
         recipientAccountNumber: recipientAccountNumber.trim().toUpperCase(),
         amount: numericAmount,
         pin: pin.trim(),
@@ -112,7 +127,8 @@ export default function CustomerTransfersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <CustomerBankingGuard>
+      <div className="mx-auto max-w-6xl space-y-6">
       {/* 1. Header with Breadcrumbs & Back Navigation */}
       <TransferHeader
         onBack={() => router.push("/dashboard/customer/transactions")}
@@ -127,10 +143,10 @@ export default function CustomerTransfersPage() {
             <div className="h-44 rounded-2xl border border-(--border) bg-(--surface-secondary) animate-pulse" />
           </div>
         </div>
-      ) : accounts.length === 0 ? (
+      ) : activeAccounts.length === 0 ? (
         /* Empty Account Warning */
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--warning)]/30 bg-(--surface) p-8 text-center space-y-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--warning)]/10 text-[var(--warning)]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-(--warning)/30 bg-(--surface) p-8 text-center space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--warning)/10 text-(--warning)">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h2 className="text-base font-bold text-(--text-primary)">
@@ -145,7 +161,8 @@ export default function CustomerTransfersPage() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           {/* Left Column (2 Cols): Transfer Form with Review Step */}
           <TransferForm
-            accounts={accounts}
+            key={selectedAccount?.id ?? "no-account"}
+            accounts={activeAccounts}
             selectedAccount={selectedAccount}
             onAccountChange={setSelectedAccountId}
             recipientAccountNumber={recipientAccountNumber}
@@ -179,6 +196,7 @@ export default function CustomerTransfersPage() {
         transaction={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}
       />
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }

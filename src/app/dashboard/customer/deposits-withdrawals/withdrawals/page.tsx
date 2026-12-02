@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@heroui/react";
 import { ShieldAlert } from "lucide-react";
 import WithdrawalHeader from "@/components/withdrawal/WithdrawalHeader";
+import CustomerBankingGuard from "@/components/customer-dashboard/CustomerBankingGuard";
 import WithdrawalForm from "@/components/withdrawal/WithdrawalForm";
 import WithdrawalAccountSummary from "@/components/withdrawal/WithdrawalAccountSummary";
 import RecentWithdrawalsCard from "@/components/withdrawal/RecentWithdrawalsCard";
@@ -124,7 +125,8 @@ export default function WithdrawalPage() {
   const isLoading = accountsLoading || requestsLoading;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <CustomerBankingGuard>
+      <div className="mx-auto max-w-6xl space-y-6">
       {/* 1. Page Header with Breadcrumbs & Back Navigation */}
       <WithdrawalHeader
         onBack={() => router.push("/dashboard/customer/deposits-withdrawals")}
@@ -186,6 +188,7 @@ export default function WithdrawalPage() {
           router.push("/dashboard/customer/deposits-withdrawals")
         }
       />
-    </div>
+      </div>
+    </CustomerBankingGuard>
   );
 }
