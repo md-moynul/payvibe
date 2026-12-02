@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import client, { connectToDatabase } from "@/lib/db";
 import { checkAdminRole, checkRole, isAdminOnly } from "@/lib/checkRole";
+import { recordTreasuryEntry } from "@/lib/treasury";
 import {
   calculateLoanSummary,
   getDefaultInterestRateByType,
@@ -34,6 +35,8 @@ export async function PATCH(
       typeof body?.rejectionReason === "string"
         ? body.rejectionReason.trim()
         : undefined;
+    const requestedAccountId =
+      typeof body?.accountId === "string" ? body.accountId.trim() : "";
 
     const isAdminDecision =
       requestedStatus === "Approved" || requestedStatus === "Rejected";
@@ -157,8 +160,19 @@ export async function PATCH(
       );
     }
 
-    // Admin workflow: Reject loan (with CAS status check)
+    // Admin workflow: Reject loan (with CAS status check & required rejection reason)
     if (requestedStatus === "Rejected") {
+      if (!rejectionReason) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Rejection reason is required when rejecting a loan application.",
+          },
+          { status: 400 },
+        );
+      }
+
       const updatedRejected = await loansCollection.findOneAndUpdate(
         {
           _id: new ObjectId(id),
@@ -167,8 +181,7 @@ export async function PATCH(
         {
           $set: {
             status: "Rejected",
-            rejectionReason:
-              rejectionReason || "Rejected by Admin after loan review.",
+            rejectionReason: rejectionReason.slice(0, 300),
             reviewedByAdmin: sessionUserEmail,
             updatedAt: new Date().toISOString(),
           },
@@ -220,9 +233,26 @@ export async function PATCH(
       );
     }
 
+    if (!requestedAccountId || !ObjectId.isValid(requestedAccountId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A valid account selection is required for disbursement.",
+        },
+        { status: 400 },
+      );
+    }
+
     const accountFilters: Record<string, unknown>[] = [];
     if (customerId) {
       accountFilters.push({ customerId }, { ownerId: customerId });
+      if (ObjectId.isValid(customerId)) {
+        const customerObjectId = new ObjectId(customerId);
+        accountFilters.push(
+          { customerId: customerObjectId },
+          { ownerId: customerObjectId },
+        );
+      }
     }
     if (customerEmail) {
       accountFilters.push({ ownerEmail: customerEmail });
@@ -230,17 +260,19 @@ export async function PATCH(
 
     const customerAccount =
       accountFilters.length > 0
-        ? await db.collection("accounts").findOne({ $or: accountFilters })
+        ? await db.collection("accounts").findOne({
+            _id: new ObjectId(requestedAccountId),
+            $or: accountFilters,
+          })
         : null;
 
     if (!customerAccount) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Customer does not have an active bank account to disburse the approved loan.",
+          message: "The selected account no longer matches this applicant.",
         },
-        { status: 400 },
+        { status: 409 },
       );
     }
 
@@ -280,6 +312,8 @@ export async function PATCH(
         status: string;
         disbursedAmount: number;
         transactionId: string;
+        accountId: string;
+        accountNumber: string;
       } | null = null;
 
       await mongoSession.withTransaction(async () => {
@@ -300,7 +334,13 @@ export async function PATCH(
               reviewedByAdmin: sessionUserEmail,
               totalPayable: verifiedTotalPayable,
               remainingBalance: verifiedTotalPayable,
+              remainingPrincipal: loanAmount,
+              remainingInterest: Number(
+                Math.max(0, verifiedTotalPayable - loanAmount).toFixed(2),
+              ),
               disbursementTransactionId: transactionId,
+              disbursementAccountId: customerAccount._id.toString(),
+              disbursementAccountNumber: String(customerAccount.accountNumber ?? ""),
               updatedAt: nowIso,
             },
           },
@@ -341,19 +381,13 @@ export async function PATCH(
           );
         }
 
-        const nextBalance = Number(
-          Number(updatedAccount.balance).toFixed(2),
-        );
-
-        // Step 3: Update customer user totalBalance consistently within session
+        // Step 3: Update the customer's aggregate totalBalance consistently within session
         if (customerId && ObjectId.isValid(customerId)) {
           await db.collection("users").updateOne(
             { _id: new ObjectId(customerId) },
             {
-              $set: {
-                totalBalance: nextBalance,
-                updatedAt: nowIso,
-              },
+              $inc: { totalBalance: loanAmount },
+              $set: { updatedAt: nowIso },
             },
             { session: mongoSession },
           );
@@ -379,11 +413,32 @@ export async function PATCH(
           { session: mongoSession },
         );
 
+        // Step 5: Record loan disbursement in immutable Treasury ledger
+        await recordTreasuryEntry(
+          db,
+          {
+            entryType: "LOAN_DISBURSEMENT",
+            amount: loanAmount,
+            description: `Loan disbursement for ${String(loanDoc.loanType ?? "Loan")} (Loan ID: ${id})`,
+            reference: id,
+            sourceTransactionId: transactionId,
+            sourceKey: `LOAN_DISBURSEMENT:${id}`,
+            actorId: String(session?.user?.id ?? ""),
+            actorName: String(session?.user?.name ?? sessionUserEmail),
+            actorEmail: sessionUserEmail,
+            actorRole: "admin",
+            createdAt: nowIso,
+          },
+          mongoSession,
+        );
+
         approvalResponse = {
           id: updatedApproved._id.toString(),
           status: "Active",
           disbursedAmount: loanAmount,
           transactionId,
+          accountId: customerAccount._id.toString(),
+          accountNumber: String(customerAccount.accountNumber ?? ""),
         };
       });
 

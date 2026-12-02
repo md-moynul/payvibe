@@ -8,6 +8,7 @@ import type {
   TAccountType,
 } from "@/types/account.type";
 import { checkRole, isStaffOrAdmin } from "@/lib/checkRole";
+import { recordTreasuryEntry } from "@/lib/treasury";
 
 function generateOpeningBalanceTxnId(): string {
   const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
@@ -223,7 +224,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!customer.kycVerified) {
+    const isKycVerified =
+      customer.kycStatus === "Verified" ||
+      (!customer.kycStatus && customer.kycVerified === true);
+    if (!isKycVerified) {
       return NextResponse.json(
         {
           success: false,
@@ -235,14 +239,18 @@ export async function POST(req: NextRequest) {
     }
 
     const resolvedCustomerId = customer._id.toString();
+    const resolvedCustomerIds: (string | ObjectId)[] = [resolvedCustomerId];
+    if (ObjectId.isValid(resolvedCustomerId)) {
+      resolvedCustomerIds.push(new ObjectId(resolvedCustomerId));
+    }
     const resolvedOwnerEmail = String(
       customer.email ?? ownerEmail ?? "",
     ).toLowerCase();
 
     const existingAccount = await db.collection("accounts").findOne({
       $or: [
-        { customerId: resolvedCustomerId },
-        { ownerId: resolvedCustomerId },
+        { customerId: { $in: resolvedCustomerIds } },
+        { ownerId: { $in: resolvedCustomerIds } },
         ...(resolvedOwnerEmail ? [{ ownerEmail: resolvedOwnerEmail }] : []),
       ],
     });
@@ -296,15 +304,21 @@ export async function POST(req: NextRequest) {
     const mongoSession = client.startSession();
     try {
       await mongoSession.withTransaction(async () => {
-        // Step A: Insert the account document
-        const insertResult = await db
-          .collection("accounts")
-          .insertOne(newAccountDoc, { session: mongoSession });
-        insertedAccountId = insertResult.insertedId.toString();
-
-        // Step B: Update user totalBalance & accountsCount atomically
-        await db.collection("users").updateOne(
-          { _id: targetUserId },
+        const verifiedCustomer = await db.collection("users").updateOne(
+          {
+            _id: targetUserId,
+            $or: [
+              { kycStatus: "Verified" },
+              {
+                kycVerified: true,
+                $or: [
+                  { kycStatus: { $exists: false } },
+                  { kycStatus: null },
+                  { kycStatus: "" },
+                ],
+              },
+            ],
+          },
           {
             $set: {
               accountsCount: 1,
@@ -314,6 +328,15 @@ export async function POST(req: NextRequest) {
           },
           { session: mongoSession },
         );
+        if (verifiedCustomer.matchedCount !== 1) {
+          throw new Error("KYC_NOT_VERIFIED");
+        }
+
+        // Step A: Insert the account document
+        const insertResult = await db
+          .collection("accounts")
+          .insertOne(newAccountDoc, { session: mongoSession });
+        insertedAccountId = insertResult.insertedId.toString();
 
         // Step C: Insert opening balance ledger record only when initialBalance > 0
         if (numericBalance > 0) {
@@ -327,9 +350,10 @@ export async function POST(req: NextRequest) {
           );
 
           if (!existingOB) {
+            const openingTxnId = generateOpeningBalanceTxnId();
             await db.collection("transactions").insertOne(
               {
-                transactionId: generateOpeningBalanceTxnId(),
+                transactionId: openingTxnId,
                 type: "Opening Balance",
                 amount: numericBalance,
                 fee: 0,
@@ -342,6 +366,24 @@ export async function POST(req: NextRequest) {
                 createdAt,
               },
               { session: mongoSession },
+            );
+
+            await recordTreasuryEntry(
+              db,
+              {
+                entryType: "CUSTOMER_DEPOSIT",
+                amount: numericBalance,
+                description: `Opening balance deposit for account ${accountNumber}`,
+                reference: openingTxnId,
+                sourceTransactionId: openingTxnId,
+                sourceKey: `OPENING_BALANCE:${accountNumber}`,
+                actorId: String(roleCheck.session.user.id ?? ""),
+                actorName: String(roleCheck.session.user.name ?? "Reviewer"),
+                actorEmail: String(roleCheck.session.user.email ?? ""),
+                actorRole: String(roleCheck.session.user.role ?? "bank-staff"),
+                createdAt,
+              },
+              mongoSession,
             );
           }
         }
@@ -374,6 +416,16 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    if (error instanceof Error && error.message === "KYC_NOT_VERIFIED") {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Customer KYC is no longer verified. Refresh the customer record before opening an account.",
+        },
+        { status: 403 },
+      );
+    }
     console.error("Create account error:", error);
     return NextResponse.json(
       {

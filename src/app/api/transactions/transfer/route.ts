@@ -3,10 +3,24 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
+import { recordTreasuryEntry } from "@/lib/treasury";
 
 function generateTransferTxnId(): string {
   const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
   return `TXN-FT-${randomDigits}`;
+}
+
+function getValidatedOwnerId(...identifiers: unknown[]): string {
+  for (const identifier of identifiers) {
+    if (identifier instanceof ObjectId) return identifier.toHexString();
+    if (
+      typeof identifier === "string" &&
+      /^[a-f\d]{24}$/i.test(identifier.trim())
+    ) {
+      return identifier.trim();
+    }
+  }
+  return "";
 }
 
 function getBangladeshDailyWindow(now: Date = new Date()): {
@@ -134,7 +148,21 @@ export async function POST(req: NextRequest) {
     // 2. Find sender account belonging to current user
     const ownerConditions: Record<string, unknown>[] = [];
     if (userId) {
-      ownerConditions.push({ customerId: userId }, { ownerId: userId });
+      const userIds: (string | ObjectId)[] = [userId];
+      if (ObjectId.isValid(userId)) {
+        userIds.push(new ObjectId(userId));
+      }
+      const noOwnerId = { $in: [null, ""] };
+      ownerConditions.push(
+        {
+          customerId: { $in: userIds },
+          $or: [
+            { ownerId: { $in: userIds } },
+            { ownerId: noOwnerId },
+          ],
+        },
+        { customerId: noOwnerId, ownerId: { $in: userIds } },
+      );
     }
     if (userEmail) {
       // Email is not ownership: only fall back for accounts with no owner id,
@@ -368,29 +396,34 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        const nextReceiverBalance = Number(
-          Number(updateReceiverResult.balance).toFixed(2),
-        );
-
         // Step E: Update user totalBalance records within session
-        const senderOwnerId = String(
-          senderAccount.ownerId ?? senderAccount.customerId ?? userId,
+        const senderOwnerId = getValidatedOwnerId(
+          senderAccount.ownerId,
+          senderAccount.customerId,
+          userId,
         );
-        if (senderOwnerId && ObjectId.isValid(senderOwnerId)) {
+        if (senderOwnerId) {
           await db.collection("users").updateOne(
             { _id: new ObjectId(senderOwnerId) },
-            { $set: { totalBalance: nextSenderBalance, updatedAt: txnNowIso } },
+            {
+              $inc: { totalBalance: -transferAmount },
+              $set: { updatedAt: txnNowIso },
+            },
             { session: mongoSession },
           );
         }
 
-        const receiverOwnerId = String(
-          receiverAccount.ownerId ?? receiverAccount.customerId ?? "",
+        const receiverOwnerId = getValidatedOwnerId(
+          receiverAccount.ownerId,
+          receiverAccount.customerId,
         );
-        if (receiverOwnerId && ObjectId.isValid(receiverOwnerId)) {
+        if (receiverOwnerId) {
           await db.collection("users").updateOne(
             { _id: new ObjectId(receiverOwnerId) },
-            { $set: { totalBalance: nextReceiverBalance, updatedAt: txnNowIso } },
+            {
+              $inc: { totalBalance: transferAmount },
+              $set: { updatedAt: txnNowIso },
+            },
             { session: mongoSession },
           );
         }
@@ -414,6 +447,27 @@ export async function POST(req: NextRequest) {
             createdAt: txnNowIso,
           },
           { session: mongoSession },
+        );
+
+        // Step G: Record internal transfer in immutable Treasury ledger (zero net cash or liability change)
+        await recordTreasuryEntry(
+          db,
+          {
+            entryType: "INTERNAL_TRANSFER",
+            amount: transferAmount,
+            description:
+              description ||
+              `Internal transfer ${String(senderAccount.accountNumber)} -> ${String(receiverAccount.accountNumber)}`,
+            reference: transactionId,
+            sourceTransactionId: transactionId,
+            sourceKey: `INTERNAL_TRANSFER:${transactionId}`,
+            actorId: userId,
+            actorName: String(session.user.name ?? userEmail),
+            actorEmail: userEmail,
+            actorRole: "customer",
+            createdAt: txnNowIso,
+          },
+          mongoSession,
         );
 
         transferResponseData = {

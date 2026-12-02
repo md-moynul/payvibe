@@ -2,10 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import client, { connectToDatabase } from "@/lib/db";
 import { checkRole } from "@/lib/checkRole";
+import { recordTreasuryEntry } from "@/lib/treasury";
 
 function generateTxnId(prefix: "DP" | "WD") {
   const digits = Math.floor(10000000 + Math.random() * 90000000);
   return `TXN-${prefix}-${digits}`;
+}
+
+function getValidatedOwnerId(...identifiers: unknown[]): string {
+  for (const identifier of identifiers) {
+    if (identifier instanceof ObjectId) return identifier.toHexString();
+    if (
+      typeof identifier === "string" &&
+      /^[a-f\d]{24}$/i.test(identifier.trim())
+    ) {
+      return identifier.trim();
+    }
+  }
+  return "";
 }
 
 export async function PATCH(
@@ -39,18 +53,30 @@ export async function PATCH(
     const reviewerEmail = roleCheck.session.user.email ?? "";
     const requestsCol = db.collection("depositWithdrawalRequests");
 
-    // 1. Rejection is handled atomically via findOneAndUpdate on status: "Pending"
+    const pendingRequestFilter = {
+      _id: new ObjectId(id),
+      $or: [{ status: "Pending" }, { status: null }],
+    };
+
+    // Missing/null status is the legacy representation of Pending.
     if (nextStatus === "Rejected") {
       const rejectResult = await requestsCol.findOneAndUpdate(
-        { _id: new ObjectId(id), status: "Pending" },
         {
-          $set: {
-            status: "Rejected",
-            rejectionReason: rejectionReason || "Rejected by reviewer.",
-            reviewedBy: reviewerEmail,
-            updatedAt: nowIso,
-          },
+          ...pendingRequestFilter,
+          type: { $in: ["Deposit", "Withdrawal"] },
         },
+        [
+          {
+            $set: {
+              status: "Rejected",
+              rejectionReason: {
+                $literal: rejectionReason || "Rejected by reviewer.",
+              },
+              reviewedBy: { $literal: reviewerEmail },
+              updatedAt: nowIso,
+            },
+          },
+        ],
         { returnDocument: "after" },
       );
 
@@ -59,6 +85,12 @@ export async function PATCH(
         if (!existing) {
           return NextResponse.json({ success: false, message: "Request not found." }, { status: 404 });
         }
+        if (existing.type !== "Deposit" && existing.type !== "Withdrawal") {
+          return NextResponse.json(
+            { success: false, message: "Request type must be Deposit or Withdrawal." },
+            { status: 400 },
+          );
+        }
         return NextResponse.json(
           { success: false, message: `Request is already ${String(existing.status)}.` },
           { status: 400 },
@@ -66,7 +98,10 @@ export async function PATCH(
       }
 
       return NextResponse.json(
-        { success: true, message: `${String(rejectResult.type ?? "Request")} request rejected.` },
+        {
+          success: true,
+          message: `${String(rejectResult.type ?? "Deposit")} request rejected.`,
+        },
         { status: 200 },
       );
     }
@@ -81,14 +116,16 @@ export async function PATCH(
       await session.withTransaction(async () => {
         // Step A: Atomically transition request from Pending to Approved
         const reqDoc = await requestsCol.findOneAndUpdate(
-          { _id: new ObjectId(id), status: "Pending" },
-          {
-            $set: {
-              status: "Approved",
-              reviewedBy: reviewerEmail,
-              updatedAt: nowIso,
+          pendingRequestFilter,
+          [
+            {
+              $set: {
+                status: "Approved",
+                reviewedBy: { $literal: reviewerEmail },
+                updatedAt: nowIso,
+              },
             },
-          },
+          ],
           { session, returnDocument: "after" },
         );
 
@@ -100,7 +137,12 @@ export async function PATCH(
           throw new Error(`ALREADY_PROCESSED: Request is already ${String(existing.status)}.`);
         }
 
-        requestType = String(reqDoc.type ?? "Withdrawal");
+        if (reqDoc.type !== "Deposit" && reqDoc.type !== "Withdrawal") {
+          throw new Error(
+            "INVALID_TYPE: Request type must be Deposit or Withdrawal.",
+          );
+        }
+        requestType = reqDoc.type;
         approvedAmount = Number(reqDoc.amount ?? 0);
 
         // Step B: Validate associated bank account
@@ -143,14 +185,21 @@ export async function PATCH(
           throw new Error("INSUFFICIENT_BALANCE: Insufficient account balance to approve withdrawal.");
         }
 
-        const nextBalance = Number(updateAccountResult.balance.toFixed(2));
+        const nextBalance = Number(Number(updateAccountResult.balance).toFixed(2));
 
         // Step D: Update user totalBalance if present
-        const ownerId = String(accountDoc.ownerId ?? accountDoc.customerId ?? reqDoc.customerId ?? "");
-        if (ownerId && ObjectId.isValid(ownerId)) {
+        const ownerId = getValidatedOwnerId(
+          accountDoc.ownerId,
+          accountDoc.customerId,
+          reqDoc.customerId,
+        );
+        if (ownerId) {
           await db.collection("users").updateOne(
             { _id: new ObjectId(ownerId) },
-            { $set: { totalBalance: nextBalance, updatedAt: nowIso } },
+            {
+              $inc: { totalBalance: isDeposit ? amount : -amount },
+              $set: { updatedAt: nowIso },
+            },
             { session },
           );
         }
@@ -183,6 +232,27 @@ export async function PATCH(
           { session },
         );
 
+        // Step G: Record immutable Treasury ledger entry atomically
+        await recordTreasuryEntry(
+          db,
+          {
+            entryType: isDeposit ? "CUSTOMER_DEPOSIT" : "CUSTOMER_WITHDRAWAL",
+            amount,
+            description:
+              String(reqDoc.description ?? "") ||
+              `${isDeposit ? "Approved customer deposit" : "Approved customer withdrawal"} (Request ID: ${id})`,
+            reference: txnId,
+            sourceTransactionId: txnId,
+            sourceKey: `${isDeposit ? "CUSTOMER_DEPOSIT" : "CUSTOMER_WITHDRAWAL"}:${id}`,
+            actorId: String(roleCheck.session.user.id ?? ""),
+            actorName: String(roleCheck.session.user.name ?? "Reviewer"),
+            actorEmail: reviewerEmail,
+            actorRole: String(roleCheck.session.user.role ?? "bank-staff"),
+            createdAt: nowIso,
+          },
+          session,
+        );
+
         approvalResponse = { transactionId: txnId, newBalance: nextBalance };
       });
 
@@ -201,6 +271,12 @@ export async function PATCH(
       }
       if (msg.startsWith("ALREADY_PROCESSED:")) {
         return NextResponse.json({ success: false, message: msg.replace("ALREADY_PROCESSED: ", "") }, { status: 400 });
+      }
+      if (msg.startsWith("INVALID_TYPE:")) {
+        return NextResponse.json(
+          { success: false, message: msg.replace("INVALID_TYPE: ", "") },
+          { status: 400 },
+        );
       }
       if (msg.startsWith("INSUFFICIENT_BALANCE:")) {
         return NextResponse.json({ success: false, message: msg.replace("INSUFFICIENT_BALANCE: ", "") }, { status: 400 });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
+import { recordTreasuryEntry } from "@/lib/treasury";
 
 const REPAYMENT_START_DAY = 1;
 const REPAYMENT_END_DAY = 10;
@@ -214,6 +215,52 @@ export async function POST(
     const payAmount = Number(
       Math.min(requestedPay, currentRemaining).toFixed(2),
     );
+    const principalTotal = Number(
+      loanDoc.requestedAmount ?? loanDoc.totalPayable ?? currentRemaining,
+    );
+    const totalPayable = Number(
+      loanDoc.totalPayable ?? principalTotal,
+    );
+    const totalInterest = Number(
+      Math.max(0, totalPayable - principalTotal).toFixed(2),
+    );
+    const durationMonths = Math.max(
+      1,
+      Math.trunc(Number(loanDoc.durationMonths ?? 1)) || 1,
+    );
+    const paidInstallments = Math.max(
+      0,
+      Math.trunc(Number(loanDoc.paidInstallments ?? 0)) || 0,
+    );
+    const monthlyInterest = Number(
+      (totalInterest / durationMonths).toFixed(2),
+    );
+    const remainingInterest = Number(
+      Math.max(
+        0,
+        Number(
+          loanDoc.remainingInterest ??
+            totalInterest - monthlyInterest * paidInstallments,
+        ),
+      ).toFixed(2),
+    );
+    const remainingPrincipal = Number(
+      Math.max(
+        0,
+        Number(loanDoc.remainingPrincipal ?? currentRemaining - remainingInterest),
+      ).toFixed(2),
+    );
+    const interestPortion = Number(
+      Math.min(
+        payAmount,
+        payAmount >= currentRemaining - 0.001
+          ? remainingInterest
+          : Math.min(monthlyInterest, remainingInterest),
+      ).toFixed(2),
+    );
+    const principalPortion = Number(
+      (payAmount - interestPortion).toFixed(2),
+    );
 
     const accountFilters: Record<string, unknown>[] = [];
     if (loanCustomerId) {
@@ -356,10 +403,6 @@ export async function POST(
           );
         }
 
-        const nextAccountBalance = Number(
-          Number(updateAccountResult.balance).toFixed(2),
-        );
-
         // Step D: Atomically update loan state & decrement remainingBalance
         // Enforces: status is Active/Approved, remainingBalance >= payAmount, and monthly period not already paid
         const isFullPay = payAmount >= currentRemaining - 0.001;
@@ -376,6 +419,12 @@ export async function POST(
             ? {
                 $set: {
                   remainingBalance: 0,
+                  remainingPrincipal: Number(
+                    Math.max(0, remainingPrincipal - principalPortion).toFixed(2),
+                  ),
+                  remainingInterest: Number(
+                    Math.max(0, remainingInterest - interestPortion).toFixed(2),
+                  ),
                   status: "Completed",
                   lastRepaymentMonth: repaymentPeriod,
                   lastRepaymentAt: nowIso,
@@ -388,6 +437,8 @@ export async function POST(
             : {
                 $inc: {
                   remainingBalance: -payAmount,
+                  remainingPrincipal: -principalPortion,
+                  remainingInterest: -interestPortion,
                   paidInstallments: 1,
                 },
                 $set: {
@@ -442,10 +493,8 @@ export async function POST(
           await db.collection("users").updateOne(
             { _id: new ObjectId(loanCustomerId) },
             {
-              $set: {
-                totalBalance: nextAccountBalance,
-                updatedAt: nowIso,
-              },
+              $inc: { totalBalance: -payAmount },
+              $set: { updatedAt: nowIso },
             },
             { session: mongoSession },
           );
@@ -465,6 +514,8 @@ export async function POST(
             loanId: id,
             type: "Loan Repayment",
             amount: payAmount,
+            principalAmount: principalPortion,
+            interestRevenue: interestPortion,
             fee: 0,
             status: "Completed",
             paymentStatus: "On Time",
@@ -472,6 +523,25 @@ export async function POST(
             createdAt: nowIso,
           },
           { session: mongoSession },
+        );
+
+        // Step G: Record loan repayment in immutable Treasury ledger
+        await recordTreasuryEntry(
+          db,
+          {
+            entryType: "LOAN_REPAYMENT",
+            amount: payAmount,
+            description: `Loan installment repayment for ${String(loanDoc.loanType ?? "Loan")} (Loan ID: ${id})`,
+            reference: transactionId,
+            sourceTransactionId: transactionId,
+            sourceKey: `LOAN_REPAYMENT:${transactionId}`,
+            actorId: loanCustomerId,
+            actorName: String(session.user?.name ?? loanCustomerEmail),
+            actorEmail: loanCustomerEmail,
+            actorRole: "customer",
+            createdAt: nowIso,
+          },
+          mongoSession,
         );
 
         repaymentResponseData = {
