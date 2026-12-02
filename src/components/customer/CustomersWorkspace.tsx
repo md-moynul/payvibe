@@ -228,6 +228,7 @@ export default function CustomersWorkspace() {
       const response = await updateCustomerKyc({
         id: customer.id,
         kycVerified: true,
+        expectedKycVersion: customer.kycVersion ?? 0,
       }).unwrap();
 
       toast.success(response.message || `KYC approved for ${customer.name}`);
@@ -342,8 +343,8 @@ export default function CustomersWorkspace() {
           canUpdateCustomerStatus={canUpdateCustomerStatus}
           isUpdatingStatus={isBusy}
           onQuickCreateAccount={handleQuickCreateAccount}
-          onEditAccount={handleEditAccount}
-          onFreezeAccount={handleFreezeAccount}
+          onEditAccount={canUpdateCustomerStatus ? handleEditAccount : undefined}
+          onFreezeAccount={canUpdateCustomerStatus ? handleFreezeAccount : undefined}
           onApproveKyc={handleApproveKyc}
           onUpdateCustomerStatus={handleUpdateCustomerStatus}
           onViewDetails={

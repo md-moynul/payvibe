@@ -186,17 +186,17 @@ export default function CustomerTransactionsPage() {
             <AlertCircle className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               Failed to Load Transaction History
             </h2>
-            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+            <p className="text-xs text-(--text-secondary) max-w-md mx-auto">
               We encountered an issue retrieving your ledger records. Please verify your connection or retry.
             </p>
           </div>
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Retry Query</span>
@@ -214,14 +214,14 @@ export default function CustomerTransactionsPage() {
           />
 
           {/* Navigation View Tabs (Ledger vs Pending Requests) */}
-          <div className="flex items-center gap-2 border-b border-[var(--border)] pb-2 text-xs">
+          <div className="flex items-center gap-2 border-b border-(--border) pb-2 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab("ledger")}
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
                 activeTab === "ledger"
-                  ? "bg-[var(--primary)] text-white shadow-xs"
-                  : "bg-[var(--surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
+                  ? "bg-(--primary) text-white shadow-xs"
+                  : "bg-(--surface-secondary)/50 text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary)"
               }`}
             >
               <ArrowUpDown className="h-3.5 w-3.5" />
@@ -233,8 +233,8 @@ export default function CustomerTransactionsPage() {
               onClick={() => setActiveTab("requests")}
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
                 activeTab === "requests"
-                  ? "bg-[var(--primary)] text-white shadow-xs"
-                  : "bg-[var(--surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
+                  ? "bg-(--primary) text-white shadow-xs"
+                  : "bg-(--surface-secondary)/50 text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary)"
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
@@ -301,25 +301,25 @@ export default function CustomerTransactionsPage() {
           ) : (
             /* Pending Deposit & Withdrawal Requests View */
             <div className="space-y-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xs">
                 <div>
-                  <h2 className="text-base font-bold text-[var(--text-primary)]">
+                  <h2 className="text-base font-bold text-(--text-primary)">
                     Deposit &amp; Withdrawal Processing Queue
                   </h2>
-                  <p className="text-xs text-[var(--text-secondary)]">
+                  <p className="text-xs text-(--text-secondary)">
                     Real-time status updates on submitted deposit and withdrawal authorization requests.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => router.push("/dashboard/customer/deposits-withdrawals")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/60 text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer w-fit shadow-2xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface-secondary)/60 text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer w-fit shadow-2xs"
                 >
                   <span>Deposit &amp; Withdrawal Hub</span>
                 </button>
               </div>
 
-              <RequestsTable requests={requests} />
+              <RequestsTable requests={requests} headerVariant="primary" />
             </div>
           )}
         </div>

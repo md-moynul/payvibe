@@ -36,6 +36,7 @@ export interface ITransaction {
   receiverAccount?: string;
   customerId?: string;
   customerEmail?: string;
+  loanId?: string;
   description?: string;
   flagged?: boolean;
   flagReason?: string;
@@ -46,6 +47,7 @@ export interface ITransactionsQueryParams {
   search?: string;
   type?: string;
   status?: string;
+  loanId?: string;
   from?: string;
   to?: string;
   page?: number;

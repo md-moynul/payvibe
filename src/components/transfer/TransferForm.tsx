@@ -110,18 +110,18 @@ export default function TransferForm({
   const numericAmount = Number(amount) || 0;
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs transition-all lg:col-span-2">
+    <div className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-xs transition-all lg:col-span-2">
       {/* Form Title & Badge */}
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 mb-5">
+      <div className="flex items-center justify-between border-b border-(--border) pb-4 mb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary)">
             <Send className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               {isReviewStep ? "Review Transfer Details" : "Send Money"}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {isReviewStep
                 ? "Verify the transaction details before confirming funds transfer."
                 : "Instant, zero-fee transfers within the PayVibe banking network."}
@@ -131,7 +131,7 @@ export default function TransferForm({
         <Chip
           size="sm"
           variant="soft"
-          className="text-[10px] font-semibold bg-[var(--primary-soft)] text-[var(--primary)] h-5"
+          className="text-[10px] font-semibold bg-(--primary-soft) text-(--primary) h-5"
         >
           {isReviewStep ? "Step 2 of 2" : "Zero Fee"}
         </Chip>
@@ -139,7 +139,7 @@ export default function TransferForm({
 
       {/* Error Alert */}
       {activeError && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3.5 text-xs text-[var(--error)] animate-in fade-in">
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-(--error)/30 bg-(--error)/10 p-3.5 text-xs text-(--error) animate-in fade-in">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <span className="font-bold">Transaction Alert</span>
@@ -151,28 +151,28 @@ export default function TransferForm({
       {/* Review Step Card */}
       {isReviewStep ? (
         <div className="space-y-5">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 p-4 space-y-3.5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+          <div className="rounded-xl border border-(--border) bg-(--surface-secondary)/50 p-4 space-y-3.5">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
-                <Wallet className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <Wallet className="h-3.5 w-3.5 text-(--text-muted)" />
                 Source Account
               </span>
-              <span className="font-mono font-bold text-[var(--text-primary)]">
+              <span className="font-mono font-bold text-(--text-primary)">
                 {selectedAccount?.accountNumber} ({selectedAccount?.accountType || "Savings"})
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
-                <CreditCard className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <CreditCard className="h-3.5 w-3.5 text-(--text-muted)" />
                 Recipient Account
               </span>
-              <span className="font-mono font-bold text-[var(--primary)] uppercase">
+              <span className="font-mono font-bold text-(--primary) uppercase">
                 {recipientAccountNumber.trim().toUpperCase()}
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                 Transfer Fee
@@ -183,22 +183,22 @@ export default function TransferForm({
             </div>
 
             {description.trim() && (
-              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between text-xs text-(--text-secondary)">
                 <span className="flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                  <FileText className="h-3.5 w-3.5 text-(--text-muted)" />
                   Note / Reference
                 </span>
-                <span className="italic text-[var(--text-primary)] truncate max-w-xs">
+                <span className="italic text-(--text-primary) truncate max-w-xs">
                   &ldquo;{description.trim()}&rdquo;
                 </span>
               </div>
             )}
 
-            <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-primary)]">
+            <div className="pt-3 border-t border-(--border) flex items-center justify-between">
+              <span className="text-xs font-semibold text-(--text-primary)">
                 Total Transfer Amount
               </span>
-              <span className="text-xl font-bold tracking-tight text-[var(--primary)]">
+              <span className="text-xl font-bold tracking-tight text-(--primary)">
                 {formatCurrency(numericAmount)}
               </span>
             </div>
@@ -210,13 +210,13 @@ export default function TransferForm({
           </div>
 
           {/* Review Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-(--border)">
             <Button
               type="button"
               variant="outline"
               isDisabled={isTransferring}
               onPress={() => setIsReviewStep(false)}
-              className="font-medium text-xs rounded-xl px-4 h-10 border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]"
+              className="font-medium text-xs rounded-xl px-4 h-10 border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary)"
             >
               Back to Edit
             </Button>
@@ -226,7 +226,7 @@ export default function TransferForm({
               variant="primary"
               isDisabled={isTransferring}
               onPress={() => handleFinalSubmit()}
-              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-(--primary) hover:bg-(--primary-hover) text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             >
               {isTransferring ? (
                 <>
@@ -248,14 +248,14 @@ export default function TransferForm({
           {/* 1. Source Account Selector (if customer has 2+ accounts) */}
           {accounts.length > 1 && (
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Source Account
               </label>
               <select
                 value={selectedAccount?.id ?? ""}
                 onChange={(e) => onAccountChange(e.target.value)}
                 disabled={isTransferring}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--brand-primary-light)]/30"
+                className="w-full rounded-xl border border-(--border) bg-(--surface) px-3.5 py-2.5 text-xs font-semibold text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -269,15 +269,15 @@ export default function TransferForm({
           {/* 2. Recipient Account Number */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Recipient Account Number
               </label>
-              <span className="text-[11px] text-[var(--text-muted)]">
+              <span className="text-[11px] text-(--text-muted)">
                 PayVibe network accounts
               </span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                 <CreditCard className="h-4 w-4" />
               </div>
               <input
@@ -290,7 +290,7 @@ export default function TransferForm({
                   if (validationError) setValidationError(null);
                 }}
                 placeholder="e.g. PV-58610105"
-                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-normal focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-(--border) bg-(--surface) font-mono text-xs font-bold uppercase tracking-wider text-(--text-primary) placeholder:text-(--text-muted) placeholder:font-normal focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
               />
             </div>
           </div>
@@ -298,19 +298,19 @@ export default function TransferForm({
           {/* 3. Transfer Amount & Quick Amount Buttons */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Transfer Amount
               </label>
-              <span className="text-xs text-[var(--text-muted)]">
+              <span className="text-xs text-(--text-muted)">
                 Available:{" "}
-                <strong className="text-[var(--text-primary)] font-semibold">
+                <strong className="text-(--text-primary) font-semibold">
                   {formatCurrency(Number(selectedAccount?.balance ?? 0))}
                 </strong>
               </span>
             </div>
 
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none font-bold text-sm text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none font-bold text-sm text-(--text-muted)">
                 ৳
               </div>
               <input
@@ -325,14 +325,14 @@ export default function TransferForm({
                   if (validationError) setValidationError(null);
                 }}
                 placeholder="0.00"
-                className="w-full h-10 pl-8 pr-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-normal focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-8 pr-3.5 rounded-xl border border-(--border) bg-(--surface) text-sm font-bold text-(--text-primary) placeholder:text-(--text-muted) placeholder:font-normal focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
               />
             </div>
 
             {/* Quick Amount Chips */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] mr-1">
-                <Sparkles className="h-3 w-3 text-[var(--primary)]" />
+              <span className="flex items-center gap-1 text-[11px] font-medium text-(--text-muted) mr-1">
+                <Sparkles className="h-3 w-3 text-(--primary)" />
                 Quick:
               </span>
               {QUICK_AMOUNTS.map((val) => (
@@ -340,7 +340,7 @@ export default function TransferForm({
                   key={val}
                   type="button"
                   onClick={() => handleAddQuickAmount(val)}
-                  className="h-7 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)] transition-colors cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg border border-(--border) bg-(--surface) text-[11px] font-semibold text-(--text-secondary) hover:border-(--primary) hover:text-(--primary) hover:bg-(--primary-soft) transition-colors cursor-pointer"
                 >
                   +৳{val.toLocaleString("en-BD")}
                 </button>
@@ -351,13 +351,13 @@ export default function TransferForm({
           {/* 4. Security Transaction PIN */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Security Transaction PIN
               </label>
-              <span className="text-[11px] text-[var(--text-muted)]">4–6 digits</span>
+              <span className="text-[11px] text-(--text-muted)">4–6 digits</span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                 <Lock className="h-4 w-4" />
               </div>
               <input
@@ -372,12 +372,12 @@ export default function TransferForm({
                   if (validationError) setValidationError(null);
                 }}
                 placeholder="••••"
-                className="w-full h-10 pl-10 pr-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] font-mono text-sm tracking-widest text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-10 pr-10 rounded-xl border border-(--border) bg-(--surface) font-mono text-sm tracking-widest text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPin(!showPin)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer"
                 tabIndex={-1}
                 aria-label={showPin ? "Hide PIN" : "Show PIN"}
               >
@@ -388,11 +388,11 @@ export default function TransferForm({
 
           {/* 5. Optional Reference / Note */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label className="text-xs font-semibold text-(--text-primary)">
               Note or Reference (Optional)
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                 <FileText className="h-4 w-4" />
               </div>
               <input
@@ -401,18 +401,18 @@ export default function TransferForm({
                 value={description}
                 onChange={(e) => onDescriptionChange(e.target.value)}
                 placeholder="e.g. Family support, dinner split, rent"
-                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-(--border) bg-(--surface) text-xs text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
               />
             </div>
           </div>
 
           {/* Form Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-(--border)">
             <Button
               type="button"
               variant="outline"
               onPress={onCancel}
-              className="font-medium text-xs rounded-xl px-4 h-10 border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]"
+              className="font-medium text-xs rounded-xl px-4 h-10 border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary)"
             >
               Cancel
             </Button>
@@ -420,7 +420,7 @@ export default function TransferForm({
             <Button
               type="submit"
               variant="primary"
-              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-(--primary) hover:bg-(--primary-hover) text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             >
               <span>Review Transfer</span>
               <ArrowRight className="h-3.5 w-3.5" />

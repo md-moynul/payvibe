@@ -52,7 +52,7 @@ const ACCOUNT_STATUS_OPTIONS: { label: string; value: "ALL" | TAccountStatus }[]
 export default function AccountView() {
   const router = useRouter();
   const rawRole = useAppSelector(selectUserRole);
-  const { isAdmin, canManageAccounts, canCreateAccount, canFreezeAccount } =
+  const { isAdmin, canCreateAccount } =
     getRoleAccess(rawRole);
 
   const [search, setSearch] = useState("");
@@ -214,7 +214,7 @@ export default function AccountView() {
       {/* 2. Top Metric Highlights */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Liquidity */}
-        <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-card via-card to-blue-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
+        <Card className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-linear-to-br from-card via-card to-blue-500/5 p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-md">
           <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-blue-500/10 blur-2xl transition-all duration-300 group-hover:bg-blue-500/20 pointer-events-none" />
           <div className="relative space-y-3">
             <div className="flex items-center justify-between">
@@ -331,7 +331,7 @@ export default function AccountView() {
           </div>
 
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative flex-1 min-w-50">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
@@ -413,11 +413,11 @@ export default function AccountView() {
       <AccountsTable
         accounts={filteredAccounts}
         isAdmin={isAdmin}
-        canFreeze={canFreezeAccount || canManageAccounts}
+        canFreeze={isAdmin}
         isTogglingFreeze={isTogglingFreeze}
         onViewDetails={handleViewDetails}
-        onEditLimits={(acc) => setEditingLimitAccount(acc)}
-        onToggleFreeze={handleToggleFreeze}
+        onEditLimits={isAdmin ? (acc) => setEditingLimitAccount(acc) : undefined}
+        onToggleFreeze={isAdmin ? handleToggleFreeze : undefined}
         headerVariant={rawRole === "bank-staff" ? "primary" : "default"}
       />
 

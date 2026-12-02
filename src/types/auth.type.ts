@@ -14,10 +14,21 @@ export interface IInitialState {
   loading: boolean;
   error: string | null;
 }
-export interface IUpdateCustomerKycPayload {
+type ICustomerKycDecision =
+  | {
+      kycStatus: "Verified" | "Rejected" | "Pending";
+      kycVerified?: boolean;
+    }
+  | {
+      kycStatus?: never;
+      kycVerified: boolean;
+    };
+
+export type IUpdateCustomerKycPayload = ICustomerKycDecision & {
   id: string;
-  kycVerified: boolean;
-}
+  expectedKycVersion: number;
+  rejectionReason?: string;
+};
 
 export interface IUpdateCustomerKycResponse {
   success: boolean;
@@ -25,5 +36,8 @@ export interface IUpdateCustomerKycResponse {
   data: {
     id: string;
     kycVerified: boolean;
+    kycStatus: "Verified" | "Rejected" | "Pending";
+    kycRejectionReason?: string;
+    kycVersion: number;
   };
 }

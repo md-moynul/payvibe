@@ -28,7 +28,7 @@ const STAFF_MODULES = [
     href: "/dashboard/staff/loans",
     cta: "Review Loans",
     icon: Landmark,
-    iconBoxClass: "bg-[var(--primary-soft)] text-[var(--primary)]",
+    iconBoxClass: "bg-(--primary-soft) text-(--primary)",
     primary: false,
   },
   {
@@ -55,7 +55,7 @@ const STAFF_MODULES = [
     href: "/dashboard/staff/accounts",
     cta: "View Accounts",
     icon: Wallet,
-    iconBoxClass: "bg-[var(--primary-soft)] text-[var(--primary)]",
+    iconBoxClass: "bg-(--primary-soft) text-(--primary)",
     primary: false,
   },
 ];
@@ -70,7 +70,7 @@ export default function StaffQuickActionsGrid() {
         return (
           <Card
             key={mod.href}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs transition-all hover:border-[var(--brand-primary-light)] hover:shadow-md"
+            className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xs transition-all hover:border-[var(--brand-primary-light)] hover:shadow-md"
           >
             <CardContent className="flex h-full flex-col justify-between gap-4 p-0">
               <div className="space-y-2">
@@ -79,10 +79,10 @@ export default function StaffQuickActionsGrid() {
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                <h2 className="text-sm font-bold text-(--text-primary)">
                   {mod.title}
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-xs text-(--text-secondary) leading-relaxed">
                   {mod.description}
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function StaffQuickActionsGrid() {
                 className={`w-full justify-between gap-1.5 rounded-xl font-semibold text-xs h-9 cursor-pointer ${
                   mod.primary
                     ? "bg-[#635BFF] hover:bg-[#4F46E5] !text-white shadow-xs"
-                    : "border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--brand-primary-light)] hover:bg-[var(--surface-secondary)]"
+                    : "border-(--border) text-(--text-primary) hover:border-[var(--brand-primary-light)] hover:bg-(--surface-secondary)"
                 }`}
               >
                 <span className={mod.primary ? "text-white" : ""}>{mod.cta}</span>

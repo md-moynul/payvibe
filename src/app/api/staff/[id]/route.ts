@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { checkAdminRole } from "@/lib/checkRole";
 import { connectToDatabase } from "@/lib/db";
+import { PHONE_ERROR_MESSAGE, normalizePhoneNumber } from "@/lib/phone";
 
 export async function PATCH(
   req: NextRequest,
@@ -21,12 +22,33 @@ export async function PATCH(
 
     const body = await req.json();
     const updateFields: Record<string, unknown> = {};
+    const unsetFields: Record<string, ""> = {};
 
     if (typeof body?.name === "string" && body.name.trim()) {
       updateFields.name = body.name.trim();
     }
-    if (typeof body?.phone === "string") {
-      updateFields.phone = body.phone.trim();
+    if (body?.phone !== undefined) {
+      if (body.phone !== null && typeof body.phone !== "string") {
+        return NextResponse.json(
+          { success: false, message: PHONE_ERROR_MESSAGE },
+          { status: 400 },
+        );
+      }
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+      if (!phone) {
+        updateFields.phone = "";
+        unsetFields.canonicalPhone = "";
+      } else {
+        const canonicalPhone = normalizePhoneNumber(phone, "BD");
+        if (!canonicalPhone) {
+          return NextResponse.json(
+            { success: false, message: PHONE_ERROR_MESSAGE },
+            { status: 400 },
+          );
+        }
+        updateFields.phone = canonicalPhone;
+        updateFields.canonicalPhone = canonicalPhone;
+      }
     }
     if (
       body?.status === "Active" ||
@@ -48,7 +70,10 @@ export async function PATCH(
       .collection("users")
       .findOneAndUpdate(
         { _id: new ObjectId(id), role: "bank-staff" },
-        { $set: updateFields },
+        {
+          $set: updateFields,
+          ...(Object.keys(unsetFields).length > 0 ? { $unset: unsetFields } : {}),
+        },
         { returnDocument: "after" },
       );
 
@@ -82,6 +107,20 @@ export async function PATCH(
       { status: 200 },
     );
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: number }).code === 11000
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A user with this mobile number already exists.",
+        },
+        { status: 409 },
+      );
+    }
     console.error("Update staff error:", error);
     return NextResponse.json(
       {

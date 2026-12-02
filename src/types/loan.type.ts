@@ -23,7 +23,25 @@ export interface ILoan {
   customerEmail?: string;
   staffNotes?: string;
   remainingBalance?: number;
+  accountId?: string;
+  accountNumber?: string;
+  accountStatus?: string;
+  rejectionReason?: string;
+  approvedAt?: string;
+  disbursementTransactionId?: string;
+  disbursementAccountId?: string;
+  disbursementAccountNumber?: string;
+  reviewedByAdmin?: string;
   createdAt?: string;
+}
+
+export interface ILoansQueryParams {
+  search?: string;
+  status?: string;
+  loanType?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface IApplyLoanPayload {
@@ -39,6 +57,20 @@ export interface ILoansResponse {
   success: boolean;
   message: string;
   data: ILoan[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  summary?: {
+    totalLoans: number;
+    pendingApplications: number;
+    approvedLoans: number;
+    rejectedLoans: number;
+    totalDisbursedAmount: number;
+    outstandingLoanAmount: number;
+  };
 }
 
 export interface IApplyLoanResponse {
@@ -67,6 +99,7 @@ export interface IDecideLoanPayload {
   id: string;
   status: TLoanDecisionStatus;
   rejectionReason?: string;
+  accountId?: string;
 }
 
 export interface IDecideLoanResponse {
@@ -77,6 +110,8 @@ export interface IDecideLoanResponse {
     status: TLoanStatus;
     disbursedAmount?: number;
     transactionId?: string;
+    accountId?: string;
+    accountNumber?: string;
   };
 }
 export interface IRepayLoanPayload {
@@ -125,6 +160,7 @@ export interface IApplicantInfoPayload {
     employmentStatus: string;
   };
   account: {
+    id: string;
     accountNumber: string;
     accountType: string;
     balance: number;

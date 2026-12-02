@@ -26,7 +26,7 @@ const QUICK_ACTIONS: IQuickAction[] = [
     description: "Send money instantly to internal PayVibe or external accounts.",
     href: "/dashboard/customer/transfers",
     icon: Send,
-    accentColor: "text-[var(--primary)] bg-[var(--primary-soft)] border-[var(--primary)]/20",
+    accentColor: "text-(--primary) bg-(--primary-soft) border-(--primary)/20",
     badgeText: "Instant Transfer",
   },
   {
@@ -60,16 +60,16 @@ export default function CustomerQuickActions() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-(--text-muted)">
             Quick Actions
           </h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-xs text-(--text-secondary)">
             Direct shortcuts to daily banking workflows
           </p>
         </div>
         <Link
           href="/dashboard/customer/transactions"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-(--primary) hover:underline"
         >
           <ReceiptText className="h-3.5 w-3.5" />
           <span>Full History</span>
@@ -83,7 +83,7 @@ export default function CustomerQuickActions() {
             <Link
               key={action.title}
               href={action.href}
-              className="group relative flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/50 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+              className="group relative flex flex-col justify-between rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-(--primary)/50 hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -92,22 +92,22 @@ export default function CustomerQuickActions() {
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <span className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)]">
+                  <span className="text-[10px] font-semibold tracking-wider text-(--text-muted)">
                     {action.badgeText}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
+                  <h3 className="text-sm font-bold text-(--text-primary) group-hover:text-(--primary) transition-colors">
                     {action.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-xs text-(--text-secondary) line-clamp-2 leading-relaxed">
                     {action.description}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs font-semibold text-[var(--primary)]">
+              <div className="mt-4 pt-3 border-t border-(--border) flex items-center justify-between text-xs font-semibold text-(--primary)">
                 <span>Proceed</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </div>

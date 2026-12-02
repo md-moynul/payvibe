@@ -31,6 +31,7 @@ import type { TCustomerStatus } from "@/types/customer.type";
 export interface ICustomerWithAccount extends IDummyCustomer {
   accountId?: string;
   accountStatus?: TAccountStatus;
+  kycVersion?: number;
 }
 
 interface ICustomersTableProps {
@@ -92,7 +93,7 @@ export default function CustomersTable({
   const isPrimaryHeader = headerVariant === "primary";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
@@ -269,26 +270,30 @@ export default function CustomersTable({
 
                       {hasBankAccount ? (
                         <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onPress={() => onEditAccount?.(customer)}
-                            className="gap-1.5 font-medium"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            <span>Edit</span>
-                          </Button>
+                          {onEditAccount && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onPress={() => onEditAccount(customer)}
+                              className="gap-1.5 font-medium"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>Edit</span>
+                            </Button>
+                          )}
 
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            isDisabled={isUpdatingStatus}
-                            onPress={() => onFreezeAccount?.(customer)}
-                            className="gap-1.5 font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
-                          >
-                            <Snowflake className="h-3.5 w-3.5" />
-                            <span>{isFrozen ? "Unfreeze" : "Freeze"}</span>
-                          </Button>
+                          {onFreezeAccount && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isDisabled={isUpdatingStatus}
+                              onPress={() => onFreezeAccount(customer)}
+                              className="gap-1.5 font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
+                            >
+                              <Snowflake className="h-3.5 w-3.5" />
+                              <span>{isFrozen ? "Unfreeze" : "Freeze"}</span>
+                            </Button>
+                          )}
                         </>
                       ) : (
                         <Tooltip delay={150}>

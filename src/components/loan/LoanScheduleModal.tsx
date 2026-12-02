@@ -16,6 +16,8 @@ interface ILoanScheduleModalProps {
   isOpen: boolean;
   loan: ILoan | null;
   transactions: ITransaction[];
+  isLoadingTransactions: boolean;
+  isTransactionsError: boolean;
   onClose: () => void;
 }
 
@@ -41,17 +43,15 @@ export default function LoanScheduleModal({
   isOpen,
   loan,
   transactions,
+  isLoadingTransactions,
+  isTransactionsError,
   onClose,
 }: ILoanScheduleModalProps) {
   const repaymentHistory = useMemo(() => {
     if (!loan) return [];
     return transactions.filter((txn) => {
       if (txn.type !== "Loan Repayment") return false;
-      const desc = (txn.description || "").toLowerCase();
-      return (
-        desc.includes(loan.id.toLowerCase()) ||
-        desc.includes((loan.loanType || "").toLowerCase())
-      );
+      return txn.loanId?.toLowerCase() === loan.id.toLowerCase();
     });
   }, [loan, transactions]);
 
@@ -103,7 +103,7 @@ export default function LoanScheduleModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-6">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-2xl space-y-6">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
           <div className="flex items-start gap-3">
@@ -215,7 +215,15 @@ export default function LoanScheduleModal({
             </h3>
           </div>
 
-          {repaymentHistory.length === 0 ? (
+          {isLoadingTransactions ? (
+            <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+              Loading repayment transactions...
+            </div>
+          ) : isTransactionsError ? (
+            <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+              Repayment transaction history is currently unavailable.
+            </div>
+          ) : repaymentHistory.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
               No installment payments recorded for this loan yet.
             </div>

@@ -65,7 +65,10 @@ export interface IUpdateAccountStatusPayload {
 
 export interface IUpdateAccountLimitsPayload {
   id: string;
-  dailyLimit?: number;
-  maxSingleTransaction?: number;
-  minBalance?: number;
+  dailyLimit: number;
+  maxSingleTransaction: number;
+  minBalance: number;
+  expectedDailyLimit: number;
+  expectedMaxSingleTransaction: number;
+  expectedMinBalance: number;
 }

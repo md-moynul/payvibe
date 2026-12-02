@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Alert,
@@ -23,18 +23,14 @@ import {
   Calendar,
   Landmark,
   Mail,
-  Pencil,
   RefreshCw,
   ShieldCheck,
-  Snowflake,
   Wallet,
 } from "lucide-react";
 import type { IAccount } from "@/types/account.type";
 import type { ITransaction } from "@/types/transaction.type";
 import { useGetAccountByIdQuery } from "@/redux/features/account";
 import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
-import CreateAccountModal from "@/components/account/CreateAccountModal";
-import FreezeAccountModal from "@/components/account/FreezeAccountModal";
 
 function getStatusColor(status: string) {
   switch (status) {
@@ -83,24 +79,12 @@ export default function StaffAccountDetailsPage() {
     [txnsData],
   );
 
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isFreezeOpen, setIsFreezeOpen] = useState(false);
-
-  const handleModalSuccess = async () => {
-    setIsEditOpen(false);
-    setIsFreezeOpen(false);
-    await refetch();
-    if (account?.accountNumber) {
-      await refetchTxns();
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="mx-auto max-w-6xl p-4 sm:p-6">
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center shadow-xs">
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-12 text-center shadow-xs">
           <Spinner size="md" color="accent" />
-          <span className="text-sm text-[var(--text-muted)]">
+          <span className="text-sm text-(--text-muted)">
             Loading account details...
           </span>
         </Card>
@@ -141,7 +125,6 @@ export default function StaffAccountDetailsPage() {
     );
   }
 
-  const isFrozen = account.status === "Frozen";
   const holderName = account.customerName || account.ownerName || "Customer";
   const holderInitials = holderName
     .split(" ")
@@ -161,7 +144,7 @@ export default function StaffAccountDetailsPage() {
             variant="outline"
             aria-label="Back to staff accounts"
             onPress={() => router.push("/dashboard/staff/accounts")}
-            className="rounded-xl border-[var(--border)] cursor-pointer"
+            className="rounded-xl border-(--border) cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -171,7 +154,7 @@ export default function StaffAccountDetailsPage() {
                 size="sm"
                 variant="soft"
                 color="accent"
-                className="font-semibold bg-[var(--primary-soft)] text-[var(--primary)]"
+                className="font-semibold bg-(--primary-soft) text-(--primary)"
               >
                 Staff Portal
               </Chip>
@@ -184,12 +167,12 @@ export default function StaffAccountDetailsPage() {
                 {account.status}
               </Chip>
             </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-(--text-primary)">
               Account Details
             </h1>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               Account No:{" "}
-              <span className="font-mono font-semibold text-[var(--text-primary)] select-all">
+              <span className="font-mono font-semibold text-(--text-primary) select-all">
                 {account.accountNumber || "N/A"}
               </span>{" "}
               • ID: <span className="font-mono">{account.id}</span>
@@ -205,67 +188,46 @@ export default function StaffAccountDetailsPage() {
               refetch();
               if (account.accountNumber) refetchTxns();
             }}
-            className="gap-1.5 rounded-xl border-[var(--border)] font-semibold cursor-pointer"
+            className="gap-1.5 rounded-xl border-(--border) font-semibold cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Refresh</span>
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onPress={() => setIsEditOpen(true)}
-            className="gap-1.5 rounded-xl border-[var(--border)] font-semibold cursor-pointer"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Edit Limits</span>
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            isDisabled={isFrozen}
-            onPress={() => setIsFreezeOpen(true)}
-            className="gap-1.5 rounded-xl border-amber-500/30 font-semibold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 cursor-pointer"
-          >
-            <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isFrozen ? "Frozen" : "Freeze"}</span>
           </Button>
         </div>
       </div>
 
       {/* Top 3 Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xs">
           <CardContent className="flex items-start justify-between gap-3 p-0">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
                 Current Balance
               </p>
-              <p className="mt-2 text-2xl font-bold text-[var(--text-primary)]">
+              <p className="mt-2 text-2xl font-bold text-(--text-primary)">
                 ৳{(account.balance ?? 0).toLocaleString("en-BD")}
               </p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
+              <p className="mt-1 text-xs text-(--text-muted)">
                 Min balance required: ৳
                 {(account.minBalance ?? 0).toLocaleString("en-BD")}
               </p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary)">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xs">
           <CardContent className="flex items-start justify-between gap-3 p-0">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
                 Account Type &amp; Limits
               </p>
-              <p className="mt-2 text-lg font-bold text-[var(--text-primary)]">
+              <p className="mt-2 text-lg font-bold text-(--text-primary)">
                 {account.accountType}
               </p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
+              <p className="mt-1 text-xs text-(--text-muted)">
                 Daily: ৳{(account.dailyLimit ?? 50000).toLocaleString("en-BD")} •
                 Single: ৳
                 {(account.maxSingleTransaction ?? 25000).toLocaleString("en-BD")}
@@ -277,16 +239,16 @@ export default function StaffAccountDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xs">
           <CardContent className="flex items-start justify-between gap-3 p-0">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-(--text-muted)">
                 Currency &amp; Created
               </p>
-              <p className="mt-2 text-lg font-bold text-[var(--text-primary)]">
+              <p className="mt-2 text-lg font-bold text-(--text-primary)">
                 {account.currency || "BDT"}
               </p>
-              <p className="mt-1 flex items-center gap-1 text-xs text-[var(--text-muted)]">
+              <p className="mt-1 flex items-center gap-1 text-xs text-(--text-muted)">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {account.createdAt
@@ -305,7 +267,7 @@ export default function StaffAccountDetailsPage() {
       </div>
 
       {/* Customer Holder Card */}
-      <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+      <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-xs">
         <CardContent className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <Avatar size="md" variant="soft" color="accent">
@@ -314,13 +276,13 @@ export default function StaffAccountDetailsPage() {
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-xs font-medium text-[var(--text-muted)]">
+              <p className="text-xs font-medium text-(--text-muted)">
                 Account Holder
               </p>
-              <h2 className="text-base font-bold text-[var(--text-primary)]">
+              <h2 className="text-base font-bold text-(--text-primary)">
                 {holderName}
               </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
+              <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-(--text-secondary)">
                 {account.customerEmail && (
                   <span className="flex items-center gap-1">
                     <Mail className="h-3.5 w-3.5" aria-hidden="true" />
@@ -335,7 +297,7 @@ export default function StaffAccountDetailsPage() {
             size="sm"
             variant="outline"
             onPress={() => router.push("/dashboard/staff/customers")}
-            className="rounded-xl border-[var(--border)] font-semibold w-fit cursor-pointer"
+            className="rounded-xl border-(--border) font-semibold w-fit cursor-pointer"
           >
             View Customer Directory
           </Button>
@@ -343,17 +305,17 @@ export default function StaffAccountDetailsPage() {
       </Card>
 
       {/* Live Transaction History for This Account */}
-      <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+      <Card className="rounded-2xl border border-(--border) bg-(--surface) shadow-xs overflow-hidden">
+        <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-(--primary-soft) text-(--primary)">
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+              <h2 className="text-sm font-bold text-(--text-primary)">
                 Account Transaction History
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="text-xs text-(--text-muted)">
                 Recent ledger records matching {account.accountNumber}
               </p>
             </div>
@@ -363,7 +325,7 @@ export default function StaffAccountDetailsPage() {
             size="sm"
             variant="outline"
             onPress={() => router.push("/dashboard/staff/transactions")}
-            className="rounded-xl border-[var(--border)] text-xs font-semibold cursor-pointer"
+            className="rounded-xl border-(--border) text-xs font-semibold cursor-pointer"
           >
             All Transactions
           </Button>
@@ -372,16 +334,16 @@ export default function StaffAccountDetailsPage() {
         {txnsLoading ? (
           <div className="flex items-center justify-center gap-2 p-10">
             <Spinner size="sm" color="accent" />
-            <span className="text-xs text-[var(--text-muted)]">
+            <span className="text-xs text-(--text-muted)">
               Loading transaction history...
             </span>
           </div>
         ) : transactions.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-sm font-medium text-[var(--text-primary)]">
+            <p className="text-sm font-medium text-(--text-primary)">
               No transactions recorded for this account yet
             </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-(--text-muted)">
               Opening balances, deposits, withdrawals, transfers, and loan
               activity will appear here.
             </p>
@@ -399,20 +361,20 @@ export default function StaffAccountDetailsPage() {
                   <th className="px-5 py-3.5 whitespace-nowrap">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border)]">
+              <tbody className="divide-y divide-(--border)">
                 {transactions.map((txn) => {
                   const isIncoming =
                     txn.receiverAccount === account.accountNumber;
                   return (
                     <tr
                       key={txn.id}
-                      className="hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                      className="hover:bg-(--surface-secondary)/50 transition-colors"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-(--text-primary) whitespace-nowrap">
                         {txn.transactionId}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-(--text-primary)">
                           {isIncoming ? (
                             <ArrowDownLeft
                               className="h-3.5 w-3.5 text-emerald-500"
@@ -427,7 +389,7 @@ export default function StaffAccountDetailsPage() {
                           {txn.type}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-[var(--text-muted)] whitespace-nowrap">
+                      <td className="px-5 py-3.5 font-mono text-xs text-(--text-muted) whitespace-nowrap">
                         {isIncoming
                           ? txn.senderAccount || "BANK-ORIGINATED"
                           : txn.receiverAccount || "—"}
@@ -437,7 +399,7 @@ export default function StaffAccountDetailsPage() {
                           className={
                             isIncoming
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-[var(--text-primary)]"
+                              : "text-(--text-primary)"
                           }
                         >
                           {isIncoming ? "+" : "-"}৳
@@ -460,7 +422,7 @@ export default function StaffAccountDetailsPage() {
                           {txn.flagged ? "Flagged" : txn.status}
                         </Chip>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[var(--text-muted)] whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-xs text-(--text-muted) whitespace-nowrap">
                         {txn.createdAt
                           ? new Date(txn.createdAt).toLocaleString("en-BD", {
                               dateStyle: "medium",
@@ -476,24 +438,6 @@ export default function StaffAccountDetailsPage() {
           </div>
         )}
       </Card>
-
-      {/* Authorized Staff Modals */}
-      <CreateAccountModal
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        mode="edit"
-        editAccount={account}
-        onSuccess={handleModalSuccess}
-      />
-
-      <FreezeAccountModal
-        isOpen={isFreezeOpen}
-        onClose={() => setIsFreezeOpen(false)}
-        customerName={holderName}
-        customerEmail={account.customerEmail ?? ""}
-        accountId={account.id}
-        onAccountFrozen={handleModalSuccess}
-      />
     </div>
   );
 }

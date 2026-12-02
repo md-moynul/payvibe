@@ -4,6 +4,7 @@ import type {
   IApplyLoanResponse,
   IDecideLoanPayload,
   IDecideLoanResponse,
+  ILoansQueryParams,
   ILoansResponse,
   IRepayLoanPayload,
   IRepayLoanResponse,
@@ -13,8 +14,21 @@ import type {
 
 export const loanApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getLoans: builder.query<ILoansResponse, void>({
-      query: () => "/loans",
+    getLoans: builder.query<ILoansResponse, ILoansQueryParams | void>({
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.search?.trim()) sp.set("search", params.search.trim());
+        if (params?.status && params.status !== "ALL")
+          sp.set("status", params.status);
+        if (params?.loanType && params.loanType !== "ALL")
+          sp.set("loanType", params.loanType);
+        if (params?.sort) sp.set("sort", params.sort);
+        if (params?.page) sp.set("page", String(params.page));
+        if (params?.limit) sp.set("limit", String(params.limit));
+
+        const qs = sp.toString();
+        return qs ? `/loans?${qs}` : "/loans";
+      },
       providesTags: ["loans"],
     }),
     applyLoan: builder.mutation<IApplyLoanResponse, IApplyLoanPayload>({
@@ -34,12 +48,12 @@ export const loanApi = baseApi.injectEndpoints({
       invalidatesTags: ["loans"],
     }),
     decideLoan: builder.mutation<IDecideLoanResponse, IDecideLoanPayload>({
-      query: ({ id, status, rejectionReason }) => ({
+      query: ({ id, status, rejectionReason, accountId }) => ({
         url: `/loans/${encodeURIComponent(id)}`,
         method: "PATCH",
-        body: { status, rejectionReason },
+        body: { status, rejectionReason, accountId },
       }),
-      invalidatesTags: ["loans", "accounts", "transactions"],
+      invalidatesTags: ["loans", "accounts", "transactions", "treasury"],
     }),
     repayLoan: builder.mutation<IRepayLoanResponse, IRepayLoanPayload>({
       query: ({ id, amount }) => ({
@@ -47,7 +61,7 @@ export const loanApi = baseApi.injectEndpoints({
         method: "POST",
         body: amount !== undefined ? { amount } : {},
       }),
-      invalidatesTags: ["loans", "accounts", "transactions"],
+      invalidatesTags: ["loans", "accounts", "transactions", "treasury"],
     }),
   }),
 });

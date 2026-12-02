@@ -8,6 +8,7 @@ import CustomerAccountCard from "@/components/customer-account/CustomerAccountCa
 import CustomerAccountLimitsBreakdown from "@/components/customer-account/CustomerAccountLimitsBreakdown";
 import CustomerAccountTransactions from "@/components/customer-account/CustomerAccountTransactions";
 import CustomerAccountSkeleton from "@/components/customer-account/CustomerAccountSkeleton";
+import CustomerProfileSummaryCard from "@/components/customer-account/CustomerProfileSummaryCard";
 import TransactionReceiptModal from "@/components/transaction/TransactionReceiptModal";
 import { useGetAccountsQuery } from "@/redux/features/account/account.api";
 import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
@@ -71,17 +72,17 @@ export default function CustomerAccountPage() {
             <AlertCircle className="h-6 w-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               Failed to Load Bank Accounts
             </h2>
-            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+            <p className="text-xs text-(--text-secondary) max-w-md mx-auto">
               Unable to retrieve your bank account portfolio. Please verify your connection or retry.
             </p>
           </div>
           <button
             type="button"
             onClick={() => refetchAccounts()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Retry</span>
@@ -89,19 +90,19 @@ export default function CustomerAccountPage() {
         </div>
       ) : accounts.length === 0 || !activeAccount ? (
         /* Empty State */
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center space-y-4">
-          <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <div className="rounded-2xl border border-dashed border-(--border) bg-(--surface) p-12 text-center space-y-4">
+          <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-(--primary-soft) text-(--primary)">
             <Landmark className="h-7 w-7" />
           </div>
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            <h2 className="text-lg font-bold text-(--text-primary)">
               No Bank Account Linked Yet
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-xs sm:text-sm text-(--text-secondary) leading-relaxed">
               Once your account verification and KYC review are complete, PayVibe banking administrators will activate your checking and savings depository accounts.
             </p>
           </div>
-          <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)] pt-2">
+          <div className="flex items-center justify-center gap-2 text-xs text-(--text-muted) pt-2">
             <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <span>FDIC-Insured &amp; Regulatory Compliant</span>
           </div>
@@ -120,14 +121,14 @@ export default function CustomerAccountPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                <h2 className="text-base font-bold text-(--text-primary)">
                   Account Portfolio
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   Select an account card to inspect live specifications, rules, and transaction history.
                 </p>
               </div>
-              <span className="text-xs font-medium text-[var(--text-muted)]">
+              <span className="text-xs font-medium text-(--text-muted)">
                 {accounts.length} {accounts.length === 1 ? "Card" : "Cards"} Available
               </span>
             </div>
@@ -146,6 +147,9 @@ export default function CustomerAccountPage() {
 
           {/* Account Details & Limits Breakdown */}
           <CustomerAccountLimitsBreakdown account={activeAccount} />
+
+          {/* Customer Profile & Security Overview */}
+          <CustomerProfileSummaryCard activeAccount={activeAccount} />
 
           {/* Account-Specific Recent Transactions */}
           <CustomerAccountTransactions

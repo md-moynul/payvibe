@@ -84,16 +84,16 @@ export default function CustomerAccountCard({
       }}
       className={`relative group overflow-hidden rounded-2xl border p-5 transition-all duration-300 cursor-pointer text-left ${
         isSelected
-          ? "border-[var(--primary)] bg-gradient-to-br from-[var(--surface)] via-[var(--surface)] to-[var(--primary-soft)]/20 shadow-md ring-2 ring-[var(--primary)]/40"
-          : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/40 hover:bg-[var(--surface-secondary)]/50 hover:shadow-sm"
+          ? "border-(--primary) bg-linear-to-br from-(--surface) via-(--surface) to-(--primary-soft)/20 shadow-md ring-2 ring-(--primary)/40"
+          : "border-(--border) bg-(--surface) hover:border-(--primary)/40 hover:bg-(--surface-secondary)/50 hover:shadow-sm"
       }`}
     >
       {/* Background Decorative Glow */}
       <div
         className={`absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl pointer-events-none transition-opacity ${
           isSelected
-            ? "bg-[var(--primary)]/15 opacity-100"
-            : "bg-[var(--primary)]/5 opacity-0 group-hover:opacity-100"
+            ? "bg-(--primary)/15 opacity-100"
+            : "bg-(--primary)/5 opacity-0 group-hover:opacity-100"
         }`}
       />
 
@@ -103,8 +103,8 @@ export default function CustomerAccountCard({
           <div
             className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
               isSelected
-                ? "bg-[var(--primary)] text-white shadow-xs"
-                : "border border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-secondary)]"
+                ? "bg-(--primary) text-white shadow-xs"
+                : "border border-(--border) bg-(--surface-secondary) text-(--text-secondary)"
             }`}
           >
             {isSavings ? (
@@ -116,10 +116,10 @@ export default function CustomerAccountCard({
             )}
           </div>
           <div>
-            <p className="text-xs font-bold text-[var(--text-primary)]">
+            <p className="text-xs font-bold text-(--text-primary)">
               {account.accountType || "Savings Account"}
             </p>
-            <p className="text-[10px] text-[var(--text-muted)]">
+            <p className="text-[10px] text-(--text-muted)">
               {account.currency || "BDT"} • Depository
             </p>
           </div>
@@ -128,7 +128,7 @@ export default function CustomerAccountCard({
         <div className="flex items-center gap-2">
           {getStatusBadge()}
           {isSelected && (
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)]">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-(--primary)">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Active</span>
             </div>
@@ -137,10 +137,10 @@ export default function CustomerAccountCard({
       </div>
 
       {/* Account Number with Copy Button */}
-      <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--border)]/70 bg-[var(--surface-secondary)]/60 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-(--border)/70 bg-(--surface-secondary)/60 px-3 py-2">
         <div className="flex items-center gap-2">
-          <CreditCard className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <span className="font-mono text-xs font-bold tracking-wider text-[var(--text-primary)]">
+          <CreditCard className="h-3.5 w-3.5 text-(--text-muted)" />
+          <span className="font-mono text-xs font-bold tracking-wider text-(--text-primary)">
             {account.accountNumber}
           </span>
         </div>
@@ -148,7 +148,7 @@ export default function CustomerAccountCard({
         <button
           type="button"
           onClick={handleCopyNumber}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold text-(--text-secondary) hover:bg-(--surface) hover:text-(--text-primary) transition-all cursor-pointer"
           title="Copy Account Number"
         >
           {copied ? (
@@ -158,7 +158,7 @@ export default function CustomerAccountCard({
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3 text-[var(--text-muted)]" />
+              <Copy className="h-3 w-3 text-(--text-muted)" />
               <span>Copy</span>
             </>
           )}
@@ -167,25 +167,25 @@ export default function CustomerAccountCard({
 
       {/* Balance Display */}
       <div className="mt-4 space-y-1">
-        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+        <div className="flex items-center justify-between text-[11px] text-(--text-muted)">
           <span>Available Balance</span>
           <span>Currency: {account.currency || "BDT"}</span>
         </div>
-        <div className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        <div className="text-2xl font-bold tracking-tight text-(--text-primary)">
           ৳{Number(account.balance ?? 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       </div>
 
       {/* Limits & Footer Navigation */}
-      <div className="mt-4 pt-3 border-t border-[var(--border)]/80 flex items-center justify-between text-[11px]">
-        <div className="text-[var(--text-muted)] truncate max-w-[65%]">
-          Min Buffer: <span className="font-medium text-[var(--text-secondary)]">৳{Number(account.minBalance ?? 0).toLocaleString("en-BD")}</span>
+      <div className="mt-4 pt-3 border-t border-(--border)/80 flex items-center justify-between text-[11px]">
+        <div className="text-(--text-muted) truncate max-w-[65%]">
+          Min Buffer: <span className="font-medium text-(--text-secondary)">৳{Number(account.minBalance ?? 0).toLocaleString("en-BD")}</span>
         </div>
 
         <Link
           href={`/dashboard/customer/accounts/${encodeURIComponent(account.id)}`}
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-(--primary) hover:underline"
         >
           <span>Specifications</span>
           <ExternalLink className="h-3 w-3" />

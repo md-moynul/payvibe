@@ -93,7 +93,7 @@ export default function CustomerTransactionList({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted border border-[var(--border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted border border-(--border) px-2.5 py-0.5 text-[11px] font-medium text-(--text-muted)">
             {status}
           </span>
         );
@@ -121,15 +121,15 @@ export default function CustomerTransactionList({
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 animate-pulse">
-          <div className="flex justify-between items-center pb-3 border-b border-[var(--border)]">
-            <div className="h-5 w-40 rounded-lg bg-[var(--surface-secondary)]" />
-            <div className="h-5 w-24 rounded-lg bg-[var(--surface-secondary)]" />
+        <div className="rounded-2xl border border-(--border) bg-(--surface) p-6 space-y-4 animate-pulse">
+          <div className="flex justify-between items-center pb-3 border-b border-(--border)">
+            <div className="h-5 w-40 rounded-lg bg-(--surface-secondary)" />
+            <div className="h-5 w-24 rounded-lg bg-(--surface-secondary)" />
           </div>
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-14 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/60"
+              className="h-14 rounded-xl border border-(--border) bg-(--surface-secondary)/60"
             />
           ))}
         </div>
@@ -140,17 +140,17 @@ export default function CustomerTransactionList({
   // Empty State
   if (transactions.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center space-y-4">
-        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+      <div className="rounded-2xl border border-dashed border-(--border) bg-(--surface) p-10 text-center space-y-4">
+        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-(--primary-soft) text-(--primary)">
           <Receipt className="h-6 w-6" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
+          <h2 className="text-base font-bold text-(--text-primary)">
             {hasActiveFilters
               ? "No Transactions Match Your Filters"
               : "No Transaction History Found"}
           </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          <p className="text-xs sm:text-sm text-(--text-secondary)">
             {hasActiveFilters
               ? "Try adjusting your search keywords, clearing date ranges, or selecting all transaction types."
               : "When you send money, receive transfers, or make deposits, your ledger records will appear here in real time."}
@@ -162,7 +162,7 @@ export default function CustomerTransactionList({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset All Filters</span>
@@ -171,14 +171,14 @@ export default function CustomerTransactionList({
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Link
                 href="/dashboard/customer/transfers"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] text-white px-4 py-2 text-xs font-semibold hover:bg-[var(--primary-hover)] transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white px-4 py-2 text-xs font-semibold hover:bg-(--primary-hover) transition-all cursor-pointer shadow-xs"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
                 <span>Send Money</span>
               </Link>
               <Link
                 href="/dashboard/customer/deposits-withdrawals/deposits"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-4 py-2 text-xs font-semibold hover:bg-(--surface-secondary) transition-all cursor-pointer shadow-xs"
               >
                 <ArrowDownLeft className="h-3.5 w-3.5" />
                 <span>Deposit Funds</span>
@@ -193,7 +193,7 @@ export default function CustomerTransactionList({
   return (
     <div className="space-y-4">
       {/* 1. Desktop Table View (Hidden on mobile) */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
@@ -206,7 +206,7 @@ export default function CustomerTransactionList({
                 <th className="px-5 py-3.5 text-right text-white whitespace-nowrap">Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]/60">
+            <tbody className="divide-y divide-(--border)/60">
               {transactions.map((txn) => {
                 const { isCredit } = getTransactionDirection(txn);
                 const IconComponent = getTypeIcon(txn.type);
@@ -214,7 +214,7 @@ export default function CustomerTransactionList({
                 return (
                   <tr
                     key={txn.id || txn.transactionId}
-                    className="hover:bg-[var(--surface-secondary)]/40 transition-colors"
+                    className="hover:bg-(--surface-secondary)/40 transition-colors"
                   >
                     {/* Txn ID & Type */}
                     <td className="px-5 py-3.5 whitespace-nowrap">
@@ -229,10 +229,10 @@ export default function CustomerTransactionList({
                           <IconComponent className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="font-semibold text-[var(--text-primary)]">
+                          <p className="font-semibold text-(--text-primary)">
                             {txn.type}
                           </p>
-                          <p className="font-mono text-[10px] text-[var(--text-muted)] select-all">
+                          <p className="font-mono text-[10px] text-(--text-muted) select-all">
                             {txn.transactionId}
                           </p>
                         </div>
@@ -240,7 +240,7 @@ export default function CustomerTransactionList({
                     </td>
 
                     {/* Routing Details */}
-                    <td className="px-5 py-3.5 text-xs text-[var(--text-secondary)] whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-xs text-(--text-secondary) whitespace-nowrap">
                       {txn.type === "Deposit" ? (
                         <span className="font-medium">Direct Bank / Cash Inflow</span>
                       ) : txn.type === "Withdrawal" ? (
@@ -249,16 +249,16 @@ export default function CustomerTransactionList({
                         <div className="space-y-0.5">
                           {txn.senderAccount && (
                             <div className="flex items-center gap-1 text-[11px]">
-                              <span className="text-[var(--text-muted)] w-8">From:</span>
-                              <span className="font-mono font-semibold text-[var(--text-primary)]">
+                              <span className="text-(--text-muted) w-8">From:</span>
+                              <span className="font-mono font-semibold text-(--text-primary)">
                                 {txn.senderAccount}
                               </span>
                             </div>
                           )}
                           {txn.receiverAccount && (
                             <div className="flex items-center gap-1 text-[11px]">
-                              <span className="text-[var(--text-muted)] w-8">To:</span>
-                              <span className="font-mono font-semibold text-[var(--text-primary)]">
+                              <span className="text-(--text-muted) w-8">To:</span>
+                              <span className="font-mono font-semibold text-(--text-primary)">
                                 {txn.receiverAccount}
                               </span>
                             </div>
@@ -268,17 +268,17 @@ export default function CustomerTransactionList({
                     </td>
 
                     {/* Date */}
-                    <td className="px-5 py-3.5 text-xs whitespace-nowrap text-[var(--text-muted)]">
+                    <td className="px-5 py-3.5 text-xs whitespace-nowrap text-(--text-muted)">
                       {txn.createdAt ? (
                         <div className="space-y-0.5">
-                          <p className="font-medium text-[var(--text-primary)]">
+                          <p className="font-medium text-(--text-primary)">
                             {new Date(txn.createdAt).toLocaleDateString("en-BD", {
                               month: "short",
                               day: "numeric",
                               year: "numeric",
                             })}
                           </p>
-                          <p className="text-[11px] text-[var(--text-muted)]">
+                          <p className="text-[11px] text-(--text-muted)">
                             {new Date(txn.createdAt).toLocaleTimeString("en-BD", {
                               hour: "numeric",
                               minute: "2-digit",
@@ -302,7 +302,7 @@ export default function CustomerTransactionList({
                         className={`font-bold text-sm ${
                           isCredit
                             ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-[var(--text-primary)]"
+                            : "text-(--text-primary)"
                         }`}
                       >
                         {isCredit ? "+" : "-"}৳
@@ -318,9 +318,9 @@ export default function CustomerTransactionList({
                       <button
                         type="button"
                         onClick={() => onViewReceipt(txn)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-3 py-1.5 text-xs font-medium transition-all cursor-pointer shadow-2xs"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) px-3 py-1.5 text-xs font-medium transition-all cursor-pointer shadow-2xs"
                       >
-                        <Receipt className="h-3.5 w-3.5 text-[var(--primary)]" />
+                        <Receipt className="h-3.5 w-3.5 text-(--primary)" />
                         <span>Receipt</span>
                       </button>
                     </td>
@@ -342,7 +342,7 @@ export default function CustomerTransactionList({
             <div
               key={txn.id || txn.transactionId}
               onClick={() => onViewReceipt(txn)}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs space-y-3 cursor-pointer active:scale-[0.99] transition-transform"
+              className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xs space-y-3 cursor-pointer active:scale-[0.99] transition-transform"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -356,10 +356,10 @@ export default function CustomerTransactionList({
                     <IconComponent className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="font-bold text-xs text-[var(--text-primary)]">
+                    <p className="font-bold text-xs text-(--text-primary)">
                       {txn.type}
                     </p>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[10px] text-(--text-muted)">
                       {txn.createdAt
                         ? new Date(txn.createdAt).toLocaleDateString("en-BD", {
                             month: "short",
@@ -377,7 +377,7 @@ export default function CustomerTransactionList({
                     className={`font-bold text-sm ${
                       isCredit
                         ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-[var(--text-primary)]"
+                        : "text-(--text-primary)"
                     }`}
                   >
                     {isCredit ? "+" : "-"}৳
@@ -391,12 +391,12 @@ export default function CustomerTransactionList({
               </div>
 
               {/* Counterparty & Action on Mobile */}
-              <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]/70 text-[11px]">
-                <span className="font-mono text-[var(--text-muted)] select-all truncate max-w-[60%]">
+              <div className="flex items-center justify-between pt-2 border-t border-(--border)/70 text-[11px]">
+                <span className="font-mono text-(--text-muted) select-all truncate max-w-[60%]">
                   {txn.transactionId}
                 </span>
 
-                <span className="inline-flex items-center gap-1 font-semibold text-[var(--primary)]">
+                <span className="inline-flex items-center gap-1 font-semibold text-(--primary)">
                   <span>View Receipt</span>
                   <Receipt className="h-3 w-3" />
                 </span>
@@ -407,15 +407,15 @@ export default function CustomerTransactionList({
       </div>
 
       {/* 3. Pagination Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)] px-1 pt-2">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-(--text-muted) px-1 pt-2">
         <div className="flex items-center gap-1.5">
           <span>
-            Page <strong className="text-[var(--text-primary)]">{page}</strong> of{" "}
-            <strong className="text-[var(--text-primary)]">{totalPages}</strong>
+            Page <strong className="text-(--text-primary)">{page}</strong> of{" "}
+            <strong className="text-(--text-primary)">{totalPages}</strong>
           </span>
           <span>•</span>
           <span>
-            <strong className="text-[var(--text-primary)]">{totalCount}</strong> total records
+            <strong className="text-(--text-primary)">{totalCount}</strong> total records
           </span>
         </div>
 
@@ -424,10 +424,10 @@ export default function CustomerTransactionList({
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className={`inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 font-medium transition-all ${
+            className={`inline-flex items-center gap-1 rounded-xl border border-(--border) px-3 py-1.5 font-medium transition-all ${
               page <= 1
-                ? "bg-[var(--surface-secondary)]/30 text-[var(--text-muted)] opacity-50 cursor-not-allowed"
-                : "bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer shadow-xs"
+                ? "bg-(--surface-secondary)/30 text-(--text-muted) opacity-50 cursor-not-allowed"
+                : "bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) cursor-pointer shadow-xs"
             }`}
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -438,10 +438,10 @@ export default function CustomerTransactionList({
             type="button"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className={`inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 font-medium transition-all ${
+            className={`inline-flex items-center gap-1 rounded-xl border border-(--border) px-3 py-1.5 font-medium transition-all ${
               page >= totalPages
-                ? "bg-[var(--surface-secondary)]/30 text-[var(--text-muted)] opacity-50 cursor-not-allowed"
-                : "bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer shadow-xs"
+                ? "bg-(--surface-secondary)/30 text-(--text-muted) opacity-50 cursor-not-allowed"
+                : "bg-(--surface) text-(--text-primary) hover:bg-(--surface-secondary) cursor-pointer shadow-xs"
             }`}
           >
             <span>Next</span>

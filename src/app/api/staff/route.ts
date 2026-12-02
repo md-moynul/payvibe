@@ -3,6 +3,11 @@ import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 import { checkAdminRole } from "@/lib/checkRole";
 import { connectToDatabase } from "@/lib/db";
+import {
+  PHONE_ERROR_MESSAGE,
+  getPhoneLookupVariants,
+  normalizePhoneNumber,
+} from "@/lib/phone";
 import type {
   IStaff,
   IStaffPaginatedResponse,
@@ -137,6 +142,7 @@ export async function GET(req: NextRequest) {
     if (sortBy === "oldest") sort = { createdAt: 1 };
     else if (sortBy === "name-asc") sort = { name: 1 };
     else if (sortBy === "name-desc") sort = { name: -1 };
+    sort._id = 1;
 
     const total = await collection.countDocuments(filter);
 
@@ -192,7 +198,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const name = String(body?.name ?? "").trim();
     const email = String(body?.email ?? "").trim().toLowerCase();
-    const phone = String(body?.phone ?? "").trim();
+    const rawPhone = body?.phone;
+    const phone = typeof rawPhone === "string" ? rawPhone.trim() : "";
     const password = String(body?.password ?? "");
 
     // TODO: Add branchCode or department field if your staff schema requires it
@@ -207,8 +214,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const canonicalPhone = phone ? normalizePhoneNumber(phone, "BD") : null;
+    if (
+      rawPhone !== undefined &&
+      rawPhone !== null &&
+      (typeof rawPhone !== "string" || phone) &&
+      !canonicalPhone
+    ) {
+      return NextResponse.json(
+        { success: false, message: PHONE_ERROR_MESSAGE },
+        { status: 400 },
+      );
+    }
+
     const db = await connectToDatabase();
-    const existingUser = await db.collection("users").findOne({ email });
+    const users = db.collection("users");
+    const existingUser = await users.findOne({ email });
 
     if (existingUser) {
       return NextResponse.json(
@@ -220,13 +241,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      canonicalPhone &&
+      (await users.findOne({
+        $or: [
+          { canonicalPhone },
+          { phone: { $in: getPhoneLookupVariants(canonicalPhone) } },
+        ],
+      }))
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A user with this mobile number already exists.",
+        },
+        { status: 409 },
+      );
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
     const nowIso = new Date().toISOString();
 
     const newStaffDoc = {
       name,
       email,
-      phone,
+      phone: canonicalPhone ?? "",
+      ...(canonicalPhone ? { canonicalPhone } : {}),
       passwordHash,
       role: "bank-staff",
       status: "Active",
@@ -252,6 +292,20 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: number }).code === 11000
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A user with this email or mobile number already exists.",
+        },
+        { status: 409 },
+      );
+    }
     console.error("Create staff error:", error);
     return NextResponse.json(
       {

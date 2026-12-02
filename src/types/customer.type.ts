@@ -1,6 +1,7 @@
 import type { IDummyCustomer } from "@/components/customer/CustomerStatsGrid";
 
 export type TCustomerStatus = "Active" | "Inactive" | "Flagged";
+export type TKycStatus = "Verified" | "Pending" | "Rejected";
 
 export interface ICustomer {
   id: string;
@@ -9,9 +10,25 @@ export interface ICustomer {
   phone: string;
   status: TCustomerStatus;
   kycVerified: boolean;
+  kycStatus?: TKycStatus;
+  kycRejectionReason?: string;
+  kycReviewedAt?: string;
+  kycVersion?: number;
   accountsCount: number;
   totalBalance: number;
   joinedAt: string;
+  accountId?: string;
+  accountNumber?: string;
+  accountStatus?: string;
+}
+
+export interface ICustomersQueryParams {
+  search?: string;
+  status?: string;
+  kycStatus?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface IRegisterCustomerPayload {
@@ -33,6 +50,19 @@ export interface ICustomersResponse {
   success: boolean;
   message: string;
   data: ICustomer[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  summary?: {
+    totalCustomers: number;
+    activeCustomers: number;
+    verifiedCustomers: number;
+    pendingKyc: number;
+    rejectedKyc: number;
+  };
 }
 
 export interface IRegisterCustomerResponse {

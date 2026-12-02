@@ -140,7 +140,7 @@ export default function CustomerLoanList({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted border border-(--border) px-2.5 py-0.5 text-xs font-medium text-(--text-muted)">
             {status}
           </span>
         );
@@ -149,15 +149,15 @@ export default function CustomerLoanList({
 
   if (loans.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-12 text-center space-y-4">
-        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+      <div className="rounded-2xl border border-dashed border-(--border) bg-(--surface) p-12 text-center space-y-4">
+        <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-(--primary-soft) text-(--primary)">
           <Landmark className="h-6 w-6" />
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
+          <h2 className="text-base font-bold text-(--text-primary)">
             No Loan Facilities Found
           </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          <p className="text-xs sm:text-sm text-(--text-secondary)">
             You do not have any active or past loan applications. You can submit an online application for personal, business, or education financing.
           </p>
         </div>
@@ -165,7 +165,7 @@ export default function CustomerLoanList({
           <button
             type="button"
             onClick={onOpenApplyModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] px-4 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-(--primary) text-white hover:bg-(--primary-hover) px-4 py-2 text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Apply for Loan Now</span>
@@ -178,8 +178,8 @@ export default function CustomerLoanList({
   return (
     <div className="space-y-4">
       {/* 1. Filter Bar */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xs flex flex-wrap items-center gap-2.5">
-        <div className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+      <div className="rounded-2xl border border-(--border) bg-(--surface) p-3.5 shadow-xs flex flex-wrap items-center gap-2.5">
+        <div className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-(--primary)/20 bg-(--primary-soft) text-(--primary) shrink-0">
           <Filter className="h-4 w-4" />
         </div>
 
@@ -190,13 +190,13 @@ export default function CustomerLoanList({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search loans by type or ID..."
-            className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 pr-8 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+            className="h-9 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 pr-8 text-xs font-medium text-(--text-primary) placeholder:text-(--text-muted) outline-none transition focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)"
             >
               <X className="h-3 w-3" />
             </button>
@@ -209,7 +209,7 @@ export default function CustomerLoanList({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter loans by status"
-            className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-3 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] cursor-pointer"
+            className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-3 pr-8 text-xs font-medium text-(--text-primary) outline-none transition focus:border-(--primary) cursor-pointer"
           >
             {LOAN_STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -217,7 +217,7 @@ export default function CustomerLoanList({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
         </div>
 
         {/* Type Filter */}
@@ -226,7 +226,7 @@ export default function CustomerLoanList({
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter loans by type"
-            className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-3 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] cursor-pointer"
+            className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-3 pr-8 text-xs font-medium text-(--text-primary) outline-none transition focus:border-(--primary) cursor-pointer"
           >
             {LOAN_TYPE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -234,7 +234,7 @@ export default function CustomerLoanList({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
         </div>
 
         {/* Reset */}
@@ -248,8 +248,8 @@ export default function CustomerLoanList({
           }}
           className={`h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all shrink-0 ${
             hasActiveFilters
-              ? "border-[var(--primary)]/30 bg-[var(--primary-soft)]/20 text-[var(--primary)] hover:bg-[var(--primary-soft)]/40 cursor-pointer shadow-2xs"
-              : "border-[var(--border)] bg-[var(--surface-secondary)]/30 text-[var(--text-muted)] opacity-50 cursor-not-allowed"
+              ? "border-(--primary)/30 bg-(--primary-soft)/20 text-(--primary) hover:bg-(--primary-soft)/40 cursor-pointer shadow-2xs"
+              : "border-(--border) bg-(--surface-secondary)/30 text-(--text-muted) opacity-50 cursor-not-allowed"
           }`}
         >
           <RotateCcw className="h-3 w-3" />
@@ -258,7 +258,7 @@ export default function CustomerLoanList({
       </div>
 
       {/* 2. Desktop Table Layout (md+) */}
-      <div className="hidden md:block overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
@@ -271,7 +271,7 @@ export default function CustomerLoanList({
                 <th className="px-5 py-3.5 text-right text-white">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]/60">
+            <tbody className="divide-y divide-(--border)/60">
               {filteredLoans.map((loan) => {
                 const IconComponent = getLoanIcon(loan.loanType);
                 const canRepay =
@@ -288,19 +288,19 @@ export default function CustomerLoanList({
                 return (
                   <tr
                     key={loan.id}
-                    className="hover:bg-[var(--surface-secondary)]/40 transition-colors"
+                    className="hover:bg-(--surface-secondary)/40 transition-colors"
                   >
                     {/* Facility & Type */}
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary) shrink-0">
                           <IconComponent className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="font-bold text-xs text-[var(--text-primary)]">
+                          <p className="font-bold text-xs text-(--text-primary)">
                             {loan.loanType}
                           </p>
-                          <p className="text-[10px] text-[var(--text-muted)] font-mono">
+                          <p className="text-[10px] text-(--text-muted) font-mono">
                             ID: {loan.id.slice(-8).toUpperCase()} • {loan.durationMonths} Mos
                           </p>
                         </div>
@@ -309,20 +309,20 @@ export default function CustomerLoanList({
 
                     {/* Principal & Rate */}
                     <td className="px-5 py-4">
-                      <p className="font-bold text-[var(--text-primary)] text-sm">
+                      <p className="font-bold text-(--text-primary) text-sm">
                         ৳{Number(loan.requestedAmount ?? 0).toLocaleString("en-BD")}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-[11px] text-(--text-muted)">
                         {loan.interestRate ?? 12}% p.a.
                       </p>
                     </td>
 
                     {/* Total & Remaining */}
                     <td className="px-5 py-4">
-                      <p className="font-bold text-[var(--text-primary)] text-sm">
+                      <p className="font-bold text-(--text-primary) text-sm">
                         ৳{remaining.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-[11px] text-(--text-muted)">
                         of ৳{totalPayable.toLocaleString("en-BD")} total
                       </p>
                     </td>
@@ -332,7 +332,7 @@ export default function CustomerLoanList({
                       <p className="font-bold text-purple-700 dark:text-purple-400 text-sm">
                         ৳{Number(loan.monthlyInstallment ?? 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-[11px] text-(--text-muted)">
                         Due 1st–10th
                       </p>
                     </td>
@@ -357,8 +357,8 @@ export default function CustomerLoanList({
                             }
                             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                               isRepaymentWindowOpen
-                                ? "bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] cursor-pointer shadow-xs"
-                                : "border border-[var(--border)] bg-[var(--surface-secondary)]/50 text-[var(--text-muted)] cursor-not-allowed opacity-60"
+                                ? "bg-(--primary) text-white hover:bg-(--primary-hover) cursor-pointer shadow-xs"
+                                : "border border-(--border) bg-(--surface-secondary)/50 text-(--text-muted) cursor-not-allowed opacity-60"
                             }`}
                           >
                             <CreditCard className="h-3.5 w-3.5" />
@@ -369,7 +369,7 @@ export default function CustomerLoanList({
                         <button
                           type="button"
                           onClick={() => onViewSchedule(loan)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer shadow-2xs"
+                          className="inline-flex items-center gap-1 rounded-xl border border-(--border) bg-(--surface) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-secondary) px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer shadow-2xs"
                         >
                           <CalendarClock className="h-3.5 w-3.5" />
                           <span>Schedule</span>
@@ -402,18 +402,18 @@ export default function CustomerLoanList({
           return (
             <div
               key={loan.id}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs space-y-3"
+              className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xs space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary) shrink-0">
                     <IconComponent className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xs text-[var(--text-primary)]">
+                    <h3 className="font-bold text-xs text-(--text-primary)">
                       {loan.loanType}
                     </h3>
-                    <p className="text-[10px] text-[var(--text-muted)] font-mono">
+                    <p className="text-[10px] text-(--text-muted) font-mono">
                       ID: {loan.id.slice(-8).toUpperCase()} • {loan.durationMonths} Mos
                     </p>
                   </div>
@@ -423,42 +423,42 @@ export default function CustomerLoanList({
               </div>
 
               {/* Financial Metrics Grid */}
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]/70 text-xs">
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-(--border)/70 text-xs">
                 <div>
-                  <span className="text-[11px] text-[var(--text-muted)]">Remaining Debt</span>
-                  <p className="font-bold text-[var(--text-primary)]">
+                  <span className="text-[11px] text-(--text-muted)">Remaining Debt</span>
+                  <p className="font-bold text-(--text-primary)">
                     ৳{remaining.toLocaleString("en-BD")}
                   </p>
-                  <p className="text-[10px] text-[var(--text-muted)]">
+                  <p className="text-[10px] text-(--text-muted)">
                     of ৳{totalPayable.toLocaleString("en-BD")}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[var(--text-muted)]">Monthly EMI</span>
+                  <span className="text-[11px] text-(--text-muted)">Monthly EMI</span>
                   <p className="font-bold text-purple-700 dark:text-purple-400">
                     ৳{Number(loan.monthlyInstallment ?? 0).toLocaleString("en-BD")}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[var(--text-muted)]">Principal</span>
-                  <p className="font-medium text-[var(--text-secondary)]">
+                  <span className="text-[11px] text-(--text-muted)">Principal</span>
+                  <p className="font-medium text-(--text-secondary)">
                     ৳{Number(loan.requestedAmount ?? 0).toLocaleString("en-BD")}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[var(--text-muted)]">Interest Rate</span>
-                  <p className="font-medium text-[var(--text-secondary)]">
+                  <span className="text-[11px] text-(--text-muted)">Interest Rate</span>
+                  <p className="font-medium text-(--text-secondary)">
                     {loan.interestRate ?? 12}% p.a.
                   </p>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]/70">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-(--border)/70">
                 <button
                   type="button"
                   onClick={() => onViewSchedule(loan)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-3 py-1.5 text-xs font-semibold text-(--text-primary) hover:bg-(--surface-secondary) transition-all cursor-pointer"
                 >
                   <CalendarClock className="h-3.5 w-3.5" />
                   <span>Schedule</span>
@@ -471,8 +471,8 @@ export default function CustomerLoanList({
                     disabled={!isRepaymentWindowOpen || isProcessingRepay}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                       isRepaymentWindowOpen
-                        ? "bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] cursor-pointer shadow-xs"
-                        : "border border-[var(--border)] bg-[var(--surface-secondary)]/50 text-[var(--text-muted)] cursor-not-allowed opacity-60"
+                        ? "bg-(--primary) text-white hover:bg-(--primary-hover) cursor-pointer shadow-xs"
+                        : "border border-(--border) bg-(--surface-secondary)/50 text-(--text-muted) cursor-not-allowed opacity-60"
                     }`}
                   >
                     <CreditCard className="h-3.5 w-3.5" />

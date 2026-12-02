@@ -1,6 +1,5 @@
 import { baseApi } from "@/redux/baseApi";
 import {
-  ICustomersResponse,
   IRegisterCustomerPayload,
   IRegisterCustomerResponse,
 } from "@/types/account.type";
@@ -9,14 +8,32 @@ import {
   IUpdateCustomerKycResponse,
 } from "@/types/auth.type";
 import type {
+  ICustomersQueryParams,
+  ICustomersResponse,
   IUpdateCustomerStatusPayload,
   IUpdateCustomerStatusResponse,
 } from "@/types/customer.type";
 
 export const customerApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCustomers: builder.query<ICustomersResponse, void>({
-      query: () => "/customers",
+    getCustomers: builder.query<
+      ICustomersResponse,
+      ICustomersQueryParams | void
+    >({
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.search?.trim()) sp.set("search", params.search.trim());
+        if (params?.status && params.status !== "ALL")
+          sp.set("status", params.status);
+        if (params?.kycStatus && params.kycStatus !== "ALL")
+          sp.set("kycStatus", params.kycStatus);
+        if (params?.sort) sp.set("sort", params.sort);
+        if (params?.page) sp.set("page", String(params.page));
+        if (params?.limit) sp.set("limit", String(params.limit));
+
+        const qs = sp.toString();
+        return qs ? `/customers?${qs}` : "/customers";
+      },
       providesTags: ["customers"],
     }),
     registerCustomer: builder.mutation<
@@ -34,10 +51,21 @@ export const customerApi = baseApi.injectEndpoints({
       IUpdateCustomerKycResponse,
       IUpdateCustomerKycPayload
     >({
-      query: ({ id, kycVerified }) => ({
-        url: `/customers/${id}/kyc`,
+      query: ({
+        id,
+        expectedKycVersion,
+        kycVerified,
+        kycStatus,
+        rejectionReason,
+      }) => ({
+        url: `/customers/${encodeURIComponent(id)}/kyc`,
         method: "PATCH",
-        body: { kycVerified },
+        body: {
+          expectedKycVersion,
+          kycVerified,
+          kycStatus,
+          rejectionReason,
+        },
       }),
       invalidatesTags: ["customers"],
     }),
@@ -46,7 +74,7 @@ export const customerApi = baseApi.injectEndpoints({
       IUpdateCustomerStatusPayload
     >({
       query: ({ id, status }) => ({
-        url: `/customers/${id}`,
+        url: `/customers/${encodeURIComponent(id)}`,
         method: "PATCH",
         body: { status },
       }),

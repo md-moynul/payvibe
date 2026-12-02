@@ -99,7 +99,7 @@ export default function DepositsWithdrawalsChoicePage() {
               <ArrowDownLeft className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-muted-foreground truncate">
+              <span className="block text-xs font-medium text-muted-foreground">
                 Total Approved Deposits
               </span>
               <span className="block wrap-break-word text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums">
@@ -118,7 +118,7 @@ export default function DepositsWithdrawalsChoicePage() {
               <ArrowUpRight className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-muted-foreground truncate">
+              <span className="block text-xs font-medium text-muted-foreground">
                 Total Approved Withdrawals
               </span>
               <span className="block wrap-break-word text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums">
@@ -137,7 +137,7 @@ export default function DepositsWithdrawalsChoicePage() {
               <Clock className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-muted-foreground truncate">
+              <span className="block text-xs font-medium text-muted-foreground">
                 Pending Verification
               </span>
               <span className="block text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums truncate">
@@ -262,7 +262,7 @@ export default function DepositsWithdrawalsChoicePage() {
             </AlertContent>
           </Alert>
         ) : (
-          <RequestsTable requests={requests} />
+          <RequestsTable requests={requests} headerVariant="primary" />
         )}
       </div>
     </div>

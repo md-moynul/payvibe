@@ -52,6 +52,11 @@ function AccountFormInner({
 
   const submitting = isCreating || isUpdatingLimits;
 
+  const [initialLimitSnapshot] = useState(() => ({
+    minBalance: editAccount?.minBalance ?? (isEditMode ? 0 : 500),
+    dailyLimit: editAccount?.dailyLimit ?? 50000,
+    maxSingleTransaction: editAccount?.maxSingleTransaction ?? 25000,
+  }));
   const [ownerEmail, setOwnerEmail] = useState(
     editAccount?.ownerEmail ?? defaultEmail,
   );
@@ -62,15 +67,13 @@ function AccountFormInner({
     editAccount ? String(editAccount.balance) : "1000",
   );
   const [minBalance, setMinBalance] = useState(
-    editAccount?.minBalance ? String(editAccount.minBalance) : "500",
+    String(initialLimitSnapshot.minBalance),
   );
   const [dailyLimit, setDailyLimit] = useState(
-    editAccount?.dailyLimit ? String(editAccount.dailyLimit) : "50000",
+    String(initialLimitSnapshot.dailyLimit),
   );
   const [maxSingleTransaction, setMaxSingleTransaction] = useState(
-    editAccount?.maxSingleTransaction
-      ? String(editAccount.maxSingleTransaction)
-      : "25000",
+    String(initialLimitSnapshot.maxSingleTransaction),
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -85,6 +88,10 @@ function AccountFormInner({
           minBalance: Number(minBalance),
           dailyLimit: Number(dailyLimit),
           maxSingleTransaction: Number(maxSingleTransaction),
+          expectedDailyLimit: initialLimitSnapshot.dailyLimit,
+          expectedMaxSingleTransaction:
+            initialLimitSnapshot.maxSingleTransaction,
+          expectedMinBalance: initialLimitSnapshot.minBalance,
         }).unwrap();
       } else {
         await createAccount({
@@ -123,7 +130,7 @@ function AccountFormInner({
   };
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-5">
+    <div className="w-full max-w-md rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-2xl space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-foreground">

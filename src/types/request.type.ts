@@ -13,7 +13,39 @@ export interface IDepositWithdrawalRequest {
   customerEmail?: string;
   customerName?: string;
   rejectionReason?: string;
+  reviewedBy?: string;
+  transactionId?: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface IRequestsQueryParams {
+  search?: string;
+  type?: string;
+  status?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface IRequestsResponse {
+  success: boolean;
+  message: string;
+  data: IDepositWithdrawalRequest[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  summary?: {
+    totalRequests: number;
+    pendingRequests: number;
+    approvedRequests: number;
+    rejectedRequests: number;
+    depositRequests: number;
+    withdrawalRequests: number;
+  };
 }
 
 export interface ICreateRequestPayload {

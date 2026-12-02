@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/lib/db";
 import { checkRole } from "@/lib/checkRole";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -17,6 +17,16 @@ export async function GET(
     if (!ObjectId.isValid(id)) {
       return NextResponse.json(
         { success: false, message: "Invalid loan ID." },
+        { status: 400 },
+      );
+    }
+
+    const requestedAccountId = String(
+      new URL(req.url).searchParams.get("accountId") ?? "",
+    ).trim();
+    if (requestedAccountId && !ObjectId.isValid(requestedAccountId)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid account ID." },
         { status: 400 },
       );
     }
@@ -54,19 +64,68 @@ export async function GET(
     const accountFilters: Record<string, unknown>[] = [];
     if (customerId) {
       accountFilters.push({ customerId }, { ownerId: customerId });
-    }
-    if (customerEmail) {
+      if (ObjectId.isValid(customerId)) {
+        const customerObjectId = new ObjectId(customerId);
+        accountFilters.push(
+          { customerId: customerObjectId },
+          { ownerId: customerObjectId },
+        );
+      }
+    } else if (customerEmail) {
       accountFilters.push({ ownerEmail: customerEmail });
     }
 
+    const processedStatus = ["Approved", "Active", "Completed"].includes(
+      String(loanDoc.status ?? ""),
+    );
+    const isCompletedLoan = String(loanDoc.status ?? "") === "Completed";
+    const storedDisbursementAccountId = String(
+      loanDoc.disbursementAccountId ?? "",
+    ).trim();
+    const resolvedAccountId =
+      processedStatus
+        ? storedDisbursementAccountId &&
+          (!isCompletedLoan || ObjectId.isValid(storedDisbursementAccountId))
+          ? storedDisbursementAccountId
+          : ""
+        : requestedAccountId;
+    if (resolvedAccountId && !ObjectId.isValid(resolvedAccountId)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid account ID." },
+        { status: 400 },
+      );
+    }
+
+    const accountFilter = resolvedAccountId
+      ? {
+          $and: [
+            { _id: new ObjectId(resolvedAccountId) },
+            { $or: accountFilters },
+          ],
+        }
+      : { $or: accountFilters };
     const accountDoc =
-      accountFilters.length > 0
-        ? await db.collection("accounts").findOne({ $or: accountFilters })
+      accountFilters.length > 0 && (!processedStatus || resolvedAccountId)
+        ? await db
+            .collection("accounts")
+            .findOne(accountFilter, { sort: { _id: 1 } })
         : null;
+    if (resolvedAccountId && !accountDoc && !isCompletedLoan) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "The selected account no longer matches this applicant.",
+        },
+        { status: 409 },
+      );
+    }
 
     const loanFilters: Record<string, unknown>[] = [];
-    if (customerId) loanFilters.push({ customerId });
-    if (customerEmail) loanFilters.push({ customerEmail });
+    if (customerId) {
+      loanFilters.push({ customerId });
+    } else if (customerEmail) {
+      loanFilters.push({ customerEmail });
+    }
 
     const previousLoans =
       loanFilters.length > 0
@@ -173,6 +232,7 @@ export async function GET(
           },
           account: accountDoc
             ? {
+                id: accountDoc._id.toString(),
                 accountNumber: String(accountDoc.accountNumber ?? "N/A"),
                 accountType: String(accountDoc.accountType ?? "N/A"),
                 balance: Number(accountDoc.balance ?? 0),

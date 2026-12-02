@@ -19,6 +19,7 @@ export const transactionApi = baseApi.injectEndpoints({
         if (params?.type && params.type !== "ALL") sp.set("type", params.type);
         if (params?.status && params.status !== "ALL")
           sp.set("status", params.status);
+        if (params?.loanId) sp.set("loanId", params.loanId);
         if (params?.from) sp.set("from", params.from);
         if (params?.to) sp.set("to", params.to);
         if (params?.page) sp.set("page", String(params.page));

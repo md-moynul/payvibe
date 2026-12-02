@@ -18,8 +18,13 @@ export async function GET(req: NextRequest) {
     const search = String(searchParams.get("search") ?? "").trim();
     const type = String(searchParams.get("type") ?? "").trim();
     const status = String(searchParams.get("status") ?? "").trim();
+    const loanId = String(searchParams.get("loanId") ?? "").trim();
     const from = String(searchParams.get("from") ?? "").trim();
     const to = String(searchParams.get("to") ?? "").trim();
+    const returnAllForLoan =
+      Boolean(loanId) &&
+      !searchParams.has("page") &&
+      !searchParams.has("limit");
     const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
     const limit = Math.min(
       100,
@@ -98,6 +103,23 @@ export async function GET(req: NextRequest) {
       conditions.push({ type });
     }
 
+    if (loanId) {
+      const escapedLoanId = loanId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      conditions.push({
+        $or: [
+          { loanId },
+          {
+            type: "Loan Repayment",
+            loanId: { $in: [null, ""] },
+            description: {
+              $regex: `Loan ID:\\s*${escapedLoanId}\\b`,
+              $options: "i",
+            },
+          },
+        ],
+      });
+    }
+
     if (status && status !== "ALL") {
       if (status === "Flagged") {
         conditions.push({ $or: [{ status: "Flagged" }, { flagged: true }] });
@@ -132,15 +154,19 @@ export async function GET(req: NextRequest) {
 
     const txnCollection = db.collection("transactions");
     const total = await txnCollection.countDocuments(filter);
-    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const totalPages = Math.max(
+      1,
+      Math.ceil(total / (returnAllForLoan ? Math.max(total, 1) : limit)),
+    );
     const safePage = Math.min(page, totalPages);
 
-    const docs = await txnCollection
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .skip((safePage - 1) * limit)
-      .limit(limit)
-      .toArray();
+    const transactionQuery = txnCollection.find(filter).sort({ createdAt: -1 });
+    const docs = returnAllForLoan
+      ? await transactionQuery.toArray()
+      : await transactionQuery
+          .skip((safePage - 1) * limit)
+          .limit(limit)
+          .toArray();
 
     const transactions = docs.map((doc) => ({
       id: doc._id.toString(),
@@ -156,6 +182,11 @@ export async function GET(req: NextRequest) {
       description: String(doc.description ?? ""),
       flagged: Boolean(doc.flagged ?? doc.status === "Flagged"),
       flagReason: String(doc.flagReason ?? ""),
+      loanId: doc.loanId
+        ? String(doc.loanId)
+        : loanId && doc.type === "Loan Repayment"
+          ? loanId
+          : undefined,
       createdAt: String(doc.createdAt ?? ""),
     }));
 
@@ -167,7 +198,7 @@ export async function GET(req: NextRequest) {
         pagination: {
           total,
           page: safePage,
-          limit,
+          limit: returnAllForLoan ? Math.max(total, 1) : limit,
           totalPages,
         },
       },

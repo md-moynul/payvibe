@@ -93,20 +93,20 @@ export default function CustomerAccountTransactions({
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-xs space-y-4">
+    <div className="rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 shadow-xs space-y-4">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border)] pb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-(--border) pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary) shrink-0">
             <History className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               Account Activity Ledger
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               Real-time transaction history for account{" "}
-              <span className="font-mono font-semibold text-[var(--text-primary)]">
+              <span className="font-mono font-semibold text-(--text-primary)">
                 {account.accountNumber}
               </span>
             </p>
@@ -116,19 +116,19 @@ export default function CustomerAccountTransactions({
         <div className="flex items-center gap-2">
           {/* Quick Search */}
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search activity..."
-              className="h-8 w-44 sm:w-56 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-8 pr-7 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+              className="h-8 w-44 sm:w-56 rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-8 pr-7 text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -137,7 +137,7 @@ export default function CustomerAccountTransactions({
 
           <Link
             href="/dashboard/customer/transactions"
-            className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-(--primary) hover:underline whitespace-nowrap"
           >
             <span>Full History</span>
             <ExternalLink className="h-3 w-3" />
@@ -151,22 +151,22 @@ export default function CustomerAccountTransactions({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-14 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] animate-pulse"
+              className="h-14 rounded-xl border border-(--border) bg-(--surface-secondary) animate-pulse"
             />
           ))}
         </div>
       ) : filteredTransactions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[var(--border)] p-8 text-center space-y-3">
-          <div className="flex h-10 w-10 mx-auto items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-muted)]">
+        <div className="rounded-xl border border-dashed border-(--border) p-8 text-center space-y-3">
+          <div className="flex h-10 w-10 mx-auto items-center justify-center rounded-xl bg-(--surface-secondary) text-(--text-muted)">
             <Receipt className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
+            <p className="text-sm font-semibold text-(--text-primary)">
               {search
                 ? "No matching transactions found"
                 : "No transactions on this account yet"}
             </p>
-            <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm mx-auto">
+            <p className="text-xs text-(--text-muted) mt-1 max-w-sm mx-auto">
               {search
                 ? `No transactions matched "${search}". Try searching by another keyword.`
                 : "When deposits, transfers, or withdrawals occur on this account, they will appear here in real time."}
@@ -176,14 +176,14 @@ export default function CustomerAccountTransactions({
             <div className="flex justify-center gap-2 pt-1">
               <Link
                 href="/dashboard/customer/deposits-withdrawals/deposits"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] text-white px-3 py-1.5 text-xs font-semibold shadow-xs hover:bg-[var(--primary-hover)] transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-(--primary) text-white px-3 py-1.5 text-xs font-semibold shadow-xs hover:bg-(--primary-hover) transition-all"
               >
                 <ArrowDownLeft className="h-3.5 w-3.5" />
                 <span>Make a Deposit</span>
               </Link>
               <Link
                 href="/dashboard/customer/transfers"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--surface-secondary)] transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-(--border) bg-(--surface) text-(--text-primary) px-3 py-1.5 text-xs font-semibold hover:bg-(--surface-secondary) transition-all"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" />
                 <span>Transfer Money</span>
@@ -203,7 +203,7 @@ export default function CustomerAccountTransactions({
                 <th className="py-2.5 px-3 text-right text-white rounded-r-lg">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]/60">
+            <tbody className="divide-y divide-(--border)/60">
               {filteredTransactions.slice(0, 10).map((txn) => {
                 const isDebit =
                   txn.type === "Withdrawal" ||
@@ -218,7 +218,7 @@ export default function CustomerAccountTransactions({
                   <tr
                     key={txn.id || txn.transactionId}
                     onClick={() => onViewReceipt(txn)}
-                    className="group cursor-pointer hover:bg-[var(--surface-secondary)]/50 transition-colors"
+                    className="group cursor-pointer hover:bg-(--surface-secondary)/50 transition-colors"
                   >
                     {/* Type and Ref */}
                     <td className="py-3 pl-2">
@@ -237,10 +237,10 @@ export default function CustomerAccountTransactions({
                           )}
                         </div>
                         <div>
-                          <p className="font-semibold text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors">
+                          <p className="font-semibold text-(--text-primary) group-hover:text-(--primary) transition-colors">
                             {txn.type}
                           </p>
-                          <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                          <p className="font-mono text-[10px] text-(--text-muted)">
                             {txn.transactionId}
                           </p>
                         </div>
@@ -248,7 +248,7 @@ export default function CustomerAccountTransactions({
                     </td>
 
                     {/* Counterparty / Details */}
-                    <td className="py-3 text-[var(--text-secondary)]">
+                    <td className="py-3 text-(--text-secondary)">
                       {txn.type === "Deposit" ? (
                         <span>Cash / Bank Deposit</span>
                       ) : txn.type === "Withdrawal" ? (
@@ -261,7 +261,7 @@ export default function CustomerAccountTransactions({
                     </td>
 
                     {/* Date */}
-                    <td className="py-3 text-[var(--text-muted)]">
+                    <td className="py-3 text-(--text-muted)">
                       {txn.createdAt
                         ? new Date(txn.createdAt).toLocaleDateString("en-BD", {
                             month: "short",
@@ -281,7 +281,7 @@ export default function CustomerAccountTransactions({
                         className={`font-semibold ${
                           isCredit
                             ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-[var(--text-primary)]"
+                            : "text-(--text-primary)"
                         }`}
                       >
                         {isCredit ? "+" : "-"}৳
@@ -300,11 +300,11 @@ export default function CustomerAccountTransactions({
       )}
 
       {/* Footer view all link */}
-      <div className="pt-2 flex items-center justify-between text-xs text-[var(--text-muted)] border-t border-[var(--border)]">
+      <div className="pt-2 flex items-center justify-between text-xs text-(--text-muted) border-t border-(--border)">
         <span>Showing up to 10 recent transactions for this account</span>
         <Link
           href="/dashboard/customer/transactions"
-          className="font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1"
+          className="font-semibold text-(--primary) hover:underline inline-flex items-center gap-1"
         >
           <span>All Transactions</span>
           <ArrowLeftRight className="h-3 w-3" />

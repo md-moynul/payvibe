@@ -126,15 +126,15 @@ export default function StaffLoansPage() {
               size="sm"
               variant="soft"
               color="accent"
-              className="font-semibold bg-[var(--primary-soft)] text-[var(--primary)]"
+              className="font-semibold bg-(--primary-soft) text-(--primary)"
             >
               Staff Portal
             </Chip>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-2xl font-bold tracking-tight text-(--text-primary)">
             Loan Assistance &amp; Review
           </h1>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-(--text-secondary)">
             Inspect applicant profiles, add internal verification notes, and
             forward eligible applications for Admin decision.
           </p>
@@ -145,7 +145,7 @@ export default function StaffLoansPage() {
           variant="outline"
           onPress={() => refetch()}
           isDisabled={isLoading}
-          className="gap-2 rounded-xl border-[var(--border)] font-semibold h-10 px-4 shrink-0 cursor-pointer"
+          className="gap-2 rounded-xl border-(--border) font-semibold h-10 px-4 shrink-0 cursor-pointer"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
@@ -157,76 +157,76 @@ export default function StaffLoansPage() {
 
       {/* Loan Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Pending Review
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 tabular-nums truncate">
                 {pendingCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Awaiting staff notes
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
               <FileSearch className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Under Review
               </span>
-              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-[var(--primary)] tabular-nums truncate">
+              <span className="block text-xl sm:text-2xl font-bold tracking-tight text-(--primary) tabular-nums truncate">
                 {underReviewCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Forwarded to Admin
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Approved / Active
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums truncate">
                 {activeOrApprovedCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Disbursed &amp; active
               </span>
             </div>
           </div>
         </Card>
 
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md">
           <div className="flex flex-row items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
               <XCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-[var(--text-muted)] truncate">
+              <span className="block text-xs font-medium text-(--text-muted) truncate">
                 Rejected
               </span>
               <span className="block text-xl sm:text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums truncate">
                 {rejectedCount}
               </span>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              <span className="block text-[11px] text-(--text-secondary) truncate">
                 Declined by Admin
               </span>
             </div>
@@ -235,11 +235,11 @@ export default function StaffLoansPage() {
       </div>
 
       {/* Search & Status Filters */}
-      <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+      <Card className="rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-xs">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full md:max-w-sm">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-muted)"
               aria-hidden="true"
             />
             <input
@@ -247,7 +247,7 @@ export default function StaffLoansPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search applicant name, email, or loan type..."
-              className="w-full h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-app)] pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all"
+              className="w-full h-10 rounded-xl border border-(--border) bg-[var(--bg-app)] pl-10 pr-4 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition-all"
             />
           </div>
 
@@ -262,7 +262,7 @@ export default function StaffLoansPage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                     active
                       ? "bg-[#635BFF] text-white shadow-xs"
-                      : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "bg-(--surface-secondary) text-(--text-secondary) hover:text-(--text-primary)"
                   }`}
                 >
                   {opt === "ALL" ? "All Loans" : opt}
@@ -275,9 +275,9 @@ export default function StaffLoansPage() {
 
       {/* Loans Table — strictly Staff RBAC (canAssistLoan only, no Admin approve/reject) */}
       {isLoading ? (
-        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-10 text-center">
           <Spinner size="md" color="accent" />
-          <span className="text-sm text-[var(--text-muted)]">
+          <span className="text-sm text-(--text-muted)">
             Loading loan applications...
           </span>
         </Card>
@@ -292,14 +292,14 @@ export default function StaffLoansPage() {
           </AlertContent>
         </Alert>
       ) : filteredLoans.length === 0 ? (
-        <Card className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-10 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <Card className="rounded-2xl border border-dashed border-(--border) bg-(--surface) p-10 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-(--primary-soft) text-(--primary)">
             <Landmark className="h-5 w-5" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-[var(--text-primary)]">
+          <p className="text-sm font-semibold text-(--text-primary)">
             No matching loan applications
           </p>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
+          <p className="mt-1 text-xs text-(--text-muted)">
             Try clearing your search or selecting another status filter.
           </p>
         </Card>

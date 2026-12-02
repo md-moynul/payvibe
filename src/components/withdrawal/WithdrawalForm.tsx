@@ -127,18 +127,18 @@ export default function WithdrawalForm({
   const activeError = errorMessage || validationError;
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs transition-all lg:col-span-2">
+    <div className="rounded-2xl border border-(--border) bg-(--surface) p-6 shadow-xs transition-all lg:col-span-2">
       {/* Form Title & Step Badge */}
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 mb-5">
+      <div className="flex items-center justify-between border-b border-(--border) pb-4 mb-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <ArrowUpRight className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
+            <h2 className="text-base font-bold text-(--text-primary)">
               {isReviewStep ? "Review Withdrawal Request" : "Withdraw Funds Form"}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-(--text-secondary)">
               {isReviewStep
                 ? "Verify the payout details before submitting to the compliance queue."
                 : "Submit an authorized request to withdraw cash from your depository balance."}
@@ -156,7 +156,7 @@ export default function WithdrawalForm({
 
       {/* Error Alert Banner */}
       {activeError && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3.5 text-xs text-[var(--error)] animate-in fade-in">
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-(--error)/30 bg-(--error)/10 p-3.5 text-xs text-(--error) animate-in fade-in">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <span className="font-bold">Withdrawal Notice</span>
@@ -168,28 +168,28 @@ export default function WithdrawalForm({
       {/* Review Confirmation Step */}
       {isReviewStep ? (
         <div className="space-y-5">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 p-4 space-y-3.5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+          <div className="rounded-xl border border-(--border) bg-(--surface-secondary)/50 p-4 space-y-3.5">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
-                <Wallet className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <Wallet className="h-3.5 w-3.5 text-(--text-muted)" />
                 Source Bank Account
               </span>
-              <span className="font-mono font-bold text-[var(--text-primary)]">
+              <span className="font-mono font-bold text-(--text-primary)">
                 {selectedAccount?.accountNumber} ({selectedAccount?.accountType || "Savings"})
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <Building2 className="h-3.5 w-3.5 text-(--text-muted)" />
                 Disbursement Preference
               </span>
-              <span className="font-semibold text-[var(--text-primary)]">
+              <span className="font-semibold text-(--text-primary)">
                 {channel}
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                 Withdrawal Fee
@@ -199,30 +199,30 @@ export default function WithdrawalForm({
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
-                <Wallet className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <Wallet className="h-3.5 w-3.5 text-(--text-muted)" />
                 Estimated Balance (After Approval)
               </span>
-              <span className="font-semibold text-[var(--text-primary)]">
+              <span className="font-semibold text-(--text-primary)">
                 {formatCurrency(remainingEstimated)}
               </span>
             </div>
 
             {description.trim() && (
-              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between text-xs text-(--text-secondary)">
                 <span className="flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                  <FileText className="h-3.5 w-3.5 text-(--text-muted)" />
                   Reference Note
                 </span>
-                <span className="italic text-[var(--text-primary)] truncate max-w-xs">
+                <span className="italic text-(--text-primary) truncate max-w-xs">
                   &ldquo;{description.trim()}&rdquo;
                 </span>
               </div>
             )}
 
-            <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-primary)]">
+            <div className="pt-3 border-t border-(--border) flex items-center justify-between">
+              <span className="text-xs font-semibold text-(--text-primary)">
                 Withdrawal Debit Amount
               </span>
               <span className="text-xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
@@ -237,13 +237,13 @@ export default function WithdrawalForm({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-(--border)">
             <Button
               type="button"
               variant="outline"
               isDisabled={isSubmitting}
               onPress={() => setIsReviewStep(false)}
-              className="font-medium text-xs rounded-xl px-4 h-10 border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]"
+              className="font-medium text-xs rounded-xl px-4 h-10 border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary)"
             >
               Back to Edit
             </Button>
@@ -253,7 +253,7 @@ export default function WithdrawalForm({
               variant="primary"
               isDisabled={isSubmitting}
               onPress={() => handleFinalSubmit()}
-              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-(--primary) hover:bg-(--primary-hover) text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             >
               {isSubmitting ? (
                 <>
@@ -275,14 +275,14 @@ export default function WithdrawalForm({
           {/* 1. Source Account Selector */}
           {accounts.length > 1 && (
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Select Source Account
               </label>
               <select
                 value={selectedAccount?.id ?? ""}
                 onChange={(e) => onAccountChange(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--brand-primary-light)]/30"
+                className="w-full rounded-xl border border-(--border) bg-(--surface) px-3.5 py-2.5 text-xs font-semibold text-(--text-primary) outline-none transition focus:border-(--primary) focus:ring-2"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -296,10 +296,10 @@ export default function WithdrawalForm({
           {/* 2. Withdrawal Method / Channel Selection */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Disbursement Preference
               </label>
-              <span className="text-[11px] text-[var(--text-muted)]">
+              <span className="text-[11px] text-(--text-muted)">
                 Recorded for bank reviewer
               </span>
             </div>
@@ -314,15 +314,15 @@ export default function WithdrawalForm({
                     onClick={() => onChannelChange(ch.id)}
                     className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "border-[var(--primary)] bg-[var(--primary-soft)]/20 shadow-xs ring-1 ring-[var(--primary)]/40 text-[var(--text-primary)]"
-                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]"
+                        ? "border-(--primary) bg-(--primary-soft)/20 shadow-xs ring-1 ring-(--primary)/40/40 text-(--text-primary)"
+                        : "border-(--border) bg-(--surface) text-(--text-secondary) hover:bg-(--surface-secondary)"
                     }`}
                   >
                     <div
                       className={`p-1.5 rounded-lg ${
                         isSelected
-                          ? "bg-[var(--primary)] text-white"
-                          : "bg-[var(--surface-secondary)] text-[var(--text-muted)]"
+                          ? "bg-(--primary) text-white"
+                          : "bg-(--surface-secondary) text-(--text-muted)"
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -337,10 +337,10 @@ export default function WithdrawalForm({
           {/* 3. Withdrawal Amount & Quick Amount / Percentage Buttons */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[var(--text-primary)]">
+              <label className="text-xs font-semibold text-(--text-primary)">
                 Withdrawal Amount
               </label>
-              <span className="text-xs text-[var(--text-muted)]">
+              <span className="text-xs text-(--text-muted)">
                 Max Withdrawable:{" "}
                 <strong className="text-amber-600 dark:text-amber-400 font-semibold">
                   {formatCurrency(maxWithdrawable)}
@@ -349,7 +349,7 @@ export default function WithdrawalForm({
             </div>
 
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none font-bold text-sm text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none font-bold text-sm text-(--text-muted)">
                 ৳
               </div>
               <input
@@ -364,14 +364,14 @@ export default function WithdrawalForm({
                   if (validationError) setValidationError(null);
                 }}
                 placeholder="e.g. 5,000"
-                className="w-full h-10 pl-8 pr-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] placeholder:font-normal focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-8 pr-3.5 rounded-xl border border-(--border) bg-(--surface) text-sm font-bold text-(--text-primary) placeholder:text-(--text-muted) placeholder:font-normal focus:outline-none focus:ring-2 focus:border-(--primary)/30 transition-all"
               />
             </div>
 
             {/* Quick Percentage & Amount Chips */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] mr-1">
-                <Sparkles className="h-3 w-3 text-[var(--primary)]" />
+              <span className="flex items-center gap-1 text-[11px] font-medium text-(--text-muted) mr-1">
+                <Sparkles className="h-3 w-3 text-(--primary)" />
                 Quick:
               </span>
               {QUICK_AMOUNTS.map((val) => (
@@ -379,32 +379,32 @@ export default function WithdrawalForm({
                   key={val}
                   type="button"
                   onClick={() => handleAddQuickAmount(val)}
-                  className="h-7 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)] transition-colors cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg border border-(--border) bg-(--surface) text-[11px] font-semibold text-(--text-secondary) hover:border-(--primary) hover:text-(--primary) hover:bg-(--primary-soft) transition-colors cursor-pointer"
                 >
                   +৳{val.toLocaleString("en-BD")}
                 </button>
               ))}
 
-              <div className="h-4 w-px bg-[var(--border)] mx-1 hidden sm:block" />
+              <div className="h-4 w-px bg-(--border) mx-1 hidden sm:block" />
 
               <button
                 type="button"
                 onClick={() => handleSetQuickPercentage(0.25)}
-                className="h-7 px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)] transition-colors cursor-pointer"
+                className="h-7 px-2 rounded-lg border border-(--border) bg-(--surface) text-[11px] font-semibold text-(--text-secondary) hover:border-(--primary) hover:text-(--primary) hover:bg-(--primary-soft) transition-colors cursor-pointer"
               >
                 25%
               </button>
               <button
                 type="button"
                 onClick={() => handleSetQuickPercentage(0.5)}
-                className="h-7 px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)] transition-colors cursor-pointer"
+                className="h-7 px-2 rounded-lg border border-(--border) bg-(--surface) text-[11px] font-semibold text-(--text-secondary) hover:border-(--primary) hover:text-(--primary) hover:bg-(--primary-soft) transition-colors cursor-pointer"
               >
                 50%
               </button>
               <button
                 type="button"
                 onClick={() => handleSetQuickPercentage(0.75)}
-                className="h-7 px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--primary-soft)] transition-colors cursor-pointer"
+                className="h-7 px-2 rounded-lg border border-(--border) bg-(--surface) text-[11px] font-semibold text-(--text-secondary) hover:border-(--primary) hover:text-(--primary) hover:bg-(--primary-soft) transition-colors cursor-pointer"
               >
                 75%
               </button>
@@ -422,8 +422,8 @@ export default function WithdrawalForm({
               <div
                 className={`flex items-center justify-between text-xs px-3.5 py-2 rounded-xl border transition-colors ${
                   isOverBalance || isBreachingMin
-                    ? "border-[var(--error)]/30 bg-[var(--error)]/10 text-[var(--error)]"
-                    : "border-[var(--border)] bg-[var(--surface-secondary)]/50 text-[var(--text-secondary)]"
+                    ? "border-(--error)/30 bg-(--error)/10 text-(--error)"
+                    : "border-(--border) bg-(--surface-secondary)/50 text-(--text-secondary)"
                 }`}
               >
                 <span className="flex items-center gap-1.5 font-medium">
@@ -451,11 +451,11 @@ export default function WithdrawalForm({
 
           {/* 4. Description or Reference */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-primary)]">
+            <label className="text-xs font-semibold text-(--text-primary)">
               Description or Reason (Optional)
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-(--text-muted)">
                 <FileText className="h-4 w-4" />
               </div>
               <input
@@ -464,7 +464,7 @@ export default function WithdrawalForm({
                 value={description}
                 onChange={(e) => onDescriptionChange(e.target.value)}
                 placeholder="e.g. Branch cash counter pickup / Personal expense"
-                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/30 transition-all"
+                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-(--border) bg-(--surface) text-xs text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--primary) focus:outline-none focus:ring-2 transition-all"
               />
             </div>
           </div>
@@ -483,12 +483,12 @@ export default function WithdrawalForm({
           )}
 
           {/* Form Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-(--border)">
             <Button
               type="button"
               variant="outline"
               onPress={onCancel}
-              className="font-medium text-xs rounded-xl px-4 h-10 border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)]"
+              className="font-medium text-xs rounded-xl px-4 h-10 border-(--border) text-(--text-secondary) hover:bg-(--surface-secondary)"
             >
               Cancel
             </Button>
@@ -497,7 +497,7 @@ export default function WithdrawalForm({
               type="submit"
               variant="primary"
               isDisabled={isSubmitting || selectedAccount?.status !== "Active" || isOverBalance || isBreachingMin}
-              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary-light)]/40"
+              className="gap-2 font-semibold text-xs rounded-xl px-5 h-10 bg-(--primary) hover:bg-(--primary-hover) text-white shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:border-(--primary)/40"
             >
               <span>Review Withdrawal Request</span>
               <ArrowRight className="h-3.5 w-3.5" />

@@ -28,10 +28,10 @@ export default function CustomerAccountSwitcher({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+        <p className="text-xs font-bold uppercase tracking-wider text-(--text-muted)">
           Switch Depository Account ({accounts.length} Accounts)
         </p>
-        <span className="text-[11px] text-[var(--text-muted)]">
+        <span className="text-[11px] text-(--text-muted)">
           Click an account to update overview metrics
         </span>
       </div>
@@ -46,16 +46,16 @@ export default function CustomerAccountSwitcher({
               onClick={() => onSelectAccount(acc.id)}
               className={`relative rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer ${
                 isSelected
-                  ? "border-[var(--primary)] bg-[var(--primary-soft)]/20 shadow-xs ring-1 ring-[var(--primary)]/40"
-                  : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)]"
+                  ? "border-(--primary) bg-(--primary-soft)/20 shadow-xs ring-1 ring-(--primary)/40"
+                  : "border-(--border) bg-(--surface) hover:bg-(--surface-secondary)"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-[var(--primary)] text-white' : 'bg-[var(--surface-secondary)] text-[var(--text-muted)]'}`}>
+                  <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-(--primary) text-white' : 'bg-(--surface-secondary) text-(--text-muted)'}`}>
                     <Wallet className="h-3.5 w-3.5" />
                   </div>
-                  <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                  <span className="font-mono text-xs font-bold text-(--text-primary)">
                     {acc.accountNumber}
                   </span>
                 </div>
@@ -70,16 +70,16 @@ export default function CustomerAccountSwitcher({
                     {acc.status}
                   </Chip>
                   {isSelected && (
-                    <CheckCircle2 className="h-4 w-4 text-[var(--primary)] shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-(--primary) shrink-0" />
                   )}
                 </div>
               </div>
 
               <div className="mt-2.5 flex items-baseline justify-between">
-                <p className="text-xs text-[var(--text-secondary)]">
+                <p className="text-xs text-(--text-secondary)">
                   {acc.accountType || "Savings"}
                 </p>
-                <p className="text-base font-bold text-[var(--text-primary)]">
+                <p className="text-base font-bold text-(--text-primary)">
                   {formatCurrency(Number(acc.balance ?? 0))}
                 </p>
               </div>

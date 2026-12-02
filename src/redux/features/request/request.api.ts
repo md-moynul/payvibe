@@ -3,15 +3,29 @@ import type {
   ICreateRequestPayload,
   IDecideRequestPayload,
   IDepositWithdrawalRequest,
+  IRequestsQueryParams,
+  IRequestsResponse,
 } from "@/types/request.type";
 
 export const requestApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getRequests: builder.query<
-      { success: boolean; message: string; data: IDepositWithdrawalRequest[] },
-      void
+      IRequestsResponse,
+      IRequestsQueryParams | void
     >({
-      query: () => "/requests",
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.search?.trim()) sp.set("search", params.search.trim());
+        if (params?.type && params.type !== "ALL") sp.set("type", params.type);
+        if (params?.status && params.status !== "ALL")
+          sp.set("status", params.status);
+        if (params?.sort) sp.set("sort", params.sort);
+        if (params?.page !== undefined) sp.set("page", String(params.page));
+        if (params?.limit !== undefined) sp.set("limit", String(params.limit));
+
+        const qs = sp.toString();
+        return qs ? `/requests?${qs}` : "/requests";
+      },
       providesTags: ["requests", "Requests"],
     }),
     createRequest: builder.mutation<

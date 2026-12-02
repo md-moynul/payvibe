@@ -83,32 +83,32 @@ export default function CustomerTransactionFilters({
     sortBy !== "date-desc";
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 shadow-xs space-y-3">
+    <div className="rounded-2xl border border-(--border) bg-(--surface) p-3.5 sm:p-4 shadow-xs space-y-3">
       {/* Primary Row: Search & Filters */}
       <div className="flex flex-wrap items-center gap-2.5">
         {/* Filter Indicator Badge */}
-        <div className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--primary)]/20 bg-[var(--primary-soft)] text-[var(--primary)] shrink-0">
+        <div className="relative hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-(--primary)/20 bg-(--primary-soft) text-(--primary) shrink-0">
           <Filter className="h-4 w-4" />
           {hasActiveFilters && (
-            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[var(--primary)] ring-2 ring-[var(--surface)] animate-pulse" />
+            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-(--primary) ring-2 ring-[var(--surface)] animate-pulse" />
           )}
         </div>
 
         {/* Search Input */}
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-(--text-muted)" />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by Txn ID, note, counterparty..."
-            className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-9 pr-8 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+            className="h-9 w-full rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-9 pr-8 text-xs font-medium text-(--text-primary) placeholder:text-(--text-muted) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40"
           />
           {search && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-(--text-muted) hover:bg-(--surface-secondary) hover:text-(--text-primary) transition cursor-pointer"
               aria-label="Clear search"
             >
               <X className="h-3 w-3" />
@@ -122,7 +122,7 @@ export default function CustomerTransactionFilters({
             value={type}
             onChange={(e) => onTypeChange(e.target.value)}
             aria-label="Filter by transaction type"
-            className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-3 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+            className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-3 pr-8 text-xs font-medium text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
           >
             {TRANSACTION_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -130,7 +130,7 @@ export default function CustomerTransactionFilters({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
         </div>
 
         {/* Status Filter */}
@@ -139,7 +139,7 @@ export default function CustomerTransactionFilters({
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}
             aria-label="Filter by transaction status"
-            className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-3 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+            className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-3 pr-8 text-xs font-medium text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
           >
             {TRANSACTION_STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -147,7 +147,7 @@ export default function CustomerTransactionFilters({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
         </div>
 
         {/* Account Filter */}
@@ -157,7 +157,7 @@ export default function CustomerTransactionFilters({
               value={selectedAccount}
               onChange={(e) => onAccountChange(e.target.value)}
               aria-label="Filter by bank account"
-              className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-7 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+              className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-7 pr-8 text-xs font-medium text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
             >
               <option value="ALL">All Accounts</option>
               {accounts.map((acc) => (
@@ -166,8 +166,8 @@ export default function CustomerTransactionFilters({
                 </option>
               ))}
             </select>
-            <Wallet className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <Wallet className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
           </div>
         )}
 
@@ -177,7 +177,7 @@ export default function CustomerTransactionFilters({
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value)}
             aria-label="Sort transactions"
-            className="h-9 w-full appearance-none rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 pl-7 pr-8 text-xs font-medium text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+            className="h-9 w-full appearance-none rounded-xl border border-(--border) bg-(--surface-secondary)/50 pl-7 pr-8 text-xs font-medium text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -185,8 +185,8 @@ export default function CustomerTransactionFilters({
               </option>
             ))}
           </select>
-          <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--text-muted)" />
         </div>
 
         {/* Reset Filters Button */}
@@ -196,8 +196,8 @@ export default function CustomerTransactionFilters({
           disabled={!hasActiveFilters}
           className={`h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all shrink-0 ${
             hasActiveFilters
-              ? "border-[var(--primary)]/30 bg-[var(--primary-soft)]/20 text-[var(--primary)] hover:bg-[var(--primary-soft)]/40 cursor-pointer shadow-2xs"
-              : "border-[var(--border)] bg-[var(--surface-secondary)]/30 text-[var(--text-muted)] opacity-50 cursor-not-allowed"
+              ? "border-(--primary)/30 bg-(--primary-soft)/20 text-(--primary) hover:bg-(--primary-soft)/40 cursor-pointer shadow-2xs"
+              : "border-(--border) bg-(--surface-secondary)/30 text-(--text-muted) opacity-50 cursor-not-allowed"
           }`}
         >
           <RotateCcw className="h-3 w-3" />
@@ -206,29 +206,29 @@ export default function CustomerTransactionFilters({
       </div>
 
       {/* Secondary Row: Date Range */}
-      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]/70 text-xs">
-        <div className="flex items-center gap-1.5 text-[var(--text-muted)] font-medium">
-          <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-(--border)/70 text-xs">
+        <div className="flex items-center gap-1.5 text-(--text-muted) font-medium">
+          <Calendar className="h-3.5 w-3.5 text-(--text-muted)" />
           <span>Date Filter:</span>
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <span className="text-[11px] text-[var(--text-secondary)]">From:</span>
+          <span className="text-[11px] text-(--text-secondary)">From:</span>
           <input
             type="date"
             value={fromDate}
             onChange={(e) => onFromDateChange(e.target.value)}
-            className="h-8 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-2.5 text-xs text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+            className="h-8 rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-2.5 text-xs text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
           />
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <span className="text-[11px] text-[var(--text-secondary)]">To:</span>
+          <span className="text-[11px] text-(--text-secondary)">To:</span>
           <input
             type="date"
             value={toDate}
             onChange={(e) => onToDateChange(e.target.value)}
-            className="h-8 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)]/50 px-2.5 text-xs text-[var(--text-primary)] outline-none transition hover:border-[var(--border)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
+            className="h-8 rounded-xl border border-(--border) bg-(--surface-secondary)/50 px-2.5 text-xs text-(--text-primary) outline-none transition hover:border-(--border) focus:border-(--primary) focus:ring-1 focus:ring-(--primary)/40 cursor-pointer"
           />
         </div>
 
@@ -239,7 +239,7 @@ export default function CustomerTransactionFilters({
               onFromDateChange("");
               onToDateChange("");
             }}
-            className="text-[11px] text-[var(--primary)] hover:underline ml-1 cursor-pointer font-medium"
+            className="text-[11px] text-(--primary) hover:underline ml-1 cursor-pointer font-medium"
           >
             Clear Dates
           </button>
