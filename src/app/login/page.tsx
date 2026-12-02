@@ -36,6 +36,7 @@ import {
   setAuthLoading,
 } from "@/redux/features/auth";
 import { getDashboardHome } from "@/lib/role.helper";
+import { formatLoginErrorMessage } from "@/lib/login-error";
 import { PHONE_ERROR_MESSAGE, normalizePhoneNumber } from "@/lib/phone";
 import PayVibeLogo from "@/components/brand/PayVibeLogo";
 import InternationalPhoneField from "@/components/auth/InternationalPhoneField";
@@ -144,7 +145,7 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        dispatch(setAuthError("Invalid email or password."));
+        dispatch(setAuthError(formatLoginErrorMessage(res.code)));
         return;
       }
 
