@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Avatar, AvatarFallback, Button } from "@heroui/react";
-import { RefreshCw, UserPlus, PlusCircle, Calendar } from "lucide-react";
+import { RefreshCw, UserPlus, PlusCircle, Calendar, Vault } from "lucide-react";
 
 interface IAdminHeaderProps {
   userName?: string | null;
@@ -86,6 +87,14 @@ export default function AdminHeader({
           <UserPlus className="h-3.5 w-3.5 text-(--primary)" />
           <span>Register Customer</span>
         </Button>
+
+        <Link
+          href="/dashboard/admin/treasury"
+          className="inline-flex items-center justify-center h-9 px-3.5 gap-1.5 rounded-xl border border-(--border) bg-(--surface) font-semibold text-xs text-(--text-secondary) hover:text-(--text-primary) hover:border-[#635BFF]/40 hover:bg-(--surface-secondary) transition-colors"
+        >
+          <Vault className="h-3.5 w-3.5 text-[#635BFF] dark:text-[#8B83FF]" />
+          <span>Bank Treasury</span>
+        </Link>
 
         <Button
           variant="primary"

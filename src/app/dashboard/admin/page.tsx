@@ -17,6 +17,7 @@ import {
 import { useGetCustomersQuery } from "@/redux/features/customer";
 import { useGetTransactionsQuery } from "@/redux/features/transaction/transaction.api";
 import { useGetLoansQuery } from "@/redux/features/loan/loan.api";
+import { useGetTreasurySummaryQuery } from "@/redux/features/admin/admin.api";
 import type { IAccount } from "@/types/account.type";
 import type { ICustomerWithAccount } from "@/components/customer/CustomersTable";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -74,6 +75,13 @@ export default function AdminDashboardPage() {
     isError: isLoansError,
     refetch: refetchLoans,
   } = useGetLoansQuery();
+
+  const {
+    data: treasuryData,
+    isLoading: isTreasuryLoading,
+    isError: isTreasuryError,
+    refetch: refetchTreasury,
+  } = useGetTreasurySummaryQuery();
 
   const [updateAccountStatus, { isLoading: isUpdatingStatus }] =
     useUpdateAccountStatusMutation();
@@ -154,6 +162,7 @@ export default function AdminDashboardPage() {
         refetchCustomers(),
         refetchTransactions(),
         refetchLoans(),
+        refetchTreasury(),
       ]);
       toast.success("Dashboard data refreshed");
     } catch {
@@ -201,7 +210,8 @@ export default function AdminDashboardPage() {
     isAccountsError ||
     isCustomersError ||
     isTransactionsError ||
-    isLoansError;
+    isLoansError ||
+    isTreasuryError;
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -235,6 +245,9 @@ export default function AdminDashboardPage() {
       {/* 2. Top Executive Metrics Grid */}
       <AdminStatsGrid
         totalBalance={totalBalance}
+        mainBankCashBalance={treasuryData?.data?.mainBankCashBalance ?? 0}
+        isTreasuryLoading={isTreasuryLoading}
+        isTreasuryError={isTreasuryError}
         totalAccounts={totalAccounts}
         activeAccounts={activeAccounts}
         frozenAccounts={frozenAccounts}
