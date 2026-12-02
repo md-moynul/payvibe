@@ -1,7 +1,7 @@
 # 💳 PayVibe — Enterprise Digital Banking & Financial Management Platform
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/md-moynul/payvibe/main/public/favicon.ico" alt="PayVibe Logo" width="64" height="64" />
+  <img src="./public/logos/full-color.png" alt="PayVibe Logo" width="180" />
 </p>
 
 <p align="center">
