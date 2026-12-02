@@ -5,7 +5,8 @@ export type TAuditAction =
   | "ACCOUNT_LIMIT_UPDATE"
   | "TREASURY_INITIAL_CAPITAL"
   | "TREASURY_ADDITIONAL_CAPITAL"
-  | "TREASURY_EXPENSE";
+  | "TREASURY_EXPENSE"
+  | "FEE_SETTINGS_UPDATE";
 
 export interface IAuditLog {
   id: string;
