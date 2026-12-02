@@ -307,17 +307,20 @@ NODE_ENV=development
 ### Database Index Deployment
 
 Pause registration and other user phone writes during the migration and
-application rollout. Review and apply the MongoDB index setup:
+application rollout. Pause admin fee-setting writes until the unique
+`feeSettings.key` index is established. Review and apply the MongoDB index
+setup:
 
 ```bash
 node --env-file=.env scripts/ensure-indexes.mjs
 node --env-file=.env scripts/ensure-indexes.mjs --apply
 ```
 
-The apply step backfills canonical phone keys and creates a unique partial
-index. If legacy phone formats normalize to the same number, it keeps every
-user record and assigns the canonical key to one deterministic record; no user
-documents or original phone values are deleted.
+The apply step backfills canonical phone keys and creates the configured
+indexes, including unique indexes for canonical phone numbers and
+`feeSettings.key`. If legacy phone formats normalize to the same number, it
+keeps every user record and assigns the canonical key to one deterministic
+record; no user documents or original phone values are deleted.
 Resume writes only after every application instance stores the canonical phone
 key and `--apply` exits successfully, so the unique index protects concurrent
 registrations.

@@ -154,6 +154,22 @@ async function prepareCanonicalPhones(col, apply) {
 
 const INDEX_SPECS = [
   {
+    collection: "feeSettings",
+    name: "idx_feeSettings_key_unique",
+    key: { key: 1 },
+    options: { unique: true, name: "idx_feeSettings_key_unique" },
+    preCheck: async (col) => {
+      const dups = await checkDuplicates(col, "key");
+      if (dups.length > 0) {
+        return {
+          ok: false,
+          reason: `Duplicate feeSettings.key values found (${dups.length} groups); resolve them before creating the unique index.`,
+        };
+      }
+      return { ok: true };
+    },
+  },
+  {
     collection: "accounts",
     name: "idx_accounts_accountNumber_unique",
     key: { accountNumber: 1 },
@@ -532,6 +548,11 @@ async function run() {
     summary.skippedExisting.some(
       (item) => item.name === "idx_users_email_unique",
     );
+  const feeSettingsIndexReady =
+    summary.created.some((item) => item.name === "idx_feeSettings_key_unique") ||
+    summary.skippedExisting.some(
+      (item) => item.name === "idx_feeSettings_key_unique",
+    );
   if (isApply && !emailIndexReady) {
     console.error(
       "Email uniqueness was not established; resolve duplicate or incompatible email indexes before continuing.",
@@ -541,6 +562,12 @@ async function run() {
   if (isApply && !canonicalPhoneIndexReady) {
     console.error(
       "Canonical phone uniqueness was not established; keep phone writes paused and resolve the index issue before resuming.",
+    );
+    process.exitCode = 1;
+  }
+  if (isApply && !feeSettingsIndexReady) {
+    console.error(
+      "Fee settings key uniqueness was not established; resolve duplicate or incompatible indexes before continuing.",
     );
     process.exitCode = 1;
   }
