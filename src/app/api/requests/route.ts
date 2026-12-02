@@ -3,6 +3,8 @@ import { ObjectId } from "mongodb";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { isStaffOrAdmin } from "@/lib/checkRole";
+import { getFeeSettings } from "@/lib/fees";
+import { calculateFeeAmount } from "@/lib/fee-validation";
 
 function parsePositiveInteger(value: string | null, defaultValue: number) {
   if (value === null) return defaultValue;
@@ -347,9 +349,17 @@ export async function POST(req: NextRequest) {
     if (type === "Withdrawal") {
       const balance = Number(account.balance ?? 0);
       const minBalance = Number(account.minBalance ?? 0);
-      if (balance - amount < minBalance) {
+      const feeSettings = await getFeeSettings(db);
+      const estimatedFee = calculateFeeAmount(
+        amount,
+        feeSettings.withdrawalFeeRate,
+      );
+      if (balance - (amount + estimatedFee) < minBalance) {
         return NextResponse.json(
-          { success: false, message: "Insufficient balance for this withdrawal request." },
+          {
+            success: false,
+            message: `Insufficient balance for this withdrawal request including ${feeSettings.withdrawalFeeRate}% fee (৳${estimatedFee.toLocaleString("en-BD")}).`,
+          },
           { status: 400 },
         );
       }

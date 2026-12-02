@@ -30,6 +30,7 @@ export interface ITransaction {
   transactionId: string;
   type: TTransactionType | string;
   amount: number;
+  feeRate?: number;
   fee?: number;
   status: TTransactionStatus | string;
   senderAccount?: string;

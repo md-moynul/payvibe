@@ -3,6 +3,8 @@ import { ObjectId } from "mongodb";
 import client, { connectToDatabase } from "@/lib/db";
 import { checkRole } from "@/lib/checkRole";
 import { recordTreasuryEntry } from "@/lib/treasury";
+import { getFeeSettings } from "@/lib/fees";
+import { calculateFeeAmount } from "@/lib/fee-validation";
 
 function generateTxnId(prefix: "DP" | "WD") {
   const digits = Math.floor(10000000 + Math.random() * 90000000);
@@ -162,21 +164,28 @@ export async function PATCH(
         const amount = Number(reqDoc.amount ?? 0);
         const isDeposit = requestType === "Deposit";
         const minBalance = Number(accountDoc.minBalance ?? 0);
+        const feeSettings = await getFeeSettings(db, session);
+        const appliedFeeRate = isDeposit
+          ? feeSettings.depositFeeRate
+          : feeSettings.withdrawalFeeRate;
+        const appliedFee = calculateFeeAmount(amount, appliedFeeRate);
+        const netDepositCredit = Number((amount - appliedFee).toFixed(2));
+        const totalWithdrawalDeduction = Number((amount + appliedFee).toFixed(2));
 
         // Step C: Atomically update account balance with conditional constraint
         let updateAccountResult;
         if (isDeposit) {
           updateAccountResult = await db.collection("accounts").findOneAndUpdate(
             { _id: accountDoc._id },
-            { $inc: { balance: amount }, $set: { updatedAt: nowIso } },
+            { $inc: { balance: netDepositCredit }, $set: { updatedAt: nowIso } },
             { session, returnDocument: "after" },
           );
         } else {
-          // Conditional check: balance must be >= amount + minBalance
-          const minRequired = Number((amount + minBalance).toFixed(2));
+          // Conditional check: balance must be >= amount + fee + minBalance
+          const minRequired = Number((totalWithdrawalDeduction + minBalance).toFixed(2));
           updateAccountResult = await db.collection("accounts").findOneAndUpdate(
             { _id: accountDoc._id, balance: { $gte: minRequired } },
-            { $inc: { balance: -amount }, $set: { updatedAt: nowIso } },
+            { $inc: { balance: -totalWithdrawalDeduction }, $set: { updatedAt: nowIso } },
             { session, returnDocument: "after" },
           );
         }
@@ -197,7 +206,11 @@ export async function PATCH(
           await db.collection("users").updateOne(
             { _id: new ObjectId(ownerId) },
             {
-              $inc: { totalBalance: isDeposit ? amount : -amount },
+              $inc: {
+                totalBalance: isDeposit
+                  ? netDepositCredit
+                  : -totalWithdrawalDeduction,
+              },
               $set: { updatedAt: nowIso },
             },
             { session },
@@ -215,7 +228,8 @@ export async function PATCH(
             customerEmail: String(reqDoc.customerEmail ?? ""),
             type: isDeposit ? "Deposit" : "Withdrawal",
             amount,
-            fee: 0,
+            feeRate: appliedFeeRate,
+            fee: appliedFee,
             status: "Completed",
             description:
               String(reqDoc.description ?? "") ||
@@ -228,11 +242,21 @@ export async function PATCH(
         // Step F: Attach transactionId to the approved request
         await requestsCol.updateOne(
           { _id: reqDoc._id },
-          { $set: { transactionId: txnId } },
+          {
+            $set: {
+              transactionId: txnId,
+              feeRate: appliedFeeRate,
+              fee: appliedFee,
+            },
+          },
           { session },
         );
 
         // Step G: Record immutable Treasury ledger entry atomically
+        const actorId = String(roleCheck.session.user.id ?? "");
+        const actorName = String(roleCheck.session.user.name ?? "Reviewer");
+        const actorRole = String(roleCheck.session.user.role ?? "bank-staff");
+
         await recordTreasuryEntry(
           db,
           {
@@ -244,14 +268,35 @@ export async function PATCH(
             reference: txnId,
             sourceTransactionId: txnId,
             sourceKey: `${isDeposit ? "CUSTOMER_DEPOSIT" : "CUSTOMER_WITHDRAWAL"}:${id}`,
-            actorId: String(roleCheck.session.user.id ?? ""),
-            actorName: String(roleCheck.session.user.name ?? "Reviewer"),
+            actorId,
+            actorName,
             actorEmail: reviewerEmail,
-            actorRole: String(roleCheck.session.user.role ?? "bank-staff"),
+            actorRole,
             createdAt: nowIso,
           },
           session,
         );
+
+        if (appliedFee > 0) {
+          const feeEntryType = isDeposit ? "DEPOSIT_FEE" : "WITHDRAWAL_FEE";
+          await recordTreasuryEntry(
+            db,
+            {
+              entryType: feeEntryType,
+              amount: appliedFee,
+              description: `${isDeposit ? "Deposit" : "Withdrawal"} fee (${appliedFeeRate}%) for ${txnId}`,
+              reference: txnId,
+              sourceTransactionId: txnId,
+              sourceKey: `${feeEntryType}:${id}`,
+              actorId,
+              actorName,
+              actorEmail: reviewerEmail,
+              actorRole,
+              createdAt: nowIso,
+            },
+            session,
+          );
+        }
 
         approvalResponse = { transactionId: txnId, newBalance: nextBalance };
       });

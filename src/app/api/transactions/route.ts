@@ -173,6 +173,9 @@ export async function GET(req: NextRequest) {
       transactionId: String(doc.transactionId ?? doc._id.toString()),
       type: String(doc.type ?? "Transfer"),
       amount: Number(doc.amount ?? 0),
+      ...(typeof doc.feeRate === "number"
+        ? { feeRate: Number(doc.feeRate) }
+        : {}),
       fee: Number(doc.fee ?? 0),
       status: String(doc.status ?? "Completed"),
       senderAccount: String(doc.senderAccount ?? ""),

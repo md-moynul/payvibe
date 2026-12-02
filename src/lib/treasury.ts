@@ -122,6 +122,7 @@ export function computeAccountingDeltas(
         interestRevenueDelta: 0,
         expenseDelta: 0,
       };
+    case "DEPOSIT_FEE":
     case "TRANSFER_FEE":
     case "WITHDRAWAL_FEE":
       return {

@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import client, { connectToDatabase } from "@/lib/db";
 import { recordTreasuryEntry } from "@/lib/treasury";
+import { getFeeSettings } from "@/lib/fees";
+import { calculateFeeAmount } from "@/lib/fee-validation";
 
 function generateTransferTxnId(): string {
   const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
@@ -259,6 +261,9 @@ export async function POST(req: NextRequest) {
       let transferResponseData: {
         transactionId: string;
         amount: number;
+        feeRate: number;
+        fee: number;
+        totalDeducted: number;
         senderAccount: string;
         receiverAccount: string;
         newBalance: number;
@@ -268,6 +273,13 @@ export async function POST(req: NextRequest) {
         const txnNow = resolvedSimulatedDate ?? new Date();
         const txnNowIso = txnNow.toISOString();
         const { startIso, endIso } = getBangladeshDailyWindow(txnNow);
+
+        const feeSettings = await getFeeSettings(db, mongoSession);
+        const appliedFeeRate = feeSettings.transferFeeRate;
+        const appliedFee = calculateFeeAmount(transferAmount, appliedFeeRate);
+        const totalSenderDeduction = Number(
+          (transferAmount + appliedFee).toFixed(2),
+        );
 
         // Step A: Re-verify daily transfer limit under transaction session using Asia/Dhaka window
         const todayOutgoingTxns = await db
@@ -313,8 +325,10 @@ export async function POST(req: NextRequest) {
         }
 
         // Step C: Atomic conditional sender balance deduction
-        // Enforces balance >= transferAmount + minBalance
-        const minRequired = Number((transferAmount + minBalance).toFixed(2));
+        // Enforces balance >= transferAmount + fee + minBalance
+        const minRequired = Number(
+          (totalSenderDeduction + minBalance).toFixed(2),
+        );
 
         const updateSenderResult = await db
           .collection("accounts")
@@ -325,7 +339,7 @@ export async function POST(req: NextRequest) {
               balance: { $gte: minRequired },
             },
             {
-              $inc: { balance: -transferAmount },
+              $inc: { balance: -totalSenderDeduction },
               $set: { updatedAt: txnNowIso },
             },
             { session: mongoSession, returnDocument: "after" },
@@ -406,7 +420,7 @@ export async function POST(req: NextRequest) {
           await db.collection("users").updateOne(
             { _id: new ObjectId(senderOwnerId) },
             {
-              $inc: { totalBalance: -transferAmount },
+              $inc: { totalBalance: -totalSenderDeduction },
               $set: { updatedAt: txnNowIso },
             },
             { session: mongoSession },
@@ -439,7 +453,8 @@ export async function POST(req: NextRequest) {
             customerEmail: userEmail,
             type: "Transfer",
             amount: transferAmount,
-            fee: 0,
+            feeRate: appliedFeeRate,
+            fee: appliedFee,
             status: "Completed",
             description:
               description ||
@@ -470,9 +485,32 @@ export async function POST(req: NextRequest) {
           mongoSession,
         );
 
+        if (appliedFee > 0) {
+          await recordTreasuryEntry(
+            db,
+            {
+              entryType: "TRANSFER_FEE",
+              amount: appliedFee,
+              description: `Internal transfer fee (${appliedFeeRate}%) for ${transactionId}`,
+              reference: transactionId,
+              sourceTransactionId: transactionId,
+              sourceKey: `TRANSFER_FEE:${transactionId}`,
+              actorId: userId,
+              actorName: String(session.user.name ?? userEmail),
+              actorEmail: userEmail,
+              actorRole: "customer",
+              createdAt: txnNowIso,
+            },
+            mongoSession,
+          );
+        }
+
         transferResponseData = {
           transactionId,
           amount: transferAmount,
+          feeRate: appliedFeeRate,
+          fee: appliedFee,
+          totalDeducted: totalSenderDeduction,
           senderAccount: String(senderAccount.accountNumber),
           receiverAccount: String(receiverAccount.accountNumber),
           newBalance: nextSenderBalance,
