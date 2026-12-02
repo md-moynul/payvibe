@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
   CardContent,
   Chip,
   Spinner,
+  toast,
 } from "@heroui/react";
 import {
   ArrowDownLeft,
@@ -147,17 +148,29 @@ export default function AdminAccountDetailsPage() {
   }, [transactions, txnsData?.pagination?.total]);
 
   const [copiedAcc, setCopiedAcc] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+  const copyLock = useRef(false);
   const [isLimitsOpen, setIsLimitsOpen] = useState(false);
   const [isFreezeOpen, setIsFreezeOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState<ITransaction | null>(
     null,
   );
 
-  const handleCopyAccountNumber = () => {
-    if (!account?.accountNumber) return;
-    navigator.clipboard.writeText(account.accountNumber);
-    setCopiedAcc(true);
-    setTimeout(() => setCopiedAcc(false), 1800);
+  const handleCopyAccountNumber = async () => {
+    if (!account?.accountNumber || copyLock.current) return;
+    copyLock.current = true;
+    setIsCopying(true);
+    setCopiedAcc(false);
+    try {
+      await navigator.clipboard.writeText(account.accountNumber);
+      setCopiedAcc(true);
+      setTimeout(() => setCopiedAcc(false), 1800);
+    } catch {
+      toast.danger("Unable to copy account number.");
+    } finally {
+      copyLock.current = false;
+      setIsCopying(false);
+    }
   };
 
   const handleGovernanceSuccess = async () => {
@@ -170,7 +183,7 @@ export default function AdminAccountDetailsPage() {
   if (isLoading) {
     return (
       <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-12 text-center flex flex-col items-center justify-center gap-3 shadow-sm">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-12 text-center flex flex-col items-center justify-center gap-3 shadow-sm">
           <Spinner size="md" color="accent" />
           <span className="text-sm text-muted-foreground">
             Loading account governance details...
@@ -258,6 +271,8 @@ export default function AdminAccountDetailsPage() {
               <button
                 type="button"
                 onClick={handleCopyAccountNumber}
+                disabled={isCopying}
+                aria-busy={isCopying}
                 className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
                 aria-label="Copy account number"
               >
@@ -343,7 +358,7 @@ export default function AdminAccountDetailsPage() {
 
       {/* Financial Overview KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+        <Card className="h-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
           <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <Wallet className="h-5 w-5" />
@@ -362,7 +377,7 @@ export default function AdminAccountDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+        <Card className="h-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
           <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#635BFF]/10 text-[#635BFF] dark:text-[#8B85FF]">
               <ShieldCheck className="h-5 w-5" />
@@ -381,7 +396,7 @@ export default function AdminAccountDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+        <Card className="h-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
           <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <ArrowLeftRight className="h-5 w-5" />
@@ -400,7 +415,7 @@ export default function AdminAccountDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+        <Card className="h-full rounded-2xl border border-(--border) bg-(--surface) p-4 shadow-sm">
           <CardContent className="flex h-full flex-row items-center gap-3.5 p-0">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <ShieldAlert className="h-5 w-5" />
@@ -423,7 +438,7 @@ export default function AdminAccountDetailsPage() {
       {/* Main Content Grid: Account Info + Recent Transaction Summary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Account Information Card */}
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm lg:col-span-2">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm lg:col-span-2">
           <CardContent className="space-y-4 p-0">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div className="flex items-center gap-2.5">
@@ -498,7 +513,7 @@ export default function AdminAccountDetailsPage() {
         </Card>
 
         {/* Recent Transaction Summary Card */}
-        <Card className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+        <Card className="rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-sm">
           <CardContent className="flex h-full flex-col justify-between space-y-4 p-0">
             <div className="space-y-3">
               <div className="flex items-center gap-2.5 border-b border-border/60 pb-3">
@@ -555,7 +570,7 @@ export default function AdminAccountDetailsPage() {
       </div>
 
       {/* Account Activity Table */}
-      <Card className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+      <Card className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-sm">
         <div className="flex flex-col gap-2 border-b border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-foreground">

@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   AlertContent,
   AlertIndicator,
   AlertTitle,
   Button,
+  Modal,
   Spinner,
   toast,
 } from "@heroui/react";
@@ -17,7 +18,10 @@ import {
   Sliders,
   X,
 } from "lucide-react";
-import type { IAccount } from "@/types/account.type";
+import type {
+  IAccount,
+  IUpdateAccountLimitsPayload,
+} from "@/types/account.type";
 import { useUpdateAccountLimitsMutation } from "@/redux/features/account";
 
 interface IAdminAccountLimitsModalProps {
@@ -33,14 +37,16 @@ function formatBdt(amount: number) {
 
 interface ILimitsFormInnerProps {
   account: IAccount;
+  isSaving: boolean;
+  onSave: (payload: IUpdateAccountLimitsPayload) => Promise<void>;
   onClose: () => void;
-  onSuccess?: () => void;
 }
 
 function LimitsFormInner({
   account,
+  isSaving,
+  onSave,
   onClose,
-  onSuccess,
 }: ILimitsFormInnerProps) {
   const currentDailyLimit = Number(account.dailyLimit ?? 50000);
   const currentMinBalance = Number(account.minBalance ?? 0);
@@ -53,8 +59,6 @@ function LimitsFormInner({
   );
   const [step, setStep] = useState<"edit" | "confirm">("edit");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const [updateAccountLimits, { isLoading }] = useUpdateAccountLimitsMutation();
 
   const parsedDaily = Number(dailyLimit);
   const parsedMin = Number(minBalance);
@@ -109,6 +113,7 @@ function LimitsFormInner({
   };
 
   const handleConfirmSubmit = async () => {
+    if (isSaving) return;
     setErrorMsg(null);
     const validationError = validateInputs();
     if (validationError) {
@@ -118,18 +123,16 @@ function LimitsFormInner({
     }
 
     try {
-      await updateAccountLimits({
+      await onSave({
         id: account.id,
         dailyLimit: parsedDaily,
         minBalance: parsedMin,
         maxSingleTransaction: parsedMaxSingle,
-      }).unwrap();
+        expectedDailyLimit: currentDailyLimit,
+        expectedMaxSingleTransaction: currentMaxSingle,
+        expectedMinBalance: currentMinBalance,
+      });
 
-      toast.success(
-        `Account limits updated for ${account.accountNumber}.`,
-      );
-      onSuccess?.();
-      onClose();
     } catch (err: unknown) {
       const apiMessage =
         typeof err === "object" &&
@@ -149,7 +152,20 @@ function LimitsFormInner({
   };
 
   return (
-    <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+    <Modal.Backdrop
+      isOpen
+      isDismissable={!isSaving}
+      isKeyboardDismissDisabled={isSaving}
+      onOpenChange={(open) => {
+        if (!open && !isSaving) onClose();
+      }}
+      className="bg-black/55 p-4 backdrop-blur-[2px]"
+    >
+      <Modal.Container placement="center">
+        <Modal.Dialog
+          aria-label="Adjust Account Limits"
+          className="w-full max-w-lg rounded-2xl border border-(--border) bg-(--surface) p-5 shadow-2xl sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+        >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
@@ -178,7 +194,7 @@ function LimitsFormInner({
           variant="ghost"
           aria-label="Close limit modal"
           onPress={onClose}
-          isDisabled={isLoading}
+          isDisabled={isSaving}
         >
           <X className="h-4 w-4" />
         </Button>
@@ -211,12 +227,13 @@ function LimitsFormInner({
             <input
               id="admin-daily-limit"
               type="number"
-              min={1}
+              min={0}
               step="any"
               required
+              disabled={isSaving}
               value={dailyLimit}
               onChange={(e) => setDailyLimit(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border)] bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 w-full rounded-xl border border-(--border) bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -236,12 +253,13 @@ function LimitsFormInner({
             <input
               id="admin-max-single-limit"
               type="number"
-              min={1}
+              min={0}
               step="any"
               required
+              disabled={isSaving}
               value={maxSingleTransaction}
               onChange={(e) => setMaxSingleTransaction(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border)] bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 w-full rounded-xl border border-(--border) bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <p className="text-[11px] text-muted-foreground">
               Must be greater than ৳0 and not exceed the daily transfer limit.
@@ -267,9 +285,10 @@ function LimitsFormInner({
               min={0}
               step="any"
               required
+              disabled={isSaving}
               value={minBalance}
               onChange={(e) => setMinBalance(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[var(--border)] bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 w-full rounded-xl border border-(--border) bg-background px-3.5 text-sm font-medium text-foreground tabular-nums outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -278,6 +297,7 @@ function LimitsFormInner({
               type="button"
               variant="outline"
               onPress={onClose}
+              isDisabled={isSaving}
               className="font-medium cursor-pointer"
             >
               Cancel
@@ -285,6 +305,7 @@ function LimitsFormInner({
             <Button
               type="submit"
               variant="primary"
+              isDisabled={isSaving}
               className="font-semibold gap-1.5 cursor-pointer"
             >
               <span>Review Changes</span>
@@ -344,7 +365,7 @@ function LimitsFormInner({
             <Button
               type="button"
               variant="outline"
-              isDisabled={isLoading}
+              isDisabled={isSaving}
               onPress={() => setStep("edit")}
               className="font-medium cursor-pointer"
             >
@@ -353,11 +374,11 @@ function LimitsFormInner({
             <Button
               type="button"
               variant="primary"
-              isDisabled={isLoading}
+              isDisabled={isSaving}
               onPress={handleConfirmSubmit}
               className="font-semibold gap-1.5 cursor-pointer"
             >
-              {isLoading ? (
+              {isSaving ? (
                 <>
                   <Spinner size="sm" color="current" />
                   <span>Saving...</span>
@@ -372,7 +393,9 @@ function LimitsFormInner({
           </div>
         </div>
       )}
-    </div>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
 
@@ -382,21 +405,40 @@ export default function AdminAccountLimitsModal({
   onClose,
   onSuccess,
 }: IAdminAccountLimitsModalProps) {
+  const [updateAccountLimits] = useUpdateAccountLimitsMutation();
+  const [isSaving, setIsSaving] = useState(false);
+  const saveLock = useRef(false);
+  const activeAccountId = useRef(account?.id);
+  useEffect(() => {
+    activeAccountId.current = account?.id;
+  }, [account?.id]);
+
+  const saveLimits = async (payload: IUpdateAccountLimitsPayload) => {
+    if (saveLock.current) {
+      throw new Error("An account limits update is already in progress.");
+    }
+    saveLock.current = true;
+    setIsSaving(true);
+    try {
+      await updateAccountLimits(payload).unwrap();
+      toast.success(`Account limits updated.`);
+      onSuccess?.();
+      if (activeAccountId.current === payload.id) onClose();
+    } finally {
+      saveLock.current = false;
+      setIsSaving(false);
+    }
+  };
+
   if (!isOpen || !account) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Adjust Account Limits"
-    >
-      <LimitsFormInner
-        key={`${account.id}-${account.dailyLimit}-${account.minBalance}-${account.maxSingleTransaction}`}
-        account={account}
-        onClose={onClose}
-        onSuccess={onSuccess}
-      />
-    </div>
+    <LimitsFormInner
+      key={`${account.id}-${account.dailyLimit}-${account.minBalance}-${account.maxSingleTransaction}`}
+      account={account}
+      isSaving={isSaving}
+      onSave={saveLimits}
+      onClose={onClose}
+    />
   );
 }

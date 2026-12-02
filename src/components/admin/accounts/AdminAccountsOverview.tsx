@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
   Card,
   CardContent,
   Chip,
+  toast,
 } from "@heroui/react";
 import {
   Building2,
@@ -106,6 +107,9 @@ export default function AdminAccountsOverview() {
   );
   const [page, setPage] = useState(1);
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
+  const [isCopying, setIsCopying] = useState(false);
+  const copyLock = useRef(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [limitsModalAccount, setLimitsModalAccount] = useState<IAccount | null>(
@@ -178,14 +182,28 @@ export default function AdminAccountsOverview() {
     setPage(1);
   };
 
-  const handleCopyAccountNumber = (
+  const handleCopyAccountNumber = async (
     e: React.MouseEvent,
     accountNumber: string,
   ) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(accountNumber);
+    if (copyLock.current) return;
+    copyLock.current = true;
+    setIsCopying(true);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    setCopiedAcc(null);
+    try {
+      await navigator.clipboard.writeText(accountNumber);
+    } catch {
+      setCopiedAcc(null);
+      toast.danger("Unable to copy account number.");
+      return;
+    } finally {
+      copyLock.current = false;
+      setIsCopying(false);
+    }
     setCopiedAcc(accountNumber);
-    setTimeout(() => setCopiedAcc(null), 1800);
+    copyTimer.current = setTimeout(() => setCopiedAcc(null), 1800);
   };
 
   const kpiCards = [
@@ -505,6 +523,7 @@ export default function AdminAccountsOverview() {
                           </span>
                           <button
                             type="button"
+                            disabled={isCopying}
                             onClick={(e) =>
                               handleCopyAccountNumber(e, acc.accountNumber)
                             }
