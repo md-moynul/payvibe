@@ -35,6 +35,10 @@ const ROUTE_TITLES: Record<string, { title: string; section: string }> = {
   "/dashboard/admin/audit-logs": { title: "Governance Audit Logs", section: "Compliance" },
   "/dashboard/admin/requests": { title: "Service Requests", section: "Operations" },
   "/dashboard/admin/loans": { title: "Loan Management", section: "Credit" },
+  "/dashboard/admin/treasury": {
+    title: "Bank Treasury",
+    section: "Finance & Operations",
+  },
 
   "/dashboard/staff": { title: "Staff Operations", section: "Desk" },
   "/dashboard/staff/accounts": { title: "Customer Accounts", section: "Desk" },
